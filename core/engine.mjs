@@ -130,7 +130,13 @@ export function matchFile(cfg,p,files){
   let match=files.find(f=>f.name===cfg.mappings[p.key]);
   if(match)return match;
   const hits=files.filter(f=>norm(f.title)===p.key.slice(5)&&!p.link);
-  return hits.length===1?hits[0]:null;
+  if(hits.length||p.link)return hits.length===1?hits[0]:null;
+  // Local files use Artist - Title. Accept Title - Artist only when unique.
+  const reverse=files.filter(f=>{
+    const pair=f.title.split(/\s+\p{Dash}+\s+/u);
+    return pair.length===2&&norm(pair[1]+' '+pair[0])===p.key.slice(5);
+  });
+  return reverse.length===1?reverse[0]:null;
 }
 function insert(s,p){
   const before=s.ready.findIndex(q=>q.priority<p.priority);

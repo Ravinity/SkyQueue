@@ -179,7 +179,7 @@ $('roleRules').onsubmit=async e=>{
 };
 function row(p,kind){
  const btn=(act,title,style='')=>'<button class="'+style+'" data-act="'+act+'" data-id="'+p.id+'">'+title+'</button>';
- const url=p.link?p.raw:'https://open.spotify.com/search/'+encodeURIComponent(p.raw);
+ const url=p.link?p.raw:'https://open.spotify.com/search/'+encodeURIComponent(p.raw.replace(/\p{Dash}+/gu,' ').replace(/\s+/g,' ').trim());
  return '<div class="item spread"><div class="grow"><strong>'+esc(p.title||p.raw)+'</strong><small><span class="role">'+esc(p.role.toUpperCase())+'</span> @'+esc(p.user)+' · '+(p.file?'Local file':p.link?'Spotify link':'Text')+(kind==='log'?' · '+esc(p.why)+' · '+new Date(p.end).toLocaleTimeString():'')+'</small></div><div class="row">'+
  (kind==='pending'?btn('review','Review','purple'):kind==='ready'?btn('first','To top'):'')+btn('copy','Copy')+
  '<a class="btn" target="_blank" rel="noreferrer" href="'+esc(url)+'">Spotify ↗</a>'+

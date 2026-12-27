@@ -115,3 +115,11 @@ test('priority, own request removal, stale action protection, restricted skip',(
  assert.throws(()=>action(s,{type:'stop',id}),/changed/);
  command(s,mod,'!skip');assert.equal(s.current,null);
 });
+test('local matches accept reversed artist and title separated by dashes when unique',async()=>{
+ const {matchFile,parsePick}=await import('../engine.mjs');
+ const cfg={mappings:{}},f={name:'1.mp3',title:'Lu-Ma - Northern Lights'};
+ for(const q of ['Lu-Ma—Northern Lights','Northern Lights – Lu-Ma','Lu-Ma Northern Lights']){
+  assert.equal(matchFile(cfg,parsePick(q),[f]),f);
+  assert.equal(matchFile(cfg,parsePick(q),[f,{...f,name:'2.mp3'}]),null);
+ }
+});

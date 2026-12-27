@@ -1,3 +1,4 @@
+import {searchSongs,dashed,score} from './private/search.mjs';
 // Local, opt-in control of a single personal Spotify device. No audio or streams.
 import {commandWait,staffFor,modCommandAllowed,clean,validateRequest,norm,parsePick,credit,label,described} from './engine.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
@@ -51,14 +52,8 @@ function checkRepeat(s,track,visible,waiting,now){
 
 function matchTrack(p,items){
   const tracks=items.filter(t=>t&&/^[a-zA-Z0-9]{22}$/.test(t.id)&&t.name&&t.artists?.length&&!t.is_local&&t.is_playable!==false&&!t.restrictions?.reason);
-  const q=norm(p.raw);
-  const exact=t=>[t.name,...t.artists.flatMap(a=>[a.name+' '+t.name,t.name+' '+a.name])].some(x=>norm(x)===q);
-  const keywords=q.split(' ');
-  const allWords=t=>{
-   const words=new Set(norm([t.name,...t.artists.map(a=>a.name)].join(' ')).split(' '));
-   return keywords.every(word=>words.has(word));
-  };
-  const t=p.link?tracks[0]:tracks.find(exact)||tracks.find(allWords)||tracks[0];
+  const t=p.link?tracks[0]:tracks.sort((a,b)=>score(p.raw,b)-score(p.raw,a))[0];
+  if(t&&!p.link&&dashed(p.raw)&&!score(p.raw,t))error('No close match for that request. Try a full Spotify track link.');
   if(!t)error(p.link?'That track is unavailable on this account or device.':'No playable match. Try a full Spotify track link.');
   return t;
 }
@@ -437,10 +432,7 @@ export class AutoQueue {
  async lookup(a,p){
   if(p.link)return [await this.call(a,'tracks/'+p.key.slice(3))];
   const search=async q=>(await this.call(a,'search?'+new URLSearchParams({q,type:'track',limit:'10'})))?.tracks?.items||[];
-  const matches=await search(p.raw);
-  const simple=norm(p.raw);
-  if(!matches.length&&simple&&simple!==p.raw.toLowerCase()&&a===this.session)return search(simple);
-  return matches;
+  return searchSongs(p.raw,search,()=>a===this.session);
  }
  async inspect(text,role){
   const a=this.session;

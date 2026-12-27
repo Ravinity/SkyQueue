@@ -1,3 +1,4 @@
+import {searchSongs} from './search.mjs';
 const $=id=>document.getElementById(id);
 const redirect_uri=location.origin+'/callback',store=sessionStorage;
 const show=t=>$('message').textContent=t;
@@ -88,7 +89,7 @@ $('lookup').onclick=async()=>{
    show('Checking '+(i+1)+' of '+lines.length+'…');
    const id=x.match(/^(?:https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/|spotify:track:)([A-Za-z0-9]{22})(?:\?[^\s]*)?$/i)?.[1];
    if(!id&&(/:\/\//.test(x)||x.length>140)){render(x,[]);continue}
-   const tracks=id?[await spotify('tracks/'+id)]:(await spotify('search?'+new URLSearchParams({type:'track',limit:'5',q:x}))).tracks.items;
+   const tracks=id?[await spotify('tracks/'+id)]:await searchSongs(x,async q=>(await spotify('search?'+new URLSearchParams({type:'track',limit:'5',q}))).tracks.items,()=>g===generation);
    if(g!==generation)return;
    render(x,tracks.filter(allowed));await new Promise(r=>setTimeout(r,400));
   }

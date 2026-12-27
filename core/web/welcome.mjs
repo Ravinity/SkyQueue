@@ -27,6 +27,7 @@ function render(v){
  for(const [i,name] of ['twitch','spotify','ready'].entries()){
   show(name,step===i+1);$('st'+(i+1)).className=step===i+1?'here':step>i+1?'done':'';
  }
+ show('copyModId',!!v.client);$('copyModId').dataset.client=v.client||'';
  if(first){
   $('tid').value=v.client;$('sid').value=v.spotify;
   $('tinfo').open=!v.client;$('sinfo').open=!v.spotify;
@@ -66,8 +67,9 @@ async function act(fn){
  finally{busy=false;if(!stopped){await poll();timer=setInterval(poll,1800)}}
 }
 for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{
- const str=$(b.dataset.copy).textContent;
- try{await navigator.clipboard.writeText(str);b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500)}
+ const label=b.textContent;
+ const str=b.id==='copyModId'?b.dataset.client:$(b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(str);b.textContent='Copied';setTimeout(()=>b.textContent=label,1500)}
  catch{prompt('Copy this value',str)}
 };
 $('tf').onsubmit=e=>{e.preventDefault();return act(async()=>{

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13111f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Mod desk</title>
+<link rel="stylesheet" href="/phone.css">
+<script type="module" src="/ui.mjs"></script>
+</head>
+<body>
+<main>
+<header><strong>Mod desk</strong><span id="status" role="status">Connecting…</span></header>
+<nav aria-label="Choose channel"><button data-channel="skyrastyles">SkySuite</button><button data-channel="xanomalee">xAnomaSuite</button></nav>
+<div class="scene"><div id="art"></div><div class="caption"><small>TWITCH CHANNEL</small><h1 id="name"></h1></div></div>
+<section id="connect">
+<h2>Connect Twitch</h2>
+<p>Use your own moderator account. One sign-in checks both channels.</p>
+<form id="login">
+<label for="client">Public Twitch Client ID</label>
+<input id="client" required pattern="[a-zA-Z0-9]{12,64}" maxlength="64" placeholder="Paste the public ID" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+<button class="main">Get Twitch code</button>
+</form>
+<div id="verify" hidden>
+<p>Approve this code on Twitch, then return here.</p>
+<code id="code"></code><a class="main" href="https://www.twitch.tv/activate" rel="noreferrer" target="_blank" id="approve">Open Twitch ↗</a>
+</div>
+<details><summary>Where do I find the ID?</summary><p>Ask either streamer to open Accounts and choose Copy Twitch ID. Use the public app ID. Only enter passwords on Twitch.</p></details>
+</section>
+<p id="locked" hidden>You need a Twitch moderator badge for this channel. Switch channels or reconnect after the broadcaster gives you access.</p>
+<div id="controls" hidden>
+<h2>Music</h2>
+<div class="pair">
+<button data-send="!save"><svg viewBox="0 0 24 24"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg>Add to Library</button>
+<button data-send="!skip"><svg viewBox="0 0 24 24"><path d="m4 4 12 8-12 8zM20 4v16"/></svg>Skip current</button>
+</div>
+<button data-send="!remove" class="remove">Remove latest request</button>
+<h2>Highlights</h2>
+<div class="pair">
+<button data-send="!highlight start"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h13l-3 5 3 5H6"/></svg>Start highlight</button>
+<button data-send="!highlight stop"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>Stop highlight</button>
+</div>
+<p>Each tap posts a public command in <b id="target"></b> as <b id="user"></b>. Check chat for the result.</p>
+</div>
+<p id="message" role="status"></p>
+<button hidden id="logout">Disconnect Twitch</button>
+<footer>Private · Paired iPhone only</footer>
+</main>
+</body>
+</html>

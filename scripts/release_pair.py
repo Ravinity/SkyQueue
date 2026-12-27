@@ -26,6 +26,7 @@ def validate(dist):
     require(numbers('v'+VERSION),'Invalid brands.json release version')
     require(set(CONFIG['editions'])==set(EXPECTED),'Both editions are required')
     assets={}
+    phone=None
     for edition,(login,prefix) in EXPECTED.items():
         profile=CONFIG['editions'][edition]
         require((profile['login'],profile['prefix'])==(login,prefix),'Edition channel or prefix mismatch')
@@ -38,9 +39,16 @@ def validate(dist):
                 require(outer.testzip() is None,'Broken outer archive')
                 guide=outer.read('TriggerFyre.txt')
                 require(b'Shutdown source when not visible' in guide and b'Pause effects' in guide,'Incomplete TriggerFyre guide')
+                mobile=outer.read('Support/Phone-Moderator.zip')
+                if phone is None: phone=mobile
+                require(mobile==phone,'The phone dashboard must match in both editions')
+                with ZipFile(io.BytesIO(mobile)) as companion:
+                    require('paired.json' not in companion.namelist() and companion.testzip() is None,'Invalid phone package')
+                    require(b'new Moderator' in companion.read('start.mjs'),'Missing mobile startup')
                 app=outer.read('Support/SkyQueue.zip')
                 require(digest(app)[7:] in outer.read(cmd).decode(),'Launcher checksum mismatch')
             with ZipFile(io.BytesIO(app)) as inner:
+                require(inner.read('Extras/Phone-Moderator.zip')==phone,'Missing installed mobile tools')
                 require(inner.testzip() is None,'Broken inner archive')
                 require(guide==inner.read('Extras/TriggerFyre.txt') and b'id="triggerfyre"' in inner.read('web/suite.html'),'Missing installed TriggerFyre guide')
                 require(not any(Path(n).name.lower().startswith('obs-password.dpapi') or Path(n).name in ('session.json','installed.json','SkyQueue-IDs.json','.env') for n in inner.namelist()),'Private data found in archive')
@@ -79,6 +87,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkySuite and xAnomaSuite {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.1.0':
+        notes+='\n\nUse one private iPhone mod desk for both channels. Pair with Tailscale using Phone-Moderator.zip in Accounts → Guides & mod tools. Improved dash handling in song requests, Settings and Help. [Phone setup](https://github.com/Ravinity/SkyQueue/blob/v3.1.0/phone/READ%20ME.txt)'
     if VERSION=='3.0.0':
         notes+='\n\nNew request desk, two illustrated channel themes, live status, reorderable panels, light / dark / OLED modes and a searchable Help guide. Open Theme editor to customize the desk. Under OBS & music, preview viewer overlays and copy the private dock URL. Keep the dock and Spotify private. Updated moderator ZIP in Accounts → Guides & mod tools. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.0.0/README.md)'
     if VERSION=='2.3.0':

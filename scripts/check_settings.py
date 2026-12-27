@@ -28,7 +28,7 @@ with sync_playwright() as play:
     assert not suite.locator('#review').is_checked()
     assert suite.locator('#forgetOBS').is_disabled()
     suite.fill('#playlist','unfinished draft')
-    suite.fill('#findSetting','raid timer')
+    suite.fill('#findSetting','raid—timer')
     suite.locator('#settingMatches a').first.click()
     assert suite.input_value('#playlist')=='unfinished draft'
     assert suite.locator('#raidEnd').is_checked()==False
@@ -57,7 +57,7 @@ with sync_playwright() as play:
     desk.fill('#helpPanel input','update')
     cmd='!skyupdate' if channel=='SkyraStyles' else '!xanoupdate'
     assert cmd+' force' in desk.inner_text('.articles')
-    desk.fill('#helpPanel input','raid')
+    desk.fill('#helpPanel input','auto–arm')
     assert 'auto-arm' in desk.inner_text('.articles')
     desk.keyboard.press('Escape')
     desk.goto('http://127.0.0.1:17841/')
@@ -83,6 +83,12 @@ with sync_playwright() as play:
     desk.goto(Path('dist/'+channel+'-Preview.html').resolve().as_uri())
     desk.wait_for_selector('#themeButton:enabled')
     assert desk.inner_text('#songName')=='Northern Lights'
+    desk.fill('#findSetting','mod-permissions')
+    desk.press('#findSetting','Enter')
+    desk.wait_for_selector('#permissions:visible')
+    desk.fill('#findSetting','theme—editor')
+    assert 'Theme editor' in desk.inner_text('#settingMatches')
+    desk.press('#findSetting','Escape')
     assert desk.evaluate('document.documentElement.scrollWidth')<=width+1
     desk.click('#guideButton')
     desk.fill('#helpPanel input','request or cancel')
@@ -105,4 +111,41 @@ with sync_playwright() as play:
     page.click('#guideButton')
    page.screenshot(path='dist/'+name+'-'+view+'.png')
   page.close()
+ host=subprocess.Popen(['node','--input-type=module','-e',"""
+ import {dashboard} from './server.mjs';
+ const bot={view:{},stop(){this.view={}},start(){this.view={status:'Verified',login:'sample_mod',channels:['skyrastyles','xanomalee']}},
+  async send(cmd,channel){return {message:'Sample · '+cmd+' in '+channel}}};
+ const s=dashboard({origin:'http://127.0.0.1:17844',peer:{ip:'127.0.0.1',id:'simulated'},identify:async()=>'simulated',bot});
+ s.listen(17844,'127.0.0.1',()=>console.log('ready'));
+ """],cwd='build/phone',stdout=subprocess.PIPE)
+ try:
+  assert b'ready' in host.stdout.readline()
+  for w in (390,320,430):
+   page=browser.new_page(viewport={'width':w,'height':844},is_mobile=True,has_touch=True)
+   errors=[]
+   page.on('pageerror',lambda e:errors.append(str(e)))
+   page.on('dialog',lambda d:d.accept())
+   page.set_default_timeout(4000)
+   page.goto('http://127.0.0.1:17844/#xanomalee')
+   page.wait_for_function('document.querySelector("#status").textContent==="Sign in"')
+   assert page.inner_text('#name')=='xAnomaLee'
+   page.fill('#client','d'*32)
+   page.tap('button.main')
+   page.wait_for_selector('#controls:visible')
+   for target in ('xanomalee','skyrastyles'):
+    page.tap('nav button[data-channel='+target+']')
+    assert page.evaluate('document.documentElement.scrollWidth')==w
+    for b in page.locator('[data-send]').all():
+     cmd=b.get_attribute('data-send')
+     b.tap()
+     page.wait_for_function('s=>document.querySelector("#message").textContent===s',arg='Sample · '+cmd+' in '+target)
+   page.reload()
+   page.wait_for_selector('#controls:visible')
+   page.tap('#logout')
+   page.wait_for_selector('#login:visible')
+   assert not errors,errors
+   print(w,'passed',flush=True)
+   page.close()
+ finally:
+  host.terminate();host.wait(timeout=5)
  browser.close()

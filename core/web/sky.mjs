@@ -4,7 +4,7 @@ export const mark=cosmic?
  '<path d="M27 4a17 17 0 1 0 15 25A17 17 0 0 1 27 4Z" fill="currentColor"/><path d="m34 4 2 7 6 2-6 2-2 7-2-7-6-2 6-2Z" fill="currentColor"/>':
  '<path d="M11 35a8 8 0 0 1-1-16A12 12 0 0 1 32 16a10 10 0 1 1 3 19Z" fill="currentColor"/><path d="m37 1 1.7 5.2L44 8l-5.3 1.8L37 15l-1.7-5.2L30 8l5.3-1.8Z" fill="currentColor"/><path stroke="#5a3569" fill="none" stroke-linecap="round" stroke-width="2.5" d="M14 25v2m5-6v10m5-13v15m5-11v7m5-5v2"/>';
 export const emblem='<svg aria-hidden="true" viewBox="0 0 48 44">'+mark+'</svg>';
-export function sky(id){
+export function sky(id,cosmicTheme=cosmic){
  let n=827;const random=()=>((n=n*16807%2147483647)/2147483647);
  const many=(count,fn)=>Array.from({length:count},(_,i)=>fn(i)).join('');
  const paint=name=>'url(#'+id+name+')';
@@ -14,11 +14,11 @@ export function sky(id){
  const flare=many(18,()=>sparkle(80+~~(random()*1100),12+~~(random()*142),2+~~(random()*6)));
  const pink=['#393069','#884e9e','#ee89aa','#ffcca2','#ba7298'];
  const blue=['#171441','#382c77','#8157b6','#f39fb9','#694199'];
- const moon=cosmic?`<circle cx="892" cy="103" r="55" fill="#ffdf99"/><circle cx="911" cy="89" r="52" fill="#493678"/><circle cx="893" cy="102" r="76" fill="none" stroke="#ffdeb0" opacity=".48" stroke-dasharray="1 5"/>
+ const moon=cosmicTheme?`<circle cx="892" cy="103" r="55" fill="#ffdf99"/><circle cx="911" cy="89" r="52" fill="#493678"/><circle cx="893" cy="102" r="76" fill="none" stroke="#ffdeb0" opacity=".48" stroke-dasharray="1 5"/>
  <g fill="none" stroke="#ffe0b3" opacity=".76"><ellipse cx="893" cy="104" rx="123" ry="18" transform="rotate(-23 893 104)"/><path d="M992 43 1055 84 1103 42 1164 66 1143 103 1055 84M721 45 757 94 712 119 675 66 721 45"/></g>
  <g fill="#fff1b9">${[[992,43],[1055,84],[1103,42],[1164,66],[1143,103],[721,45],[757,94],[712,119],[675,66]].map(([x,y])=>sparkle(x,y,6)).join('')}</g>`:
  `<circle cx="889" cy="138" r="62" fill="${paint('sun')}"/><circle cx="889" cy="138" r="78" fill="none" stroke="#ffeaaf" opacity=".38"/><g fill="none" stroke="#5b335e" stroke-width="2.4" stroke-linecap="round"><path d="M740 104q10-5 17 3q2-10 14-12m-57 25q7-4 12 2q2-6 10-7m39 11q6-3 10 2q3-6 9-7"/></g>`;
- const hills=cosmic?
+ const hills=cosmicTheme?
  `<path d="M0 178H551L663 113L741 180L789 149L875 196L995 132L1020 142L1123 80L1200 126V280H0Z" fill="#7453a8"/>
  <path d="M789 149 836 188 814 175 808 177M995 132 938 188 952 163 958 163M1123 80 1088 132 1092 111 1050 145 1066 123 1034 139" fill="#eeb5ee"/>
  <path d="M0 202H555L672 142L844 211H929L1055 152L1077 162L1196 106L1200 280H0Z" fill="#483577"/>
@@ -34,9 +34,9 @@ export function sky(id){
  'M0 210 Q310 65 440 160 Q517 108 574 172 Q604 156 623 184 Q676 159 703 219 Q736 194 769 221 Q819 203 855 248 Q902 212 945 248 Q972 199 1014 210 Q1041 166 1092 195 Q1132 131 1181 166 Q1190 141 1220 144'
  ].map((d,i)=>`<path d="${d}V300H0Z" stroke="${['#ffd0b4','#efa4c3','#af7ba9'][i]}" stroke-width="1.6" fill="${paint('cloud'+i)}"/>`).join('')}`;
  return `<svg class="landscape" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="xMaxYMid slice"><defs>
- ${grad('sky',cosmic?blue:pink)}${grad('sun',['#fff6d7','#ffcea3'])}${grad('lake',['#bd8dd0','#5a4390'])}
+ ${grad('sky',cosmicTheme?blue:pink)}${grad('sun',['#fff6d7','#ffcea3'])}${grad('lake',['#bd8dd0','#5a4390'])}
  ${grad('cloud0',['#ffc2bb','#ce7fab','#a26ea5'])}${grad('cloud1',['#eaa6bf','#9863a0','#774889'])}${grad('cloud2',['#aa70a3','#5e3b7e'])}
- <radialGradient id="${id}halo"><stop stop-color="${cosmic?'#b29aff':'#ffe284'}" stop-opacity=".72"/><stop offset="1" stop-color="#faacbf" stop-opacity="0"/></radialGradient></defs>
+ <radialGradient id="${id}halo"><stop stop-color="${cosmicTheme?'#b29aff':'#ffe284'}" stop-opacity=".72"/><stop offset="1" stop-color="#faacbf" stop-opacity="0"/></radialGradient></defs>
  <rect width="1200" height="270" fill="${paint('sky')}"/><circle cx="890" cy="130" r="212" fill="${paint('halo')}"/>
  <g fill="#fff">${stars}</g><g class="spark" fill="#fff7df">${flare}</g>${moon}${hills}</svg>`;
 }

@@ -1,0 +1,41 @@
+PRIVATE IPHONE MOD DESK  /  SkySuite + xAnomaSuite
+
+ALREADY PAIRED?
+1. Turn on Tailscale on your iPhone. Open the private address in Safari.
+2. Paste the public Twitch Client ID from either suite (Accounts > Copy Twitch
+   ID). Tap Get Twitch code. Approve on Twitch with your own moderator account.
+   Come back to Safari and wait for Verified. No passwords belong in the desk.
+3. Choose SkySuite or xAnomaSuite. Check the channel name before tapping.
+   Each button posts a public command under your own name. Look for the bot's
+   reply in chat. The streamer's app must be connected and allow the command.
+4. Use Share > Add to Home Screen for quick access. Tap Disconnect Twitch
+   to sign out. The desk uses a 12-hour session and forgets access on restart.
+
+FIRST TIME HOST SETUP
+Use one always-on computer you control. You only need one copy for both suites.
+Install Node.js 22 or newer and the Tailscale CLI. Connect that computer and
+your iPhone to your own Tailscale network. Check the phone's 100.x IPv4 address
+in Tailscale. Open a terminal in the extracted Phone-Moderator folder.
+Run these two commands, replacing PHONE_IP with the phone's actual address.
+
+  node start.mjs --pair PHONE_IP
+  node start.mjs
+
+Open the printed address on your iPhone while Tailscale is connected.
+The http address works inside the encrypted Tailscale connection. The host
+only listens on its Tailscale IPv4 address, port 17844. It checks the phone's
+address and Tailscale device identity. Never forward a port, set up Funnel
+or expose your account, OBS or Spotify dashboards. If access is restricted
+by your network, ask its administrator about the iPhone to host connection.
+
+Keep the host awake and the process running. Ctrl+C stops a foreground host.
+For a different phone, stop the host, remove paired.json and pair again.
+Keep paired.json private. For upgrades, stop the host and extract the new
+files beside your existing paired.json. Start the host again.
+
+TROUBLESHOOTING
+If Safari cannot connect, check that both devices are online in Tailscale.
+If you replaced or re-enrolled the phone, pair it again.
+If you cannot see controls, verify your Twitch mod badge with the broadcaster.
+If Twitch rejects the ID, confirm the app is a Public client.
+If a command times out, check chat before retrying it.

@@ -19,3 +19,12 @@ test('artwork is deterministic and local, help and appearance are discoverable',
  const guide=fs.readFileSync(new URL('../web/guide.mjs',import.meta.url),'utf8');
  for(const cmd of ['!ssr','!skyupdate force','!highlight start','!clip'])assert.ok(guide.includes(cmd));
 });
+test('search interprets hyphens and iPhone dashes as spaces in settings and help',()=>{
+ for(const sep of [' ','-','–','—','‑',' − ']){
+  assert.equal(searchSettings('raid'+sep+'timer')[0].id,'raidEnd');
+  assert.equal(searchSettings('auto'+sep+'arm')[0].id,'armRaid');
+  assert.equal(searchSettings('auto'+sep+'queue')[0].id,'moduleNote');
+  assert.equal(searchSettings('mod'+sep+'dashboard')[0].id,'extras');
+ }
+ assert.deepEqual(searchSettings('—'),[]);
+});

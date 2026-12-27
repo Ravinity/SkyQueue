@@ -160,7 +160,7 @@ test('short redirects never send credentials or fetch an unapproved target',asyn
  dest=full+'?si=sample';assert.match(await x.auto.route(host,'!ssr '+short),/has been added/);
  assert.equal(seen.length,2);assert.equal(x.writes.length,1);assert.equal(x.writes[0].searchParams.get('uri'),'spotify:track:'+one);x.auto.stop();
 });
-test('keyword ranking and normalized retry pick the matching artist/title',async()=>{
+test('keyword ranking and separator cleanup pick the matching artist/title',async()=>{
  const x=fixture();await x.auto.enable(opts);const old=x.auto.fetch,queries=[];
  x.auto.fetch=async (url,init)=>{
   if(!url.includes('/search?'))return old(url,init);
@@ -168,7 +168,7 @@ test('keyword ranking and normalized retry pick the matching artist/title',async
   return Response.json({tracks:{items:q.includes('—')?[]:[song(two,'Another'),song(one,'Plum Blue')]}});
  };
  assert.match(await x.auto.inspect('!SSR Blue — Fiction Plum','host'),/Fiction - Plum Blue/);
- assert.deepEqual(queries,['Blue — Fiction Plum','blue fiction plum']);x.auto.stop();
+ assert.deepEqual(queries,['Blue Fiction Plum']);x.auto.stop();
 });
 test('links check IDs, track names and artists without applying partial keyword blocks to the URL',async()=>{
  const x=fixture();await x.auto.enable(opts);
@@ -225,4 +225,30 @@ test('artist delay starts only on acceptance, spans users and expires',async t=>
  x.s.recent['artist:fiction']-=301000;
  assert.match(await x.auto.route(mod,'!ssr spotify:track:'+two),/has been added/);
  assert.equal(x.writes.length,2);
+});
+test('mobile dashes, reversed order and embedded hyphens select the intended recording',async t=>{
+ const x=fixture();t.after(()=>x.auto.stop());await x.auto.enable(opts);
+ const hit={...song(one,'Northern Lights'),artists:[{name:'Luma'}]};
+ x.items=[{...hit,id:two,name:'Northern Lights Remix'},hit];
+ for(const d of [' - ','  –  ','—','−','--','-', '‑',' -','– ']){
+  for(const input of ['Luma'+d+'Northern Lights','Northern Lights'+d+'Luma']){
+   assert.match(await x.auto.inspect(input,'host'),/Luma - Northern Lights •/);
+  }
+ }
+ assert.equal(x.writes.length,0);
+ const old=x.auto.fetch,queries=[];
+ x.auto.fetch=async(url,o)=>{
+  if(!url.includes('/search?'))return old(url,o);
+  const q=new URL(url).searchParams.get('q');queries.push(q);
+  const correct={...hit,artists:[{name:'Lu-Ma'}]};
+  return Response.json({tracks:{items:q.includes('-')?[song(two,'Unrelated')]:[correct]}});
+ };
+ assert.match(await x.auto.route(viewer,'!ssr Lu-Ma — Northern Lights'),/Lu-Ma - Northern Lights/);
+ assert.deepEqual(queries,['Lu-Ma Northern Lights','lu ma northern lights']);
+ assert.equal(x.writes.length,1);assert.equal(x.writes[0].searchParams.get('uri'),'spotify:track:'+one);
+});
+test('dash separated requests never enqueue unrelated search results or charge the viewer',async t=>{
+ const x=fixture();t.after(()=>x.auto.stop());await x.auto.enable(opts);
+ assert.match(await x.auto.route(viewer,'!ssr Luma - Northern Lights'),/No close match/);
+ assert.equal(x.writes.length,0);assert.deepEqual(x.s.usage,{});
 });

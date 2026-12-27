@@ -1,3 +1,4 @@
+import {searchText} from './terms.mjs';
 // Only static setting labels are searchable. Never index account values or chat.
 const pages={
  '/suite.html':{
@@ -31,9 +32,9 @@ const pages={
    ['changes','Release history','version updates what’s new']
   ]},
  '/welcome.html':{
-  Accounts:[['moduleNote','Connect accounts','sign in twitch spotify reconnect login client id'],
+  Accounts:[['moduleNote','Connect accounts','sign in twitch spotify auto queue reconnect login client id'],
    ['updates','Check for updates','install restart version'],['autoChecks','Automatic update checks','github startup'],
-   ['extras','Guides and mod tools','manual instructions'],['music','Music folder','files local mp3']]},
+   ['extras','Guides and mod tools','manual instructions iphone mobile phone remote mod dashboard tailscale moderator'],['music','Music folder','files local mp3']]},
  '/':{
   'Limits & filters':[
    ['explicitAccess','Explicit tracks','spotify clean rating'],['unratedAccess','Unrated tracks','spotify rating'],
@@ -57,15 +58,16 @@ const pages={
  }
 };
 export const settingsIndex=Object.entries(pages).flatMap(([path,groups])=>Object.entries(groups).flatMap(([group,entries])=>
- entries.map(([id,title,tags])=>({path,group,id,title,terms:(title+' '+tags+' '+group).toLowerCase()}))));
+ entries.map(([id,title,tags])=>({path,group,id,title,terms:searchText(title+' '+tags+' '+group)}))));
 export function searchSettings(q){
- const words=q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ const phrase=searchText(q),words=phrase.split(/\s+/).filter(Boolean);
  if(!words.length)return [];
  return settingsIndex.filter(x=>words.every(w=>x.terms.includes(w))).sort((a,b)=>
-  Number(b.title.toLowerCase().startsWith(words[0]))-Number(a.title.toLowerCase().startsWith(words[0])));
+  Number(b.terms.includes(phrase))-Number(a.terms.includes(phrase))||
+  Number(searchText(b.title).startsWith(words[0]))-Number(searchText(a.title).startsWith(words[0])));
 }
 function mount(){
- const path=location.pathname==='/index.html'?'/':location.pathname;
+ const path=location.protocol==='file:'||location.pathname==='/index.html'?'/':location.pathname;
  const box=document.createElement('div');box.className='findSettings';box.setAttribute('role','search');
  box.innerHTML='<input id="findSetting" type="search" placeholder="Search settings" autocomplete="off" aria-label="Search settings" aria-controls="settingMatches" maxlength="90"><div id="settingMatches" hidden></div>';
  document.querySelector('main').prepend(box);

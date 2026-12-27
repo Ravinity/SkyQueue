@@ -13,6 +13,20 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## What changed in 3.1
+
+- **Private iPhone mod desk**. Use one dashboard for both channels. In
+  Accounts → Guides & mod tools, extract Phone-Moderator.zip on an always-on
+  computer you control. [Pair your iPhone with Tailscale](phone/READ%20ME.txt).
+  Only the paired device can open the page. Your Twitch login determines
+  which channels you can control. Each tap sends a public command as you.
+  The broadcaster’s copy must be connected. Keep the host running and restart
+  the phone companion separately when you upgrade it.
+- **Search**. Request `Luma - Northern Lights` or `Northern Lights — Luma`
+  after the channel’s request command. The suite checks dashed requests for
+  a close match before adding anything. Try `auto-arm` or `mod-dashboard` in
+  settings. Search also works in the offline desk preview.
+
 ## What changed in 3.0
 
 Open **Help** in the upper right of Accounts, Modules or the desk. Search for a

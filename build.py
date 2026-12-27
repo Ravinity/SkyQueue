@@ -125,7 +125,7 @@ def standalone(app,display):
     fixture+="""demo.cfg.suite={review:false,music:true};
 document.addEventListener('click',e=>{
  const a=e.target.closest('a');
- if(!a)return;
+ if(!a||a.closest('#settingMatches')&&a.getAttribute('href').startsWith('/#find-'))return;
  e.preventDefault();
  if(a.getAttribute('href')?.startsWith('/#')){document.querySelector('nav [data-tab="'+a.getAttribute('href').slice(2)+'"]')?.click();return}
  notify('Offline demo. Open the installed app for connected tools.');
@@ -150,12 +150,22 @@ document.getElementById('login').querySelector('button').disabled=true;
  async function readOverlay(){return {current:null,ready:[],color:look.accent,alias:demo.cfg.alias,open:demo.cfg.open}}
 """+ui[ui.index('function signal('):]
     ui=ui.replace("signal('broadcast',live?", "signal('broadcast',true?'DEMO':live?")
-    script+="\nif(typeof window!=='undefined')await (async()=>{\n"+'\n'.join([inline('palette'),inline('sky'),inline('guide'),inline('overlay').split('async function readOverlay')[0],ui])+"\n})();\n})();"
+    script+="\nif(typeof window!=='undefined')await (async()=>{\n"+'\n'.join([inline('terms'),inline('settings'),inline('palette'),inline('sky'),inline('guide'),inline('overlay').split('async function readOverlay')[0],ui])+"\n})();\n})();"
     html=read('index.html').split('<script type="module"')[0].replace('<link rel="icon" href="/skyqueue.ico">','')
     css='\n'.join(read(name+'.css') for name in ('style','overlay','studio'))
     html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>').replace('src="/skyqueue.ico"','alt=""')
     html=html.replace('<body>','<body><div style="text-align:center;padding:5px;background:#2c2141;color:white;font-size:12px">Offline preview · Sample requests · No live connections</div>')
     write(target,html+'<script>'+script+'</script></body></html>')
+def phone_bundle():
+    # Both editions use the same phone server. Only package the known source files.
+    folder=BUILD/'phone'
+    folder.mkdir()
+    for name in ('index.html','phone.css','ui.mjs','start.mjs','server.mjs','READ ME.txt'):
+        shutil.copyfile(ROOT/'phone'/name,folder/name)
+    for name in ('engine.mjs','moderator.mjs','twitch.mjs','web/sky.mjs','web/palette.mjs'):
+        shutil.copyfile(BASE/name,folder/Path(name).name)
+    subprocess.run(['node','--test','scripts/phone.test.mjs'],cwd=ROOT,check=True)
+    archive(folder,BUILD/'Phone-Moderator.zip')
 def package(display,p):
     dest=BUILD/display;app=dest/'app';bundle=dest/'bundle';support=bundle/'Support';support.mkdir(parents=True)
     convert_tree(BASE,app,display,p)
@@ -165,6 +175,8 @@ def package(display,p):
     for name in ['engine.mjs','moderator.mjs']:shutil.copyfile(app/name,mod/name)
     archive(dest/'mod',support/f'{display}-Mod.zip')
     shutil.copyfile(support/f'{display}-Mod.zip',app/'Extras'/f'{display}-Mod.zip')
+    for folder in (support,app/'Extras'):
+        shutil.copyfile(BUILD/'Phone-Moderator.zip',folder/'Phone-Moderator.zip')
     shutil.copyfile(app/f'{display}-Preview.html',support/f'{display}-Preview.html')
     shutil.copyfile(app/'web'/'skyqueue.ico',support/'SkyQueue.ico')
     # Text instructions are regenerated for the edition; avoid stale PDF branding.
@@ -213,6 +225,7 @@ def main():
     for d in [BUILD,OUT]:
         if d.exists():shutil.rmtree(d)
         d.mkdir()
+    phone_bundle()
     apps=[package(name,p) for name,p in CONFIG['editions'].items()]
     for app in apps:
         print('Testing',app.parent.name,flush=True)

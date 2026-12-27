@@ -1,3 +1,4 @@
+import {searchText} from './terms.mjs';
 // Written for the person running the stream. Channel and command names come from the build.
 export function mountGuide(dialog,alias){
  const items=[
@@ -11,6 +12,7 @@ export function mountGuide(dialog,alias){
  ['Open Simulator. Choose Viewer, then enter !ssr Midnight Drive.','Press Run locally. The reply appears under Test replies. Choose Clear tests to start over.','Practice never posts to Twitch or queues a song on Spotify.'], '/#practice','Try Simulator'],
  ['Music','How do viewers request or cancel a song?','queue skip song commands position !remove !song !queue !next !position',
  ['Send !ssr followed by a song title or Spotify track link in Twitch chat. Use a full link if the channel requires links.',
+ 'Try !ssr Luma - Northern Lights or !ssr Northern Lights — Luma. A hyphen, a longer dash or a space works between artist and title.',
  'Use !position to check your place, !queue to see what’s next or !song to see what’s playing.',
  'Use !remove quickly to cancel. After Spotify receives a track, the app can mark it to skip when it starts. Send !songcommands for the commands you can use.'], '/#desk','Request desk'],
  ['Music','Why did my song go to Local queue?','no music spotify silent audio playback device review approval',
@@ -49,6 +51,11 @@ export function mountGuide(dialog,alias){
  'For viewers, copy the matching overlay URL. In OBS, use Sources → + → Browser. Turn Local file off, paste the URL and use the suggested size.',
  'For your own controls, copy the dock URL instead. Use Docks → Custom Browser Docks on the same PC. Never add the dock as a public source.',
  'Request alerts briefly show a new request. Turn them off in Theme editor. Show requester in OBS controls names.'], '/#obs','Preview overlays'],
+ ['Moderators','How do I use my iPhone as a mod dashboard?','mobile phone remote mod tools tailscale client id',
+ ['If your phone is already paired, turn on Tailscale and open the private address in Safari. Otherwise, extract Phone-Moderator.zip from Accounts → Guides & mod tools on your own computer. Follow READ ME to pair your phone.',
+ 'Ask the streamer to use Copy Twitch ID in Accounts. Paste that public ID, select Get Twitch code and approve on Twitch with your moderator account. Return to Safari.',
+ 'Choose the channel at the top. Check the name above the buttons before you tap. Commands appear in public chat. The streamer’s suite must be connected.',
+ 'To save the page, use Share → Add to Home Screen. Choose Disconnect Twitch when finished.'], '/welcome.html#find-extras','Open mod tools'],
  ['Troubleshooting','How do I update or reconnect?','restart version force error !skyupdate offline',
  ['Send !skyupdate in this channel to check the installed version. The broadcaster or an authorized updater can send !skyupdate force to install the latest release. Update between streams when possible.',
  'With chat replies enabled, look for the start message and the new version after Twitch reconnects. Request tracking resets during restart.',
@@ -57,10 +64,11 @@ export function mountGuide(dialog,alias){
  const field=dialog.querySelector('input'),results=dialog.querySelector('.articles'),summary=dialog.querySelector('[role=status]');
  const command=s=>s.replaceAll('!ssr',()=>alias);
  function show(){
-  const terms=field.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const terms=searchText(field.value).split(/\s+/).filter(Boolean);
   results.replaceChildren();let category='',count=0;
   for(const [group,title,keywords,steps,url,label] of items){
-   if(!terms.every(w=>command([group,title,keywords,...steps].join(' ')).toLowerCase().includes(w)))continue;
+   const text=searchText(command([group,title,keywords,...steps].join(' ')));
+   if(!terms.every(w=>text.includes(w)))continue;
    if(category!==group){const h=document.createElement('h3');h.textContent=category=group;results.append(h)}
    const article=document.createElement('details'),q=document.createElement('summary'),ol=document.createElement('ol');
    q.textContent=title;article.open=!!terms.length||count===0;

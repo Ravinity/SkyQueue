@@ -4,6 +4,14 @@ UPDATE FROM 1.6 THROUGH 1.10
 After your stream, choose Accounts > Check for updates > Update and restart.
 Confirm and sign back in. Use the ZIP instructions below for a manual update.
 
+NEW IN 3.1
+Search accepts regular hyphens and longer dashes in Settings, Help and songs.
+To control both channels from one iPhone, open Accounts > Guides & mod tools.
+Extract Phone-Moderator.zip on your own computer. Read the pairing instructions
+inside. Already paired? Turn on Tailscale, open the private address in Safari
+and sign in to Twitch with your moderator account. Use Copy Twitch ID in
+Accounts for the public app ID. Keep your Twitch password private.
+
 NEW IN 3.0
 Open Help at the top of the desk, Accounts or Modules. Type a short word
 like song, clip or raid. Open the matching question for step-by-step help.
