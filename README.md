@@ -13,6 +13,12 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## What changed in 3.3
+
+**SkyraStudio on Windows** now accepts Twitch share links in **Twitch edits**. Paste one finished public VOD or up to ten clip links and choose **Make Shorts**. Check the queue and open **Review** for the private MP4s. [First-time setup and the full scan option](docs/Twitch-Edits.md).
+
+The quick pass looks for up to ten distinct moments per VOD. A clip can yield one Short. Weak or repeated moments may produce fewer drafts. The editor stays exclusive to SkyraStudio.
+
 ## What changed in 3.2
 
 The new desktop shortcuts are SkyraStudio and XAnomaLee Studio. The archive names, Windows data folders and moderator update commands stay the same so older installations can update. Select the ZIP starting with your Twitch channel name.

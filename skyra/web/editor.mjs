@@ -3,7 +3,15 @@ const txt=(id,v)=>el(id).textContent=v;
 const make=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 const chosen=new Set();
 let state,busy=false,limit=30,initialized=false,lastList='',lastJobs='';
+function updateLinks(){
+ const lines=el('links').value.trim().split(/\s+/).filter(Boolean);
+ const enabled=!!state?.connected;
+ el('make').disabled=!enabled||busy||lines.length===0||lines.length>10;
+ txt('linkHint',!enabled?'Sign in through Accounts first.':lines.length>10?'Use up to 10 links.':
+  state.paused?'Queue paused. Resume when ready.':lines.length>1?lines.length+' links · clips only':'Only strong moments make the cut.');
+}
 function updateCount(){
+ updateLinks();
  const sum=state.items.filter(x=>chosen.has(x.key)).reduce((n,x)=>n+x.duration,0);
  txt('selection',chosen.size+' selected · '+Math.ceil(sum/60)+' min of footage');
  el('queue').disabled=busy||!state.connected||!chosen.size;
@@ -42,7 +50,9 @@ function drawJobs(){
   const row=make('div'),body=make('div'),buttons=make('div');
   row.className='record';buttons.className='row';
   const status=j.state==='done'?j.count?j.count+' draft'+(j.count===1?'':'s'):'No strong moment found':j.state;
-  body.append(make('b',j.title),make('small',status+' · '+j.source));
+  const type=j.quick?(j.kind==='vod'?'Quick scan · up to 10 Shorts':'Clip → Short'):'Full scan';
+  body.append(make('b',j.title),make('small',type+' · '+status+' · '+j.source));
+  if(j.hintWarning)body.append(make('small','Twitch clip hints were unavailable. Other scan signals still apply.'));
   if(j.error){const err=make('small',j.error);err.className='problem';body.append(err)}
   function action(op,title){
    const button=make('button',title);button.onclick=()=>send(op,{key:j.key});buttons.append(button);
@@ -78,17 +88,32 @@ let order=0;
 async function send(op,values={}){
  if(busy)return;
  const id=++order;
+ if(op==='links'){
+  busy=true;updateLinks();el('links').readOnly=true;
+  txt('make','Checking…');txt('receipt','Checking the links on Twitch…');
+ }
  if(op!=='view'){busy=true;txt('message','');if(op==='sync')txt('syncState','Looking on Twitch…')}
  try{
   const r=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json','X-Sky':'1'},body:JSON.stringify({type:'editor',op,...values})});
   const v=await r.json();if(id!==order)return;
   if(!r.ok)throw Error(v.error||'Try again.');
   state=v;
+  if(op==='links'){
+   const {added,existing,overlap}=state.receipt;
+   const parts=[];
+   if(added)parts.push(added+(added===1?' source added.':' sources added.'));
+   if(existing)parts.push(existing+' already in the queue or history.');
+   if(overlap)parts.push(overlap+' overlapping clips skipped.');
+   parts.push(state.paused?'Select Resume queue to start.':'Check Draft queue below. Choose Review when ready.');
+   txt('receipt',parts.join(' '));el('links').value='';
+  }
   if(op==='queue'||op==='sync'){chosen.clear();limit=30;lastList=''}
   if(op==='settings')txt('saved',state.prefs.access&&!state.authorized?'Saved. Sign in again in Accounts to allow downloads.':'Saved');
- }catch(e){if(id===order)txt('message',e.message)}
- finally{if(id===order){busy=false;if(state)draw()}}
+ }catch(e){if(id===order){if(op==='links')txt('receipt','');txt('message',e.message)}}
+ finally{if(id===order){busy=false;if(op==='links'){el('links').readOnly=false;txt('make','Make Shorts')}if(state)draw()}}
 }
+el('links').oninput=()=>{txt('receipt','');txt('message','');updateLinks()};
+el('batch').onsubmit=e=>{e.preventDefault();if(!el('make').disabled)send('links',{links:el('links').value.trim()})};
 el('preferences').onsubmit=e=>{
  e.preventDefault();if(!state)return;
  const prefs={};for(const [k,v] of Object.entries(state.prefs))prefs[k]=typeof v==='boolean'?el(k).checked:typeof v==='number'?el(k).valueAsNumber:el(k).value;

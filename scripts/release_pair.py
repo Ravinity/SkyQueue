@@ -100,6 +100,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkyraStudio and XAnomaLee Studio {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.3.0':
+        notes+='\n\nIn SkyraStudio, open Twitch edits, paste a public VOD or up to ten clip links and choose Make Shorts. Review the private drafts on your PC. XAnomaLee Studio keeps the shared streaming tools without AI editing. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.3.0/docs/Twitch-Edits.md)'
     if VERSION=='3.2.0':
         notes+='\n\nNew names, same channels and update filenames. SkyraStudio includes an optional local Twitch editing workspace. XAnomaLee Studio keeps the usual streaming and chat controls. [Windows guide](https://github.com/Ravinity/SkyQueue/blob/v3.2.0/README.md)'
     if VERSION=='3.1.0':

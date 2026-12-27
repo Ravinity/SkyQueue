@@ -13,7 +13,20 @@
 4. Restart Windows, open Ollama and SkyraStudio, then open Twitch edits. Choose Check tools. Only public VOD imports need yt-dlp.
 5. For clips, check Allow clip downloads and Save settings before signing in. In Accounts sign in with Twitch as SkyraStyles. If you were already connected, disconnect accounts outside a stream and sign in again. Reconnect Spotify if needed. Your Twitch public Client ID stays in the app. Never enter a secret. Review the permissions on Twitch.
 
-## Try one clip
+## Make Shorts from a Twitch link
+
+1. Copy a Twitch link to a finished, public SkyraStyles broadcast. Or copy one to ten of her clip links.
+2. Open **Twitch edits**. Paste the link or put each clip link on its own line. Choose **Make Shorts** once. Sign in and set up the tools above on first use.
+3. Keep the PC and Ollama running. Check **Draft queue**. If the queue is paused, choose **Resume queue**.
+4. Choose **Review** to watch the drafts. Check the framing, text and audio before sharing. Nothing is posted for you.
+
+The quick pass makes up to ten vertical Shorts from a VOD or one from each clip. It keeps your minimum score, camera and caption settings. It can return fewer drafts, including none. Repeated links reuse the existing queue entry. For an existing job choose **Review** or **Retry**.
+
+A Twitch timestamp such as ?t=1h22m15s and matching viewer clips help guide the scan. The editor samples up to 32 windows of a long VOD, including quieter sections. Audio changes can point to places to look. A loud reaction alone does not qualify. The full VOD still downloads, so processing can take time. To search more thoroughly or make a longer story use the full scan below. Both scans reuse the same local recording.
+
+Only supported HTTPS Twitch links work. Avoid shortened links. If one clip is unavailable or belongs to another channel, remove it and submit the group again. The app checks every link before adding the group. It does not save the pasted URL.
+
+## Full scan and long videos
 
 1. Select Twitch edits, then Find VODs & clips. Use Look back and Ending on for older streams. Search uses UTC dates. Pick a narrower window if a search is truncated.
 2. Choose one clip and Edit selected. A clip can produce one Short. A completed public past broadcast can produce several Shorts and one longer draft. Source clips on the selected VOD add focus ranges when Twitch supplies their offsets. The rest of the VOD is still scanned.

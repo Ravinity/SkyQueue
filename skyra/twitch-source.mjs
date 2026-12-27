@@ -1,4 +1,4 @@
-// Accept only owner-scoped Twitch results. No client-supplied URLs, cookies or chat.
+// Only the connected creator can import Twitch results. Never forward pasted URLs, cookies or chat.
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createWriteStream} from 'node:fs';
@@ -138,4 +138,77 @@ export async function downloadVod(bot,row,cwd,signal,transport=fetch,exec=run){
  check(current&&current.id===row.id&&Math.abs(current.duration-row.duration)<=3,'This broadcast changed, is live or is unavailable. Refresh Twitch.');
  try{await exec('yt-dlp',vodArgs(row.id),{windowsHide:true,timeout:21600000,signal,cwd,maxBuffer:1024**2})}
  catch{throw Error('Could not import this public VOD. Check yt-dlp, access and free space. You can use a creator download from Video Producer.')}
+}
+
+// Read the ID locally. Never visit a pasted link or pass its query to a downloader.
+export function twitchLink(input){
+ const fail='Paste a Twitch video or clip link from SkyraStyles.';
+ check(typeof input==='string'&&input.length<=2048,fail);
+ const raw=input.trim();
+ const pattern=/^https:\/\/(www\.twitch\.tv|twitch\.tv|m\.twitch\.tv|clips\.twitch\.tv)(\/[a-z0-9_/-]+)(?:[?#][^\s\\]*)?$/i;
+ const m=pattern.exec(raw);check(m,fail);
+ const host=m[1].toLowerCase(),parts=m[2].slice(1).replace(/\/$/,'').split('/');
+ if(host==='clips.twitch.tv'){
+  check(parts.length===1&&clipID(parts[0])&&parts[0]!=='embed',fail);
+  return {kind:'clip',id:parts[0]};
+ }
+ if(parts.length===3&&parts[0].toLowerCase()===owner&&parts[1]==='clip'&&clipID(parts[2]))
+  return {kind:'clip',id:parts[2]};
+ check(parts.length===2&&parts[0]==='videos'&&number(parts[1]),fail);
+ const time=new URL(raw).searchParams.get('t');
+ let offset=null;
+ if(time!==null){
+  offset=/^\d{1,5}$/.test(time)?Number(time):vodDuration(time);
+  check(time.length>0&&/^(?:(?:\d{1,5}h)?(?:\d{1,5}m)?(?:\d{1,5}s)?|\d{1,5})$/.test(time),'Check the Twitch timestamp or remove it.');
+  check(Number.isSafeInteger(offset)&&offset>=0&&offset<86400,'Check the Twitch timestamp or remove it.');
+ }
+ return {kind:'vod',id:parts[1],offset};
+}
+export function sourceLinks(text){
+ check(typeof text==='string'&&text.length<=21000,'Paste a VOD or up to 10 clip links.');
+ const lines=text.trim().split(/\s+/);
+ check(lines.length<=10&&lines[0],'Paste a VOD or up to 10 clip links.');
+ const links=lines.map(twitchLink);
+ check(links.length===1||links.every(x=>x.kind==='clip'),'Use one VOD at a time or paste a group of clips.');
+ return [...new Map(links.map(x=>[x.kind+':'+x.id,x])).values()];
+}
+export async function resolveLinks(bot,links,transport=fetch){
+ const api=helix(bot,transport),uid=bot.uid;
+ const results=[];
+ for(const {kind,id,offset} of links){
+  const live=kind==='vod'?await liveId(api,uid):'';
+  const {data}=await api(kind==='vod'?'videos':'clips',{id});
+  const row=parseItem(kind,data[0],uid,live);
+  check(data.length===1&&row?.id===id,kind==='vod'?
+    'Use a finished, public SkyraStyles past broadcast. Live, missing and restricted videos cannot be edited.':
+    'One of these clips is unavailable or does not belong to SkyraStyles.');
+  if(kind==='clip'){results.push({...row,focus:[]});continue}
+  check(offset===null||offset<row.duration,'The timestamp is past the end of the VOD.');
+  const found=[];
+  // Clips are hints. The broadcast can still be sampled when a hint request is throttled.
+  let hintWarning=false;
+  try{
+   const q={broadcaster_id:uid,first:100,started_at:new Date(row.at-120000).toISOString(),
+    ended_at:new Date(row.at+row.duration*1000+600000).toISOString()};
+   for(let page=0;page<3;page++){
+    const reply=await api('clips',q);
+    for(const c of reply.data){
+     const item=parseItem('clip',c,uid);
+     if(item&&item.vod===id)found.push(item);
+    }
+    q.after=reply.pagination?.cursor;
+    if(!q.after)break;
+   }
+  }catch(e){
+   if(!/rate limit|Twitch is unavailable|requested items/.test(e.message))throw e;
+   hintWarning=true;
+  }
+  const focus=focusRanges(row,found,row.duration);
+  if(offset!==null){
+   const start=Math.max(0,Math.min(row.duration-60,offset-22));
+   focus.unshift({start,end:Math.min(start+60,row.duration),type:'focus',title:'Shared timestamp'});
+  }
+  results.push({...row,focus,hintWarning});
+ }
+ return results;
 }

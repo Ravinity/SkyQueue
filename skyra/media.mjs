@@ -137,3 +137,22 @@ export function render(file,dir,p,plan,cues,info,preview=false){
  }
  return out;
 }
+
+// Downmix to one RMS value per second. These are seek hints, never evidence of a good clip.
+// On silent media or a reduced FFmpeg build the normal time-spread sampler still works.
+export function audioChanges(source){
+ const filter='aresample=8000,aformat=channel_layouts=mono,asetnsamples=n=8000:p=0,astats=metadata=1:reset=1:measure_perchannel=none:measure_overall=RMS_level,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level:file=-';
+ try{
+  const bytes=ff(['-protocol_whitelist','file,pipe','-i',source,'-map','0:a:0','-vn','-af',filter,'-f','null','-']);
+  const values=[...bytes.toString().matchAll(/lavfi\.astats\.Overall\.RMS_level=([^\r\n]+)/g)].map(m=>Math.max(-65,Math.min(0,Number.isFinite(Number(m[1]))?Number(m[1]):-65)));
+  const avg=(a,b)=>values.slice(a,b).reduce((n,x)=>n+x,0)/(b-a);
+  const hints=[];
+  for(let i=9;i+6<values.length;i+=2){
+   const before=avg(i-9,i-2),now=avg(i,i+2),after=avg(i+3,i+6);
+   if(now<-45||before<-60)continue;
+   const shift=Math.min(18,now-before)+Math.min(10,now-after)/2;
+   if(shift>=6)hints.push({at:i,shift});
+  }
+  return hints.sort((a,b)=>b.shift-a.shift||a.at-b.at);
+ }catch{return []}
+}

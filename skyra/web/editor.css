@@ -27,3 +27,13 @@
 #editor #progress:empty,#editor #saved:empty{display:none}
 #editor #syncState{font-size:13px;color:var(--dim)}
 @media(max-width:580px){#editor .fields.grid{grid-template-columns:1fr}#editor #jobs .record{display:block}#editor .row{flex-wrap:wrap}#editor #sync{width:100%}}
+#editor .batch{background:linear-gradient(118deg,rgba(237,150,118,.08),transparent 80%),var(--card);border-color:var(--tone,var(--mint))}
+#editor .batch label{display:block;font-weight:600;font-size:14px;margin:14px 0 7px}
+#editor #links{padding:13px 15px;border:1px solid var(--line);border-radius:12px;resize:vertical;min-height:72px;max-height:220px;width:100%;box-sizing:border-box;background:var(--field);color:var(--text);font:inherit;line-height:1.5;margin-bottom:12px}
+#editor #links:focus{outline:2px solid var(--mint);outline-offset:2px}
+#editor #make{min-height:46px;padding-inline:25px}
+#editor #receipt:not(:empty){padding:12px 0 5px;font-weight:600;color:var(--mint)}
+#editor .batch form>small{margin:15px 0 0;max-width:78ch}
+#editor #linkHint{flex:1 1 160px}
+#editor #message:empty{display:none}
+@media(max-width:500px){#editor #make{width:100%}#editor #links{font-size:16px}}

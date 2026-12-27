@@ -124,15 +124,16 @@ export function scanWindows(p,spans,marks){
  }
  return [...jobs.values()];
 }
-export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],sheet,ask=askLocal,progress=()=>{}}){
+export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],changes=[],sheet,ask=askLocal,progress=()=>{}}){
  const candidates=[];
  const briefs=p.briefs.filter(b=>b.aspect==='9:16'||(p.story!=='off'&&b.format===({series:'Series episode',discovery:'Full reaction',ranking:'Ranking commentary'})[p.story])).map(b=>b.format+' • '+b.proposed_length+' • '+b.brief).join('\n');
  const goals='Creator '+p.creator+'. '+briefs+'\nOperator notes: '+p.notes.map(a=>tidy(a,280)).join(' ')+'\n';
  const ranking=p.story==='ranking';
- const all=scanWindows(p,spans,marks);
+ const windows=scanWindows(p,spans,marks);
+ const all=p.quick?batchWindows(windows,marks,changes):windows;
  const usable=cues.filter(x=>spans.some(([a,b])=>x.start>=a&&x.end<=b));
  for(const [i,{lo,hi,step,a,b}] of all.entries()){
-  progress('Window '+(i+1)+' of '+all.length);
+  progress((p.quick?'Checking sample ':'Window ')+(i+1)+' of '+all.length);
   const context={marks:marks.filter(x=>x.end>lo&&x.start<hi).slice(0,10),dialogue:usable.filter(x=>x.start>=a&&x.end<=b&&x.end>lo-20&&x.start<hi+10).slice(0,60)};
   const instruction=goals+(ranking?rankInstructions+' ':'')+'Study this 6-column contact sheet in reading order. First image is at '+lo+' seconds. One frame every '+step.toFixed(5)+' seconds. Ignore blank padding. All timestamps MUST be absolute seconds from '+lo+' to '+hi+'. '+
    'Give marked moments extra attention, but never assume the title proves what happened. Find up to 4 events. A short needs an observable setup, change and payoff with reaction. Do not rank by shouting, OMG, chat commands or hype alone. Include visual comedy without speech. Name the event consistently across windows. Use a short concrete premise with light punctuation, no generic exclamation. Name the action, discovery or question. Use first person only when natural. For a question clip, keep the actual question and relevant demonstration, never invent an answer. Name what changed in the world separately from Skyra’s reaction. For story, also preserve quieter goal, decision, progress and outcome clips. Decline weak leads with an empty scenes array. Score 1 to 10. Choose camera for a meaningful facial reaction after the reveal, game for an action with a small facecam, or context to keep the original composition. '+JSON.stringify(context);
@@ -152,6 +153,7 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],shee
   const [a,b]=spans.find(([a,b])=>a<=lead.start&&b>=lead.end);
   const lo=Math.max(a,Math.min(lead.start-10,lead.payoff-18)),hi=Math.min(b,Math.max(lead.end+4,lead.payoff+18)),step=Math.max(.25,(hi-lo)/30);
   const req=goals+'Recheck this single candidate '+JSON.stringify(lead)+'. 6 columns, read left to right. First frame at '+lo+' seconds, spacing '+step.toFixed(4)+' seconds. Ignore padding. Return one complete short with absolute start, payoff and end inside '+lo+'–'+hi+' or no scenes. Look on both sides of the first turn. Look for a setup, decision, reversal, second visible consequence and brief aftermath. A transcript gap can contain the actual ending. Stop once the consequence lands. Do not lengthen a quick joke merely to fill the window. Check the preceding dialogue for an intention or warning. Start before that line if it explains the reversal. Reject the clip if the cause is missing. Confirm visible change, final reaction and a distinct hook. Keep the same central event. Dialogue '+JSON.stringify(usable.filter(x=>x.end>lo&&x.start<hi).slice(0,55));
+  progress('Rechecking candidates · '+shorts.length+' Shorts selected');
   const result=await ask(p,req,scanSchema,await sheet(lo,hi,step));
   const v=validScene(result?.scenes?.[0],lo,hi);
   if(v?.short&&Math.abs(v.payoff-lead.payoff)<=5)shorts.splice(0,shorts.length,...selectShorts([...shorts,v],p));
@@ -172,5 +174,56 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],shee
    progress('Withheld an invalid story sequence. Short selections are unchanged.');
   }
  }
- return {shorts,story,windows:all.length,candidates:unique.length};
+ return {shorts,story,windows:all.length,totalWindows:windows.length,candidates:unique.length};
+}
+
+// Link batches are short-only. Keep full coverage for small sources and small selected ranges.
+// A time budget limits inference calls, not the number of drafts we must invent.
+export function batchWindows(windows,marks,changes=[],budget=32){
+ if(windows.length<=budget)return windows;
+ const chosen=[];
+ function add(w){
+  if(!w||chosen.length>=budget||chosen.some(x=>Math.abs(x.lo-w.lo)<23&&x.a===w.a))return;
+  chosen.push(w);
+ }
+ // Find the segment with enough context on both sides of the event.
+ function near(t){
+  let best=null,distance=Infinity;
+  for(const w of windows){
+   if(w.lo>t||w.hi<t)continue;
+   const d=Math.abs((w.lo+w.hi)/2-t)+(60-(w.hi-w.lo))*.3;
+   if(d<distance){best=w;distance=d}
+  }
+  add(best);
+ }
+ const spread=(list,n)=>{
+  if(!list.length)return;
+  const count=Math.min(n,list.length);
+  for(let i=0;i<count;i++)add(list[Math.round(i*(list.length-1)/Math.max(1,count-1))]);
+ };
+ const ordered=[...windows].sort((a,b)=>a.lo-b.lo);
+ const seeds=marks.map(m=>({at:(m.start+m.end)/2,priority:m.title==='Shared timestamp'}));
+ for(const seed of seeds.filter(x=>x.priority))near(seed.at);
+ const clips=seeds.filter(x=>!x.priority).sort((a,b)=>a.at-b.at);
+ const take=Math.min(clips.length,Math.floor(budget*.6));
+ for(let i=0;i<take;i++)near(clips[Math.floor(i*clips.length/take)].at);
+ // Hold back coverage for quieter scenes, including both ends of a long stream.
+ spread(ordered,Math.ceil(budget*.25));
+ const count=chosen.length;
+ for(const change of changes){
+  if(chosen.length>=budget||chosen.length-count>=10)break;
+  if(chosen.some(w=>Math.abs((w.lo+w.hi)/2-change.at)<42))continue;
+  near(change.at);
+ }
+ // Fill holes in timeline order by repeatedly splitting the largest uncovered area.
+ while(chosen.length<budget){
+  let best,score=-1;
+  for(const w of ordered){
+   const gap=Math.min(...chosen.map(x=>Math.abs(x.lo-w.lo)));
+   if(gap>=23&&gap>score){best=w;score=gap}
+  }
+  if(!best)break;
+  add(best);
+ }
+ return chosen.sort((a,b)=>a.lo-b.lo);
 }

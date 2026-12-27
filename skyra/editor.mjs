@@ -4,13 +4,19 @@ import {createHash,randomUUID} from 'node:crypto';
 import {execFile,fork} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
-import {catalogue,connected,canDownload,scope,owner,downloadClip,downloadVod,focusRanges,day} from './twitch-source.mjs';
+import {catalogue,connected,canDownload,scope,owner,downloadClip,downloadVod,focusRanges,day,sourceLinks,resolveLinks} from './twitch-source.mjs';
 import {check,tidy} from './director.mjs';
 const run=promisify(execFile),base=path.dirname(fileURLToPath(import.meta.url));
 const regular=f=>fs.existsSync(f)&&fs.lstatSync(f).isFile();
 const defaults={access:false,watchClips:false,watchVods:false,shortLimit:4,minScore:7,story:'series',textMode:'premise',speech:false};
 const episodeID=k=>createHash('sha256').update(k).digest('hex').slice(0,14);
 const gig=1024**3;
+const jobKey=(row,quick=false)=>(quick?'shorts:':'')+row.kind+':'+row.id;
+function sameMoment(a,b){
+ if(!a.vod||a.vod!==b.vod||!Number.isFinite(a.offset)||!Number.isFinite(b.offset))return false;
+ const shared=Math.min(a.offset+a.duration,b.offset+b.duration)-Math.max(a.offset,b.offset);
+ return shared>=.7*Math.min(a.duration,b.duration);
+}
 const usable=dir=>{const s=fs.statfsSync(dir);return s.bavail*s.bsize};
 function checked(p){
  check(p&&['access','watchClips','watchVods','speech'].every(k=>typeof p[k]==='boolean')&&
@@ -61,7 +67,7 @@ export class Editor{
     check(j.owner===owner&&Array.isArray(j.jobs)&&j.since,'Invalid local history.');
     j.prefs=checked(j.prefs);
     for(const job of j.jobs){
-     check(['clip','vod'].includes(job.kind)&&job.key===job.kind+':'+job.id&&/^[a-zA-Z0-9_-]{1,160}$/.test(job.id)&&(!job.result||/^[0-9a-f]{24}$/.test(job.result.id)),'Invalid stored job.');
+     check(['clip','vod'].includes(job.kind)&&job.key===jobKey(job,job.quick===true)&&/^[a-zA-Z0-9_-]{1,160}$/.test(job.id)&&(!job.result||/^[0-9a-f]{24}$/.test(job.result.id)),'Invalid stored job.');
      if(job.state==='working')job.state='queued';
     }
     this.db=j;
@@ -79,12 +85,12 @@ export class Editor{
  get permission(){return this.db.prefs.access?' '+scope:''}
  get busy(){return !!this.current}
  close(){clearInterval(this.timer);this.closed=true;this.cancel?.abort()}
- file(row){return path.join(this.sources,row.kind+'-'+(row.kind==='vod'?row.id:episodeID(row.key))+'.mp4')}
+ file(row){return path.join(this.sources,row.kind+'-'+(row.kind==='vod'?row.id:episodeID(jobKey(row)))+'.mp4')}
  view(){
   const {bot,db}=this;
   return {connected:connected(bot),authorized:canDownload(bot),prefs:db.prefs,paused:db.paused,checking:!!this.scanning,
    status:this.status,progress:this.progress,tools:this.health||null,items:this.rows.slice(0,3000),
-   jobs:db.jobs.map(j=>({key:j.key,title:j.title,kind:j.kind,state:j.state,error:j.error,count:j.result?.count,review:!!j.result,source:path.basename(this.file(j))})).reverse()};
+   jobs:db.jobs.map(j=>({key:j.key,title:j.title,kind:j.kind,quick:!!j.quick,hintWarning:!!j.hintWarning,state:j.state,error:j.error,count:j.result?.count,review:!!j.result,source:path.basename(this.file(j))})).reverse()};
  }
  async sync(days,until,automatic=false){
   if(this.scanning)return;
@@ -112,6 +118,33 @@ export class Editor{
   if(this.db.jobs.some(j=>j.key===row.key))return;
   this.db.jobs.push({...row,state:'queued',focus:focusRanges(row,items,row.duration)});
  }
+ async fromLinks(text){
+  check(!this.resolving,'Already checking links. Please wait.');
+  check(connected(this.bot),'Sign in as SkyraStyles in Accounts first.');
+  const links=sourceLinks(text);
+  const approved=()=>links[0].kind!=='clip'||this.db.prefs.access&&canDownload(this.bot);
+  check(approved(),'Turn on Allow clip downloads, save and sign in again in Accounts.');
+  const generation=this.bot.run,uid=this.bot.uid;
+  this.resolving=true;
+  try{
+   const rows=await resolveLinks(this.bot,links,this.fetcher);
+   check(!this.closed&&connected(this.bot)&&this.bot.uid===uid&&this.bot.run===generation&&approved(),'Session changed. Sign in and paste again.');
+   // Resolve the entire group before writing anything. A single bad link never starts a partial batch.
+   const next=[],seen=new Set(this.db.jobs.map(j=>j.key));
+   let overlap=0;
+   for(const row of rows){
+    const key=jobKey(row,true);
+    if(seen.has(key))continue;
+    if(next.some(a=>sameMoment(a,row))){overlap++;continue}
+    next.push({...row,key,quick:true,state:'queued'});seen.add(key);
+   }
+   if(next.length){
+    this.db.jobs.push(...next);
+    try{this.save()}catch(e){this.db.jobs.splice(-next.length);throw e}
+   }
+   return {added:next.length,existing:rows.length-next.length-overlap,overlap};
+  }finally{this.resolving=false}
+ }
  async tick(){
   if(this.readonly||this.closed||this.db.paused||!connected(this.bot))return;
   const p=this.db.prefs;
@@ -127,7 +160,8 @@ export class Editor{
   if(this.current||this.db.paused||this.closed||!connected(this.bot))return;
   const job=this.db.jobs.find(j=>j.state==='queued');
   if(!job)return;
-  const prefs=this.db.prefs,runID=this.bot.run,uid=this.bot.uid;
+  const prefs=job.quick?{...this.db.prefs,shortLimit:job.kind==='vod'?10:1,story:'off'}:this.db.prefs;
+  const runID=this.bot.run,uid=this.bot.uid;
   const controller=new AbortController(),signal=controller.signal;
   const active=()=>check(!signal.aborted&&connected(this.bot)&&this.bot.run===runID&&this.bot.uid===uid,'Session changed. Retry after signing in.');
   this.current=job;this.cancel=controller;
@@ -163,7 +197,7 @@ export class Editor{
    check(this.free(this.home)>5*gig,'Leave at least 5 GB free for editing.');
    this.progress='Preparing local edit';
    const focus=job.focus.map(m=>({...m,end:Math.min(duration,m.end)})).filter(m=>m.end-m.start>=3);
-   const result=await this.render({home:this.home,file,focus,options:{kind:job.kind,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
+   const result=await this.render({home:this.home,file,focus,options:{kind:job.kind,quick:!!job.quick,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
    check(/^[a-f0-9]{24}$/.test(result.id)&&Number.isInteger(result.count),'Invalid draft result.');
    job.result=result;job.state='done';job.error='';
   }catch(e){
@@ -177,6 +211,11 @@ export class Editor{
   check(!this.readonly||a.op==='view','Editor history is unavailable.');
   const db=this.db;
   if(a.op==='view')return this.view();
+  if(a.op==='links'){
+   const receipt=await this.fromLinks(a.links);
+   if(this.background&&receipt.added)void this.process().catch(()=>{this.status='Check editor storage.'});
+   return {...this.view(),receipt};
+  }
   if(a.op==='settings'){
    const p=checked(a.prefs);
    if(p.watchClips&&!db.prefs.watchClips)db.since.clip=this.clock();

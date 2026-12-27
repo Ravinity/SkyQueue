@@ -4,25 +4,36 @@
 <body><div class="mast"><header></header></div>
 <main id="editor">
 <div class="spread"><div><span class="kicker">SkyraStyles &nbsp; / &nbsp; Private workspace</span><h1>Twitch edits</h1></div><a class="btn" href="/welcome.html" id="connection">Accounts</a></div>
-<p>Choose past broadcasts for Shorts and longer stories. Each clip can make one Short. Drafts stay on this PC.</p>
+<section class="batch">
+<form id="batch">
+<div class="spread"><h2>Make Shorts from a link</h2><span class="pill">Private drafts</span></div>
+<p>Paste one finished Twitch VOD for up to 10 Shorts, or up to 10 clip links for one Short each.</p>
+<label for="links">SkyraStyles Twitch links</label>
+<textarea id="links" rows="2" maxlength="21000" placeholder="https://www.twitch.tv/videos/…" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" required></textarea>
+<div class="spread"><small id="linkHint">Only strong moments make the cut.</small><button type="submit" id="make" class="primary" disabled>Make Shorts</button></div>
+<div id="receipt" role="status"></div>
+<small>Quick scan samples long VODs and prioritizes timestamps and viewer clips. The full VOD still downloads. Nothing posts to chat or social media.</small>
+</form>
+</section>
+<div class="status" id="message" role="alert"></div>
+<section>
+<div class="spread"><h2>Draft queue</h2><div class="row"><button id="pause">Pause queue</button><button data-op="sources">Sources</button></div></div>
+<p id="progress" role="status"></p><div id="jobs"></div>
+<small>While paused, the current edit finishes. Twitch files and drafts stay on this PC.</small>
+</section>
 <section id="library">
-<div class="spread"><h2>From Twitch</h2><span id="syncState" role="status"></span></div>
+<div class="spread"><h2>Full scan &amp; long videos</h2><span id="syncState" role="status"></span></div>
 <div class="fields">
 <label>Look back<select id="days"><option value="1">24 hours</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
 <label>Ending on · UTC<input type="date" id="until"></label>
 <button id="sync" class="primary" disabled>Find VODs &amp; clips</button></div>
-<div class="status" id="message" role="alert"></div>
 <div class="fields" id="filters" hidden><label>Show<select id="kind"><option value="all">Everything</option><option value="vod">Past broadcasts</option><option value="clip">Clips</option></select></label>
 <label>Search titles<input id="query" type="search" placeholder="Find a moment"></label></div>
 <div id="picks"></div>
 <button id="more" hidden>Show more</button>
 <div class="spread" id="picked" hidden><small id="selection"></small><button id="queue" class="primary" disabled>Edit selected</button></div>
 </section>
-<section>
-<div class="spread"><h2>Draft queue</h2><div class="row"><button id="pause">Pause queue</button><button data-op="sources">Sources</button></div></div>
-<p id="progress" role="status"></p><div id="jobs"></div>
-<small>While paused, the current edit finishes. Twitch files and drafts stay on this PC.</small>
-</section>
+
 <section>
 <div class="spread"><h2>Automatic editing</h2><span class="pill" id="mode">Manual</span></div>
 <form id="preferences">
@@ -31,7 +42,7 @@
 <label class="setting"><span>Finished public VODs → drafts</span><input type="checkbox" id="watchVods"></label>
 <small>Checks every five minutes while connected. VODs can use several GB each. For earlier streams, use Find VODs &amp; clips above.</small>
 <div class="fields grid">
-<label>Shorts per VOD<input id="shortLimit" type="number" min="0" max="15" required></label>
+<label>Full scan Shorts per VOD<input id="shortLimit" type="number" min="0" max="15" required></label>
 <label>Minimum score out of 10<input id="minScore" type="number" min="1" max="10" required></label>
 <label>Long video<select id="story"><option value="series">Series episode</option><option value="discovery">Discovery</option><option value="ranking">Ranking</option><option value="off">Off</option></select></label>
 <label>On-screen text<select id="textMode"><option value="premise">Opening premise</option><option value="dialogue">Timed speech</option><option value="none">No added text</option></select></label></div>

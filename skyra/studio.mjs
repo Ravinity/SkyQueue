@@ -5,7 +5,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {setTimeout as wait} from 'node:timers/promises';
 import {askLocal,check,profile,direct,validScene,selectShorts,assemble} from './director.mjs';
 import {track,readCamera,selectPositions} from './tracking.mjs';
-import {probe,render,transcript,contact,cameraSheet} from './media.mjs';
+import {probe,render,transcript,contact,cameraSheet,audioChanges} from './media.mjs';
 import {packet,advice} from './council.mjs';
 import {parseHighlights,verifyCuts} from './highlights.mjs';
 import {page} from './review.mjs';
@@ -15,7 +15,7 @@ const write=(file,o)=>fs.writeFileSync(file,JSON.stringify(o,null,2)+'\n',{flag:
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0,24);
 const sourceTypes=/\.(mp4|mov|mkv|webm|m4v)$/i;
 const fingerprint=f=>{const z=fs.statSync(f);check(z.isFile(),'Regular file required.');return [fs.realpathSync(f),z.size,z.mtimeMs]};
-const version='3.2.0';
+const version='3.3.0';
 export function importPlan(plan,p,info){
  check(plan.creator===p.creator&&Array.isArray(plan.scenes)&&plan.scenes.length<=1000,'Invalid imported plan or creator.');
  const scenes=plan.scenes.map(a=>validScene(a,0,info.duration));
@@ -30,6 +30,7 @@ export async function produce(creator,source,root,opts={}){
   const {kind,shortLimit,story,minScore,textMode}=opts.twitch;
   check(['vod','clip'].includes(kind)&&['off','series','ranking','discovery'].includes(story)&&
    Number.isInteger(shortLimit)&&shortLimit>=0&&shortLimit<=15&&Number.isInteger(minScore)&&minScore>=1&&minScore<=10&&['premise','dialogue','none'].includes(textMode),'Invalid editor settings.');
+  if(opts.twitch.quick)p.quick=true;
   p.shortLimit=kind==='clip'?Math.min(1,shortLimit):shortLimit;
   p.story=kind==='clip'?'off':story;p.minScore=minScore;p.textMode=textMode;
   if(info.height>info.width)p.cameraMode='full';
@@ -50,6 +51,7 @@ export async function produce(creator,source,root,opts={}){
  if(fs.existsSync(path.join(target,'review.json')))return target;
  const work=fs.mkdtempSync(path.join(folder,'.draft-'));
  try{
+  if(p.transcription||subtitle)opts.progress?.('Preparing speech timing');
   const cues=transcript(file,subtitle,p,info,work);
   const cache=path.join(folder,'.scan-'+id);
   let index=0;
@@ -63,7 +65,12 @@ export async function produce(creator,source,root,opts={}){
    write(tmp,result);fs.renameSync(tmp,step);
    return result;
   }
-  const plan=given?importPlan(given,p,info):await direct({p,duration:info.duration,cues,marks,spans,sheet:(a,b,s)=>contact(file,a,b,s),ask:cached,progress:opts.progress});
+  let changes=[];
+  if(p.quick&&!given&&!selection&&info.duration>1020&&info.audio){
+   opts.progress?.('Locating changes in the stream audio');
+   changes=audioChanges(file);
+  }
+  const plan=given?importPlan(given,p,info):await direct({p,duration:info.duration,cues,marks,spans,changes,sheet:(a,b,s)=>contact(file,a,b,s),ask:cached,progress:opts.progress});
   verifyCuts(plan,spans);
   const kept=cues.filter(c=>spans.some(([a,b])=>a<=c.start&&c.end<=b));
   for(const [i,v] of plan.shorts.entries()){
@@ -71,9 +78,11 @@ export async function produce(creator,source,root,opts={}){
    v.tracking=await track(v,p,points,info.width/info.height,(a,b)=>cameraSheet(file,a,b),given?null:cached);
    v.tracking=selectPositions(v.tracking);
   }
+  opts.progress?.('Rendering '+plan.shorts.length+' Shorts'+(plan.story?' and a long video':''));
   const items=render(file,work,p,plan,kept,info,opts.preview);
   check(digest(stamp)===digest(fingerprint(file)),'Recording changed during processing. Retry when it is closed.');
   const notes=[given?'Imported edit decisions.':'Local AI draft. Verify cuts and conclusions.',
+    p.quick&&plan.windows<plan.totalWindows?'Quick scan sampled '+plan.windows+' of '+plan.totalWindows+' windows. Use Find VODs & clips for a full pass.':'',
     opts.twitch?'Twitch '+(opts.twitch.kind==='clip'?'clip':'broadcast')+' · '+marks.length+' focus areas.':'',
     selection?'Local highlights · '+(selection.scope==='only'?'selected ranges only':'full recording')+' · '+marks.length+' focus · '+selection.skipped+' skip.':'',
     !kept.length?'Visual pass only. Speech timing was unavailable.':'Check speech timing against the recording.',
