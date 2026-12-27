@@ -38,9 +38,9 @@ const examples={
  S21:['demonstration','A location tip leads from map to rare car']
 };
 const guidance={
- reversal:'Show why she thinks it is over, then the reversal and her response.',
+ reversal:'Keep the apparent win and the pause before the twist. End after she realizes what changed.',
  reveal:'Show the discovery or unexpected screen change before the reaction.',
- contrast:'Keep both sides of a comparison readable. Show the difference.',
+ contrast:'Establish both sides, show the difference at a readable scale, then keep her response.',
  question:'Keep the actual question with visual evidence. Never invent an answer.',
  anticipation:'Show a specific countdown or wait, then what actually arrives.',
  defeat:'Keep the decisive move, visible loss and response. A near miss alone is insufficient.',
@@ -165,6 +165,87 @@ export function match(v,refs){
   const timing=Math.exp(-.5*(Math.log(ratio)/.17)**2);
   const bonus=1.2*(.3+.7*r.weight)*(.4+.6*timing);
   if(!best||bonus>best.bonus)best={id:r.id,video:r.video,reason:r.reason,bonus};
+ }
+ return best;
+}
+
+// Hand-reviewed public Shorts. Only structure and approximate timing are used.
+// Payoff bounds are measured in seconds from the start of the source Short.
+const outside=[
+ {video:'nKZQ514_1O0',pattern:'reversal',seconds:32,lo:20,hi:26,reason:'The celebration has time to land before the twist'},
+ {video:'38hizHncR5A',pattern:'reversal',seconds:40,lo:28,hi:37,reason:'A quiet stretch of play sets up a late reversal'},
+ {video:'T8ZRiboMT0w',pattern:'contrast',seconds:14,lo:7,hi:9,reason:'The side-by-side view leaves time for a reaction'},
+ {video:'lNvRqr_X8lI',pattern:'reveal',seconds:28,lo:10,hi:17,reason:'The discovery comes before the sustained reaction'}
+];
+export const timingGuide={count:outside.length,patterns:Object.keys(guidance)};
+export function validateTiming(row){
+ const {pattern,seconds,payoff}=row||{};
+ if(!timingGuide.patterns.includes(pattern)||!Number.isFinite(seconds)||seconds<3||seconds>60||
+    !Number.isFinite(payoff)||payoff<=0||payoff>=seconds)
+  throw Error('Choose a pattern and enter a length from 3 to 60 seconds. Place the payoff inside the Short.');
+ return {pattern,seconds,payoff};
+}
+// A secondary comparison only. Never independently qualifies a clip or adjusts a cut.
+// Use the single closest match so that repeated examples cannot stack.
+export function pacing(v,primary,custom){
+ if(!primary||!v.short||!Array.isArray(custom))return null;
+ const length=v.end-v.start,point=(v.payoff-v.start)/length;
+ if(!Number.isFinite(point)||point<=0||point>=1)return null;
+ const examples=outside.concat(custom.map(({pattern,seconds,payoff})=>({
+  pattern,seconds,lo:payoff,hi:payoff,reason:'Similar timing to a saved example'
+ })));
+ let best=null;
+ for(const r of examples){
+  if(v.pattern!==r.pattern)continue;
+  const gap=Math.max(0,r.lo/r.seconds-point,point-r.hi/r.seconds);
+  const strength=clamp(1-gap/.12)*clamp(1-Math.abs(Math.log(length/r.seconds))/Math.log(1.6));
+  if(!(strength>0)||best&&strength<=best.strength)continue;
+  best={strength,reason:r.reason,...(r.video?{video:r.video}:{})};
+ }
+ return best;
+}
+
+// Instagram data is provided locally by the creator. A link does not authenticate
+// an account. Keep only the post code, structural labels and allowed numbers.
+export function reelRow(row){
+ const time=validateTiming(row);
+ const m=typeof row.url==='string'&&row.url.trim().match(/^https:\/\/(?:www\.)?instagram\.com\/(?:skyrastyles\/)?reel\/([A-Za-z0-9_-]{6,24})\/?(?:[?#].*)?$/i);
+ if(!m||row.owner!=='skyrastyles')throw Error('Use a Reel link from @skyrastyles and confirm the account.');
+ const {views,shares=null,saves=null,watch=null}=row;
+ const count=n=>Number.isSafeInteger(n)&&n>=0&&n<=1e12;
+ if(!count(views)||!views||shares!=null&&!count(shares)||saves!=null&&!count(saves)||
+    watch!=null&&(!Number.isFinite(watch)||watch<0||watch>3600))
+  throw Error('Enter views above zero. Leave unknown Instagram numbers blank.');
+ return {code:m[1],...time,views,shares,saves,watch};
+}
+export function reelWeights(rows=[]){
+ // Compare only with this creator's other Reels. Missing data is neutral. Raw
+ // metrics and identifiers never enter a worker, vision request or draft.
+ if(rows.length<3)return [];
+ const signals=[r=>r.views,r=>r.shares==null?null:r.shares/r.views,
+  r=>r.saves==null?null:r.saves/r.views,r=>r.watch==null?null:r.watch/r.seconds];
+ const weighted=[];
+ for(const r of rows){
+  const ranks=[];
+  for(const get of signals){
+   const pool=rows.map(get).filter(Number.isFinite),v=get(r);
+   if(!Number.isFinite(v)||pool.length<3)continue;
+   const less=pool.filter(x=>x<v).length,more=pool.filter(x=>x>v).length;
+   if(less+more)ranks.push((less-more)/(pool.length-1));
+  }
+  const weight=ranks.reduce((s,x)=>s+x,0)/Math.max(1,ranks.length)*Math.min(1,r.views/100)*Math.min(1,rows.length/5);
+  if(weight>0)weighted.push({pattern:r.pattern,seconds:r.seconds,payoff:r.payoff,weight});
+ }
+ return weighted;
+}
+export function reelSupport(v,reels){
+ let best=0;
+ for(const r of reels||[]){
+  if(!v.short||r.pattern!==v.pattern)continue;
+  const duration=v.end-v.start;
+  const gap=Math.abs((v.payoff-v.start)/duration-r.payoff/r.seconds);
+  const similarity=clamp(1-gap/.2)*clamp(1-Math.abs(Math.log(duration/r.seconds))/Math.log(2));
+  best=Math.max(best,similarity*r.weight);
  }
  return best;
 }

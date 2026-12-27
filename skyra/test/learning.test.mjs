@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {Editor} from '../editor.mjs';
 import {direct,profile,selectShorts,validScene} from '../director.mjs';
-import {fit,importAnalytics,instructions,match,patterns,snapshot} from '../learning.mjs';
+import {fit,importAnalytics,instructions,match,patterns,snapshot,reelRow,reelWeights,reelSupport} from '../learning.mjs';
 import {page} from '../review.mjs';
 
 const refs=fit();
@@ -96,4 +96,75 @@ test('rejects broken or unrelated data and keeps the last working import',async 
  assert.equal(saved.view().learning.imported,6);
  await saved.handle({op:'forgetAnalytics'});
  assert.equal(open().db.analytics,undefined);
+});
+
+test('outside patterns break near ties only when a Skyra example already applies',async()=>{
+ const early={...turn,payoff:4};
+ const late={...turn,start:40,end:72,payoff:62,event:'last strike',hook:'A second wave'};
+ const enabled={...p,timing:[]};
+ assert.deepEqual(selectShorts([early,late],p),[early]);
+ assert.deepEqual(selectShorts([early,late],enabled),[late]);
+ assert.deepEqual(selectShorts([early,late],{...enabled,references:null}),[early]);
+ assert.deepEqual(selectShorts([{...early,score:9},late],enabled).map(s=>s.score),[9]);
+ assert.deepEqual(selectShorts([late],{...enabled,minScore:9}),[]);
+ const v=(await run('reversal',enabled)).shorts[0];
+ assert.equal(v.reference.id,'S134');
+ assert.equal(v.reference.timing.video,'nKZQ514_1O0');
+ assert.match(page({items:[{kind:'short',cuts:[v]}],notes:[]}),/Compare timing/);
+ assert.equal((await run('reveal',enabled)).shorts[0].reference,undefined);
+});
+test('local timings are revocable and cannot supply text, links, scores or video IDs',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'skyra-timing-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const open=()=>new Editor({view:{}},root);
+ const old=open();delete old.db.prefs.outside;old.save();
+ const e=open();assert.equal(e.view().prefs.outside,true);
+ const row={pattern:'mishap',seconds:23,payoff:14};
+ const state=await e.handle({op:'addTiming',row:{...row,video:'LINK',text:'INJECTED',score:99}});
+ assert.deepEqual(state.learning.timing,[row]);
+ assert.doesNotMatch(fs.readFileSync(e.store,'utf8'),/LINK|INJECTED/);
+ for(const bad of [row,{...row,pattern:'other'},{...row,seconds:61},{...row,payoff:23},{...row,payoff:0},{...row,payoff:'10'}])
+  await assert.rejects(e.handle({op:'addTiming',row:bad}));
+ const first={...turn,pattern:'mishap',payoff:2,end:23};
+ const second={...first,start:40,payoff:54,end:63,hook:'Follow-up',event:'crash'};
+ assert.deepEqual(selectShorts([first,second],{...p,timing:[]}),[first]);
+ assert.deepEqual(selectShorts([first,second],{...p,timing:open().view().learning.timing}),[second]);
+ await e.handle({op:'settings',prefs:{...state.prefs,outside:false}});
+ assert.equal(open().view().prefs.outside,false);
+ await e.handle({op:'removeTiming',row});assert.deepEqual(open().view().learning.timing,[]);
+});
+const reel=(i)=>({url:'https://www.instagram.com/reel/TestReel'+i+'/?igsh=tracking999',owner:'skyrastyles',pattern:'reversal',seconds:32,payoff:20,views:123456+i,shares:i,saves:i,watch:10+i});
+test('Reels are local, channel scoped, sanitized and replaceable by shortcode',async t=>{
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'skyra-ig-'));
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+ const open=()=>new Editor({view:{}},root);
+ const e=open();
+ for(const change of [{url:'https://www.instagram.com/other/reel/TestReel0/'},{url:'https://instagram.com.example.com/reel/TestReel0/'},{views:0},{owner:'different'},{shares:-1},{watch:'5s'}])
+  await assert.rejects(e.handle({op:'saveReel',row:{...reel(0),...change}}));
+ for(let i=0;i<3;i++)await e.handle({op:'saveReel',row:reel(i)});
+ const again=await e.handle({op:'saveReel',row:{...reel(2),url:'https://instagram.com/skyrastyles/reel/TestReel2/',views:999999}});
+ assert.equal(again.learning.reels.length,3);
+ // The middle Reel now leads on shares and saves per view.
+ assert.equal(again.learning.activeReels,2);
+ assert.doesNotMatch(JSON.stringify(again),/999999|123456|tracking999/);
+ assert.doesNotMatch(fs.readFileSync(e.store,'utf8'),/tracking999/);
+ assert.equal(open().db.reels[2].views,999999);
+ await e.handle({op:'removeReel',code:'TestReel2'});
+ assert.equal(open().view().learning.activeReels,0);
+});
+test('Instagram can guide a close choice with no outside timing or raw numbers in a draft',async()=>{
+ const rows=[0,1,2,3,4].map(i=>reelRow(reel(i)));
+ assert.deepEqual(reelWeights(rows.slice(0,2)),[]);
+ const reels=reelWeights(rows);
+ assert.equal(reels.length,2);
+ assert.equal(reelSupport(turn,reels),1);
+ assert.equal(reelSupport({...turn,pattern:'contrast'},reels),0);
+ assert.doesNotMatch(JSON.stringify(reels),/123456|TestReel|shares|saves|watch/);
+ const early={...turn,payoff:4};
+ const late={...turn,start:34,end:66,payoff:54,hook:'second enemy',event:'later'};
+ assert.equal(selectShorts([early,late],{...p,reels})[0],late);
+ assert.equal(selectShorts([early,late],p)[0],early);
+ const r=await run('reversal',{...p,reels});
+ assert.equal(r.shorts[0].reference.instagram,true);
+ assert.doesNotMatch(JSON.stringify(r),/TestReel|123456/);
 });

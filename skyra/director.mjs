@@ -1,6 +1,6 @@
 // Creator-specific planning. Provider output is data only and is verified again before rendering.
 import path from 'node:path';
-import {match,patterns,instructions} from './learning.mjs';
+import {match,patterns,instructions,pacing,reelSupport} from './learning.mjs';
 import {readFileSync} from 'node:fs';
 export function check(ok,message){if(!ok)throw Error(message)}
 export const channels=Object.freeze(['skyrastyles']);
@@ -64,8 +64,15 @@ const key=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 export function selectShorts(scenes,p){
  const out=[];
  const candidates=scenes.filter(a=>a.short&&a.score>=p.minScore&&a.end-a.start<=60)
-  .map(v=>({v,priority:v.score+(match(v,p.references)?.bonus??0)}));
- candidates.sort((a,b)=>b.priority-a.priority||a.v.start-b.v.start);
+  .map(v=>{
+   const primary=match(v,p.references);
+   const support=primary?reelSupport(v,p.reels):0;
+   const priority=v.score+(primary?Math.min(1.2,primary.bonus+.25*support):0);
+   const timing=pacing(v,primary,p.timing);
+   return {v,priority,support,tier:Array.isArray(p.timing)?Math.round(priority*10):priority,tie:timing?.strength||0};
+  });
+ // Only priorities tied to the nearest tenth may use outside timing.
+ candidates.sort((a,b)=>b.tier-a.tier||b.support-a.support||b.tie-a.tie||b.priority-a.priority||a.v.start-b.v.start);
  for(const {v} of candidates){
   if(out.length>=p.shortLimit)break;
   if(out.some(x=>overlap(x,v)>0||key(x.event)===key(v.event)||key(x.hook)===key(v.hook)||Math.abs(x.payoff-v.payoff)<8))continue;
@@ -196,7 +203,12 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
  }
  for(const v of shorts){
   const ref=match(v,p.references);
-  if(ref)v.reference={id:ref.id,video:ref.video,reason:ref.reason};
+  if(ref){
+   v.reference={id:ref.id,video:ref.video,reason:ref.reason};
+   if(reelSupport(v,p.reels)>0)v.reference.instagram=true;
+   const t=pacing(v,ref,p.timing);
+   if(t)v.reference.timing={reason:t.reason,...(t.video?{video:t.video}:{})};
+  }
  }
  return {shorts,story,windows:all.length,totalWindows:windows.length,candidates:unique.length};
 }

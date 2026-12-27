@@ -9,7 +9,11 @@ function cameraInfo(c){
 function reference(c){
  const r=c?.reference;
  if(!r||!/^[-a-zA-Z0-9_]{11}$/.test(r.video))return '';
- return '<p><b>Why this Short</b><br>'+esc(r.reason)+' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/shorts/'+r.video+'">Watch '+esc(r.id)+'</a></p>';
+ const t=r.timing;
+ const link=t&&/^[-a-zA-Z0-9_]{11}$/.test(t.video)?' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/shorts/'+t.video+'">Compare timing</a>':'';
+ const instagram=r.instagram?'<p>Also matches a strong Instagram Reel of yours.</p>':'';
+ const extra=t?'<small>Timing match · '+esc(t.reason)+link+'</small>':'';
+ return '<p><b>Why this Short</b><br>'+esc(r.reason)+' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/shorts/'+r.video+'">Watch '+esc(r.id)+'</a></p>'+instagram+extra;
 }
 export function page(r){
  const accent='#a2efcd';

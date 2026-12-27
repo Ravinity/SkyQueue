@@ -64,6 +64,45 @@ function drawJobs(){
   row.append(body,buttons);box.append(row);
  }
 }
+const labels={reversal:'Apparent win turns around',reveal:'Surprise or discovery',contrast:'Side-by-side comparison',question:'Question',anticipation:'Countdown or wait',defeat:'Loss',finish:'Close win',mishap:'Accident or mistake',demonstration:'Tip with a result'};
+let shownReels='';
+function drawReels({timingGuide,reels=[],activeReels=0}){
+ if(!timingGuide)return;
+ const options=el('reelPattern');
+ if(!options.options.length)for(const pattern of timingGuide.patterns)options.add(new Option(labels[pattern],pattern));
+ const key=JSON.stringify([reels,activeReels]);
+ if(shownReels===key)return;
+ shownReels=key;
+ txt('reelCount',reels.length+' of 50 saved · '+(reels.length<3?'Add at least three Reels to compare results.':activeReels+' above average. Only your Reels are compared here.'));
+ const list=el('reelList');list.replaceChildren();
+ for(const r of reels){
+  const line=make('div'),link=make('a',labels[r.pattern]+' · '+r.payoff+'s into '+r.seconds+'s · '+r.code);
+  line.className='record spread';link.target='_blank';link.rel='noopener noreferrer';
+  link.href='https://www.instagram.com/reel/'+r.code+'/';
+  const button=make('button','Remove');button.setAttribute('aria-label','Remove Reel '+r.code);
+  button.onclick=()=>send('removeReel',{code:r.code});
+  line.append(link,button);list.append(line);
+ }
+}
+let shownTimings='';
+function drawTimings({timingGuide,timing=[]}){
+ if(!timingGuide)return;
+ const options=el('pattern');
+ if(!options.options.length)for(const pattern of timingGuide.patterns)options.add(new Option(labels[pattern],pattern));
+ const key=JSON.stringify(timing);
+ if(key===shownTimings)return;
+ shownTimings=key;
+ txt('exampleCount',timingGuide.count+' built in · '+timing.length+' of 20 saved on this PC');
+ const box=el('timings');box.replaceChildren();
+ for(const row of timing){
+  const line=make('div'),button=make('button','Remove');
+  line.className='record spread';
+  const desc=labels[row.pattern]+' · '+row.payoff+'s into '+row.seconds+'s';
+  button.setAttribute('aria-label','Remove '+desc);
+  button.onclick=()=>send('removeTiming',{row});
+  line.append(make('span',desc),button);box.append(line);
+ }
+}
 function draw(){
  const s=state;
  if(!initialized){
@@ -71,8 +110,10 @@ function draw(){
   initialized=true;
  }
  if(s.learning){
+  drawTimings(s.learning);drawReels(s.learning);
+  el('outside').disabled=!el('prioritize').checked;
   const {total,asOf,eligible,references,imported,source}=s.learning;
-  txt('priorityState',s.prefs.prioritize?'Top Shorts priority on · '+references+' reference hits'+(imported?' · local metrics applied':''):'Top Shorts priority off');
+  txt('priorityState',s.prefs.prioritize?'Top Shorts priority on · '+references+' reference hits'+(s.prefs.outside?' · outside timing on':' · my examples only')+(imported?' · local metrics applied':'')+(s.learning.activeReels?' · Instagram on':''):'Top Shorts priority off');
   txt('snapshot',total+' public Shorts as of '+asOf+' · '+eligible+' compared · '+references+' reviewed hits. '+(imported?imported+' local rows using '+source+'.':'Using public views.'));
   el('clearMetrics').hidden=!imported;
   el('loadMetrics').disabled=busy||!el('tableFile').files.length;
@@ -114,13 +155,21 @@ async function send(op,values={}){
    parts.push(state.paused?'Select Resume queue to start.':'Check Draft queue below. Choose Review when ready.');
    txt('receipt',parts.join(' '));el('links').value='';
   }
+  if(op==='saveReel'||op==='removeReel'){
+   txt('reelStatus',op==='saveReel'?'Saved on this PC.'+(state.prefs.prioritize?'':' Enable top Shorts priority to use Reels.'):'Reel removed.');
+   if(op==='saveReel')el('reelForm').reset();
+  }
+  if(op==='addTiming'||op==='removeTiming'){
+   txt('timingStatus',op==='removeTiming'?'Timing removed.':'Timing saved on this PC.'+(state.prefs.prioritize&&state.prefs.outside?'':' Enable both priority and outside timing to use it.'));
+   if(op==='addTiming')el('timingForm').reset();
+  }
   if(op==='analytics'||op==='forgetAnalytics'){
    txt('metricStatus',op==='analytics'?state.learning.imported+' matching Shorts saved on this PC.':'Imported numbers removed.');
    el('tableFile').value='';
   }
   if(op==='queue'||op==='sync'){chosen.clear();limit=30;lastList=''}
   if(op==='settings')txt('saved',state.prefs.access&&!state.authorized?'Saved. Sign in again in Accounts to allow downloads.':'Saved');
- }catch(e){if(id===order){if(op==='links')txt('receipt','');txt(['analytics','forgetAnalytics'].includes(op)?'metricStatus':'message',e.message)}}
+ }catch(e){if(id===order){if(op==='links')txt('receipt','');txt(['saveReel','removeReel'].includes(op)?'reelStatus':['addTiming','removeTiming'].includes(op)?'timingStatus':['analytics','forgetAnalytics'].includes(op)?'metricStatus':'message',e.message)}}
  finally{if(id===order){busy=false;if(op==='links'){el('links').readOnly=false;txt('make','Make Shorts')}if(state)draw()}}
 }
 el('links').oninput=()=>{txt('receipt','');txt('message','');updateLinks()};
@@ -130,7 +179,18 @@ el('preferences').onsubmit=e=>{
  const prefs={};for(const [k,v] of Object.entries(state.prefs))prefs[k]=typeof v==='boolean'?el(k).checked:typeof v==='number'?el(k).valueAsNumber:el(k).value;
  send('settings',{prefs});
 };
-el('preferences').oninput=()=>txt('saved','Unsaved changes');
+el('preferences').oninput=()=>{el('outside').disabled=!el('prioritize').checked;txt('saved','Unsaved changes')};
+el('reelForm').onsubmit=e=>{
+ e.preventDefault();
+ const number=id=>el(id).value===''?null:el(id).valueAsNumber;
+ send('saveReel',{row:{owner:el('reelOwner').checked?'skyrastyles':'',url:el('reelUrl').value,pattern:el('reelPattern').value,
+  seconds:number('reelLength'),payoff:number('reelPayoff'),views:number('reelViews'),
+  shares:number('reelShares'),saves:number('reelSaves'),watch:number('reelWatch')}});
+};
+el('timingForm').onsubmit=e=>{
+ e.preventDefault();
+ send('addTiming',{row:{pattern:el('pattern').value,seconds:el('lengthSec').valueAsNumber,payoff:el('payoffSec').valueAsNumber}});
+};
 el('tableFile').onchange=()=>{txt('metricStatus','');el('loadMetrics').disabled=!el('tableFile').files.length};
 el('loadMetrics').onclick=async()=>{
  const file=el('tableFile').files[0];

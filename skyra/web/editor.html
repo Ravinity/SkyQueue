@@ -39,6 +39,7 @@
 <div class="spread"><h2>Automatic editing</h2><span class="pill" id="mode">Manual</span></div>
 <form id="preferences">
 <label class="setting"><span><b>Prioritize my top Shorts</b><small>Give strong Twitch moments a boost when they match a past hit. Your minimum score still applies.</small></span><input type="checkbox" id="prioritize"></label>
+<label class="setting"><span><b>Compare outside timing</b><small>Use other gaming Shorts to break close ties after matching my own hits. Runs on this PC.</small></span><input type="checkbox" id="outside"></label>
 <label class="setting"><span><b>Allow clip downloads</b><small>Save, then sign in again in Accounts. Twitch calls this permission “Manage clips”. The editor only reads clips.</small></span><input type="checkbox" id="access"></label>
 <label class="setting"><span>New clips → Shorts</span><input type="checkbox" id="watchClips"></label>
 <label class="setting"><span>Finished public VODs → drafts</span><input type="checkbox" id="watchVods"></label>
@@ -51,6 +52,47 @@
 <label class="setting"><span>Local speech recognition<small>Requires the optional Whisper setup below. A matching SRT file takes priority.</small></span><input type="checkbox" id="speech"></label>
 <div class="spread"><span id="saved" role="status"></span><button type="submit" class="primary">Save settings</button></div>
 </form>
+<details id="instagram">
+<summary>My Instagram Reels · optional</summary>
+<p id="reelCount"></p>
+<small>Open one of your gaming Reels and tap View insights. Copy the link and enter the numbers below. Start with a mix of hits and typical posts of similar age.</small>
+<form id="reelForm">
+<label>Reel link<input type="url" id="reelUrl" required maxlength="1024" placeholder="https://www.instagram.com/reel/…"></label>
+<div class="fields grid">
+<label>What happens?<select id="reelPattern" required></select></label>
+<label>Views<input type="number" min="1" id="reelViews" required></label>
+<label>Length in seconds<input type="number" id="reelLength" min="3" max="60" step="0.1" required></label>
+<label>Main event at second<input type="number" id="reelPayoff" min="0.1" max="59.9" step="0.1" required></label>
+</div>
+<details><summary>More Insights numbers · optional</summary>
+<div class="fields">
+<label>Shares<input type="number" min="0" id="reelShares"></label>
+<label>Saves<input type="number" min="0" id="reelSaves"></label>
+<label>Average watch time in seconds<input type="number" min="0" max="3600" step="0.1" id="reelWatch"></label>
+</div></details>
+<label class="setting"><span>Posted by @skyrastyles</span><input type="checkbox" required id="reelOwner"></label>
+<button type="submit" class="primary">Save Reel</button>
+<small id="reelStatus" role="status"></small>
+</form>
+<div id="reelList"></div>
+<small>Local only. No Instagram login, upload or automatic sync. Saving a link again replaces its numbers. Removing it stops its use in future edits.</small>
+</details>
+<details id="examples">
+<summary>Outside examples · optional</summary>
+<p id="exampleCount"></p>
+<small>Find a breakout in YouTube Studio → Analytics → Trends, or choose a Short you know did well. Watch once and note when the main event happens. No download needed.</small>
+<form id="timingForm">
+<div class="fields">
+<label>What happens?<select id="pattern" required></select></label>
+<label>Length in seconds<input type="number" id="lengthSec" min="3" max="60" step="0.1" required placeholder="32"></label>
+<label>Main event at second<input type="number" id="payoffSec" min="0.1" max="59.9" step="0.1" required placeholder="22"></label>
+</div>
+<button type="submit" class="primary">Save timing</button>
+<small id="timingStatus" role="status"></small>
+</form>
+<div id="timings"></div>
+<small>Only the pattern and two times are saved. Choose Edit again to apply changes to an existing draft.</small>
+</details>
 <details id="metrics">
 <summary>Shorts performance · optional</summary>
 <p id="snapshot"></p>

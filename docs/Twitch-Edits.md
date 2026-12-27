@@ -19,9 +19,33 @@
 2. In **Draft queue**, open **Review**. **Why this Short** links a matched moment to one of Skyra’s public hits. Watch the setup and payoff together. Unmatched moments can still qualify.
 3. To compare the original ranking, clear **Prioritize my top Shorts** under **Automatic editing**, choose **Save settings**, then **Edit again**. Existing files stay on the PC.
 
-**Optional private analytics**
+### My Instagram Reels
 
-1. In YouTube Studio, open Analytics and Advanced mode. Filter for Shorts and use the Content breakdown. Pick a date range covering the reference videos. Export the table as a CSV and unzip it first.
+1. Open a gaming Reel on @skyrastyles. Copy its link and choose **View insights**. Note views, length and the second of the main event. Use posts covering similar periods. Mix typical results with your best ones.
+2. Open **Twitch edits → My Instagram Reels**. Paste the link, pick what happens and enter the numbers. Shares, saves and average watch time are optional. Confirm that the Reel is yours and choose **Save Reel**. The app relies on your confirmation of ownership.
+3. Once three different Reels are saved, **Prioritize my top Shorts** includes your Instagram results. Choose **Edit again** for older drafts. To update the numbers, save the same link again. Use **Remove** to forget a Reel.
+
+Instagram is a separate comparison. The app ranks views, shares per view, saves per view and average watch time divided by length within your Reels. Each number needs at least three observations. Missing numbers and ties across all entries carry no weight. Samples under five Reels or 100 views per Reel have less influence. Only above-average results support similar moments. No more than 0.25 points come from a matching Reel and the combined bonus stays capped at 1.2. The original score requirement still applies.
+
+Up to 50 Reel codes, patterns, times and their numbers stay on the PC. No sign-in or automatic syncing is involved. Review can mention a match without showing any Instagram identifiers or counts. The local editor opens Instagram only if you click a saved link. Removing an entry does not change completed drafts.
+
+### Compare outside timing
+
+This extra check is on by default. Four timing examples come with the app. You can turn it off under **Automatic editing → Compare outside timing → Save settings**. Your own hits still guide the ranking.
+
+1. To add a free example, open [YouTube Studio](https://studio.youtube.com/) and look for [Breakout videos in Trends](https://support.google.com/youtubecreatorstudio/answer/11962757). If that card is missing, choose a successful gaming Short you know.
+2. Note its length and the second the main surprise, win or discovery happens. For example, a 32-second Short might reveal a second boss at 22 seconds.
+3. In **Twitch edits → Outside examples**, choose the pattern, enter those two numbers and select **Save timing**. You can remove an entry here too. Choose **Edit again** for an older draft.
+
+SkyraStudio stores just the pattern and two numbers for each added example. No downloads, API key, analytics subscription or per-edit credits are needed for the comparison. Up to 20 personal examples can be saved on this PC. The built-in timings stay fixed until an app update. Adding new examples is manual.
+
+The four public references cover a [false finish](https://www.youtube.com/shorts/nKZQ514_1O0), a [late ambush](https://www.youtube.com/shorts/38hizHncR5A), a [map comparison](https://www.youtube.com/shorts/T8ZRiboMT0w) and a [discovery followed by laughter](https://www.youtube.com/shorts/lNvRqr_X8lI). These were selected from public breakout results and reviewed with vidIQ in December 2026. Their video and audio are never part of a draft. Review links open YouTube only if you click them.
+
+An outside example can break a tie only when priority scores round to the same tenth and the candidate already matches one of Skyra’s hits. The editor compares the duration and how far into the Short the payoff happens. Only the closest example counts. **Timing match** indicates similar pacing, even if a tie never occurred. Outside examples cannot change a source timestamp, supply a hook or qualify a weak scene.
+
+### Optional private analytics
+
+1. In YouTube Studio, open Analytics and [Advanced mode](https://support.google.com/youtube/answer/9717005). Filter for Shorts and use the Content breakdown. Pick a date range covering the reference videos. Export the table as a CSV and unzip it first.
 2. Keep **Content** (video ID) and **Engaged views** or **Views**. For a better comparison, include **Average percentage viewed (%)**, **Stayed to watch (%)** and **Shares** if available. Use English column names and one row per video.
 3. Open **Twitch edits → Automatic editing → Shorts performance**. Choose the table CSV, then **Use this CSV**. Check the matched count. An import replaces the previous numbers. Use **Remove imported data** to restore the public comparison.
 4. Choose **Edit again** to apply changes to an old job. You can delete the original CSV separately. Studio keeps matching IDs and numbers in its local editor settings. Imports never go into the prompt, the Council, chat or an overlay.

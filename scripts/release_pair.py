@@ -102,6 +102,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkyraStudio and XAnomaLee Studio {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.4.1':
+        notes+='\n\nSkyraStudio keeps your own hits first. Add your own Instagram results in Twitch edits. Four outside gaming Shorts help break close ties using timing alone. Save additional timings under Twitch edits, or turn off Compare outside timing. Everything runs locally without an analytics subscription. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.4.1/docs/Twitch-Edits.md#prioritize-my-top-shorts)'
     if VERSION=='3.4.0':
         notes+='\n\nSkyraStudio now gives matching Twitch moments priority using past Shorts. In Twitch edits, review each match or switch off Prioritize my top Shorts. Optional channel metrics stay on your PC. XAnomaLee Studio keeps its existing streaming tools. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.4.0/docs/Twitch-Edits.md)'
     if VERSION=='3.3.0':
