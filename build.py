@@ -60,7 +60,7 @@ button.primary,.btn.primary{background:linear-gradient(105deg,#ffe3a6,#f3bf76);c
 def version(s,rel):
     if rel.endswith('updates.test.mjs'):
         next_version='.'.join(VERSION.split('.')[:-1]+[str(int(VERSION.split('.')[-1])+1)])
-        s=s.replace('1.10',next_version).replace("['v1.9'",f"['v{VERSION}','v{VERSION}.0','v1.9'")
+        s=s.replace('1.10',next_version).replace("['v1.9'",f"['v{VERSION}',"+(f"'v{VERSION}.0'," if VERSION.count('.')==1 else '')+"'v1.9'")
         return s
     return re.sub(r'(?<![\d.])1\.9(?!\d|\.\d)',VERSION,s)
 def brand(s,rel,display,p):

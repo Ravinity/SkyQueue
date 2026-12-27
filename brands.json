@@ -1,7 +1,17 @@
 {
-  "version": "2.0",
+  "version": "2.0.1",
   "editions": {
-    "SkyraStyles": {"login":"skyrastyles","prefix":"!ssr","accent":"#ffb5d6","delegateEnabled":true},
-    "xAnomaLee": {"login":"xanomalee","prefix":"!sr","accent":"#ffdb93","delegateEnabled":true}
+    "SkyraStyles": {
+      "login": "skyrastyles",
+      "prefix": "!ssr",
+      "accent": "#ffb5d6",
+      "delegateEnabled": true
+    },
+    "xAnomaLee": {
+      "login": "xanomalee",
+      "prefix": "!sr",
+      "accent": "#ffdb93",
+      "delegateEnabled": true
+    }
   }
 }
