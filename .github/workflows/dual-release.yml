@@ -28,7 +28,9 @@ jobs:
       - name: Build and test both editions
         run: python build.py
       - name: Verify release pair
-        run: python scripts/release_pair.py
+        run: |
+          python scripts/release_pair.py
+          python scripts/test_release_pair.py
       - uses: actions/upload-artifact@v4
         with:
           name: dual-edition-dist
