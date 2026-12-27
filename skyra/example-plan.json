@@ -1,0 +1,8 @@
+{
+ "creator":"skyrastyles",
+ "scenes":[
+  {"start":0,"end":5,"payoff":3,"hook":"I thought it would fit","premise":"An apparently safe gap","change":"The gap starts closing","reaction":"A pause","focus":"context","event":"gap","short":false,"story":true,"score":8},
+  {"start":5,"end":11,"payoff":8,"hook":"My parking looked fine","premise":"The camera angle hides the mistake","change":"The other side comes into view","reaction":"A double take","focus":"game","event":"parking","short":true,"story":true,"score":9}
+ ],
+ "story":{"title":"The parking challenge","goal":"Fit into a tight space","result":"The second angle exposes the mistake","ids":[0,1]}
+}

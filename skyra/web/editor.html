@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twitch edits · SkyraStudio</title><link rel="icon" href="/skyqueue.ico">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/studio.css"><link rel="stylesheet" href="/editor.css"></head>
+<body><div class="mast"><header></header></div>
+<main id="editor">
+<div class="spread"><div><span class="kicker">SkyraStyles &nbsp; / &nbsp; Private workspace</span><h1>Twitch edits</h1></div><a class="btn" href="/welcome.html" id="connection">Accounts</a></div>
+<p>Choose past broadcasts for Shorts and longer stories. Each clip can make one Short. Drafts stay on this PC.</p>
+<section id="library">
+<div class="spread"><h2>From Twitch</h2><span id="syncState" role="status"></span></div>
+<div class="fields">
+<label>Look back<select id="days"><option value="1">24 hours</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option></select></label>
+<label>Ending on · UTC<input type="date" id="until"></label>
+<button id="sync" class="primary" disabled>Find VODs &amp; clips</button></div>
+<div class="status" id="message" role="alert"></div>
+<div class="fields" id="filters" hidden><label>Show<select id="kind"><option value="all">Everything</option><option value="vod">Past broadcasts</option><option value="clip">Clips</option></select></label>
+<label>Search titles<input id="query" type="search" placeholder="Find a moment"></label></div>
+<div id="picks"></div>
+<button id="more" hidden>Show more</button>
+<div class="spread" id="picked" hidden><small id="selection"></small><button id="queue" class="primary" disabled>Edit selected</button></div>
+</section>
+<section>
+<div class="spread"><h2>Draft queue</h2><div class="row"><button id="pause">Pause queue</button><button data-op="sources">Sources</button></div></div>
+<p id="progress" role="status"></p><div id="jobs"></div>
+<small>While paused, the current edit finishes. Twitch files and drafts stay on this PC.</small>
+</section>
+<section>
+<div class="spread"><h2>Automatic editing</h2><span class="pill" id="mode">Manual</span></div>
+<form id="preferences">
+<label class="setting"><span><b>Allow clip downloads</b><small>Save, then sign in again in Accounts. Twitch calls this permission “Manage clips”. The editor only reads clips.</small></span><input type="checkbox" id="access"></label>
+<label class="setting"><span>New clips → Shorts</span><input type="checkbox" id="watchClips"></label>
+<label class="setting"><span>Finished public VODs → drafts</span><input type="checkbox" id="watchVods"></label>
+<small>Checks every five minutes while connected. VODs can use several GB each. For earlier streams, use Find VODs &amp; clips above.</small>
+<div class="fields grid">
+<label>Shorts per VOD<input id="shortLimit" type="number" min="0" max="15" required></label>
+<label>Minimum score out of 10<input id="minScore" type="number" min="1" max="10" required></label>
+<label>Long video<select id="story"><option value="series">Series episode</option><option value="discovery">Discovery</option><option value="ranking">Ranking</option><option value="off">Off</option></select></label>
+<label>On-screen text<select id="textMode"><option value="premise">Opening premise</option><option value="dialogue">Timed speech</option><option value="none">No added text</option></select></label></div>
+<label class="setting"><span>Local speech recognition<small>Requires the optional Whisper setup below. A matching SRT file takes priority.</small></span><input type="checkbox" id="speech"></label>
+<div class="spread"><span id="saved" role="status"></span><button type="submit" class="primary">Save settings</button></div>
+</form></section>
+<section><div class="spread"><h2>Editing tools</h2><button data-op="tools">Check tools</button></div>
+<p id="tools">Run this check before your first edit.</p>
+<details><summary>First-time setup</summary><ol>
+<li>Install <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer">Ollama for Windows</a> and open it.</li>
+<li>In PowerShell, run each line separately. Skip tools you already have.
+<pre>winget install --id Gyan.FFmpeg -e
+winget install --id yt-dlp.yt-dlp -e
+ollama pull qwen3-vl:4b</pre></li>
+<li>Restart Windows so the app sees new tools. Open SkyraStudio, turn on clip downloads and save. Sign in as SkyraStyles through Accounts.</li>
+<li>Choose Check tools. Try one clip before you enable automatic editing.</li></ol></details>
+<details><summary>Camera, speech and highlights</summary>
+<p>The local model checks facecam position in selected Shorts. It keeps the full picture if unsure. Fast switches may be missed. Long videos keep the original frame.</p>
+<p>For speech, put a matching .srt beside the MP4 in Sources. Otherwise the default scan uses visuals. To use a preinstalled faster-whisper model, install Python with faster-whisper, place the model directory contents in the Speech folder next to Sources, then enable local speech recognition.</p>
+<p>For custom ranges, open Highlights, select the source MP4 and save the highlights file beside it. Choose Edit again after changing your marks.</p>
+<div class="row"><button data-op="highlights">Highlights</button><button data-op="shorts">Reference Shorts</button></div></details>
+<small>Only import footage you have permission to edit. Check audio and rights before sharing. Studio never posts your drafts.</small></section>
+</main><script type="module" src="/studio.mjs"></script><script type="module" src="/editor.mjs"></script></body></html>

@@ -1,0 +1,29 @@
+#editor{max-width:930px;padding-bottom:4rem}
+#editor h1{font-size:clamp(28px,5vw,42px);line-height:1.17;margin:6px 0 0;letter-spacing:-.04em}
+#editor [hidden]{display:none!important}
+#editor :is(p,small){color:var(--dim);overflow-wrap:anywhere}
+#editor section{margin:18px 0;padding:clamp(16px,3vw,28px)}
+#editor .fields{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;margin:18px 0}
+#editor .fields label{flex:1 1 168px;font-size:13px;min-width:0}
+#editor .fields.grid{display:grid;grid-template-columns:1fr 1fr}
+#editor :is(select,input:not([type=checkbox])){display:block;width:100%;min-width:0;margin-top:5px;min-height:44px;box-sizing:border-box}
+#editor .fields button{min-height:44px}
+#editor .spread{gap:12px;flex-wrap:wrap}
+#editor .record{border-top:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:14px 0;margin:0}
+#editor .record div:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+#editor small{display:block;line-height:1.5;margin:4px 0}
+#editor .record b{font-size:15px;line-height:1.4}
+#editor .record input{width:20px;height:20px;accent-color:var(--tone);flex:none}
+#editor #picks{max-height:440px;overflow:auto}
+#editor #jobs{max-height:460px;overflow:auto}
+#editor :is(#selection,#saved,#progress,#mode){color:var(--mint)}
+#editor #message,#editor .problem{color:var(--warn)}
+#editor .note{padding:20px 0 0;border-top:1px solid var(--line)}
+#editor pre{font:13px/1.8 monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--field);padding:12px;border-radius:10px}
+#editor details{margin:18px 0}
+#editor summary{color:var(--mint);font-weight:600;cursor:pointer}
+#editor li{margin:.6em 0}
+#editor #picked{padding-top:12px}
+#editor #progress:empty,#editor #saved:empty{display:none}
+#editor #syncState{font-size:13px;color:var(--dim)}
+@media(max-width:580px){#editor .fields.grid{grid-template-columns:1fr}#editor #jobs .record{display:block}#editor .row{flex-wrap:wrap}#editor #sync{width:100%}}

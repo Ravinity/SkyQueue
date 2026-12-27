@@ -1,0 +1,82 @@
+{
+  "creator": "skyrastyles",
+  "model": "qwen3-vl:4b",
+  "shortLimit": 4,
+  "minScore": 7,
+  "story": "series",
+  "storyMinutes": 42,
+  "camera": null,
+  "reactionCut": false,
+  "transcription": null,
+  "notes": [],
+  "briefs": [
+    {
+      "creator": "SkyraStyles",
+      "format": "Visual joke",
+      "aspect": "9:16",
+      "proposed_length": "14–26 sec",
+      "examples": [
+        "S01",
+        "S02",
+        "S06",
+        "S09"
+      ],
+      "observed": "Nine of ten recent Shorts ran 14–26 seconds. The parking sample opens with the situation, cuts to a larger reaction and briefly interrupts the gameplay.",
+      "brief": "Open on a recognizable setup, discovery or mistake. Keep the visible change and the reaction that makes it funny. A short written premise can carry quiet gameplay. Do not require speech. Let the image do the work. No forced zoom or meme.",
+      "review": "Can a viewer tell what went wrong without hearing an exclamation? Check the car, the obstacle and the facecam all remain visible."
+    },
+    {
+      "creator": "SkyraStyles",
+      "format": "Delayed payoff",
+      "aspect": "9:16",
+      "proposed_length": "25–55 sec",
+      "examples": [
+        "S11",
+        "S05"
+      ],
+      "observed": "The bear rescue retains a warning at about 10–12 seconds, then the attack and a further consequence around 28–29 seconds. The final frames show aftermath.",
+      "brief": "Keep the decision and any warning, then follow the action beyond the first shout until the last relevant consequence. Allow a beat for aftermath. Preserve chronology without adding an outro. Put a compact premise on screen in white with a dark outline. Keep the facecam steady unless the emotion itself is the joke.",
+      "review": "Can a new viewer say what was supposed to happen and why it went wrong? If the key event is missing, return no draft."
+    },
+    {
+      "creator": "SkyraStyles",
+      "format": "Full reaction",
+      "aspect": "16:9",
+      "proposed_length": "Follow one discovery",
+      "examples": [
+        "S12"
+      ],
+      "observed": "The UFO upload runs about eight minutes and the opening transcript includes a search and uncertain commentary. The opening keeps the dark gameplay full width with a small facecam.",
+      "brief": "Build one continuous discovery from the first clue through the search, the reveal and the immediate response. Keep quiet tension and banter that changes expectations. Trim unrelated detours. Preserve original chronology and game dialogue. Offer a short title naming the discovery without inventing stakes.",
+      "review": "Does the reveal make sense without the stream title? Do we see what she is reacting to?"
+    },
+    {
+      "creator": "SkyraStyles",
+      "format": "Series episode",
+      "aspect": "16:9",
+      "proposed_length": "Follow one objective",
+      "examples": [
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "observed": "These three Minecraft examples run about 29, 42 and 57 minutes. An early goal of building shelter carries across multiple videos. The first episode retains some menu time.",
+      "brief": "Find the session goal and arrange the attempts, setbacks, decisions and result in order. Keep the explanation of each major change in progress. Remove repeated travel, menu time and grinding unless they carry a joke or decision. End where progress is clear, even if the goal remains unfinished. Suggest a chapter list with source timecodes.",
+      "review": "Would a returning viewer know what changed since the previous episode? Can each change in inventory, location or goal be explained?"
+    },
+    {
+      "creator": "SkyraStyles",
+      "format": "Ranking commentary",
+      "aspect": "16:9",
+      "proposed_length": "Follow one ranking",
+      "examples": [
+        "S61"
+      ],
+      "observed": "The professor ranking opens with about 30 seconds on camera. The board follows with a small inset. Several explanations precede a final placement. The completed board and audience question lead into an end graphic near 10:21.",
+      "brief": "Use the recorded camera introduction and criteria when present. Keep the board readable. Preserve explanations with confirmed choices, including a revised placement or spoken decision. Do not call a pointer hover an edit. Prefer a final board review and viewer question. Keep an existing sign-off only when it belongs to this recording.",
+      "review": "Does each visible placement still match Skyra’s explanation? Are later corrections and the final board preserved?"
+    }
+  ],
+  "cameraMode": "auto",
+  "textMode": "premise"
+}

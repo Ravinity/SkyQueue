@@ -16,6 +16,12 @@ with sync_playwright() as play:
     ctx.on('page',lambda page:page.on('pageerror',lambda e:errors.append(str(e))))
     tab.on('pageerror',lambda e:errors.append(str(e)))
     tab.goto('http://127.0.0.1:17841/welcome.html')
+    tab.wait_for_selector('html[data-studio=ready]')
+    sky=channel=='SkyraStyles'
+    assert tab.locator('.identity b').text_content()==('SkyraStudio' if sky else 'XAnomaLee Studio')
+    assert bool(tab.locator('a[href="/editor.html"]').count())==sky
+    assert tab.request.get('http://127.0.0.1:17841/editor.html').status==(200 if sky else 404)
+    assert tab.evaluate('''async()=>{const r=await fetch('/api',{method:'POST',headers:{'X-Sky':'1'},body:JSON.stringify({type:'editor',op:'view'})});return r.ok}''')==sky
     tab.fill('#findSetting','triggerfire')
     with ctx.expect_page() as nexttab:
      tab.press('#findSetting','Enter')

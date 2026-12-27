@@ -1,4 +1,4 @@
-# TriggerFyre setup for SkySuite and xAnomaSuite
+# TriggerFyre setup for SkyraStudio and XAnomaLee Studio
 
 Use this guide on the Windows PC running OBS Studio. Allow a few minutes before
 going live. If your TriggerFyre overlay already works, keep it and start at step 2.

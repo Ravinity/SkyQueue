@@ -55,6 +55,19 @@ def validate(dist):
                 require("bot.owner='"+login+"'" in inner.read('start.mjs').decode(),'Wrong broadcaster binding')
                 require("alias:'"+prefix+"'" in inner.read('engine.mjs').decode(),'Wrong command prefix')
                 require("export const version='"+VERSION+"'" in inner.read('updates.mjs').decode(),'Wrong updater version')
+                if numbers('v'+VERSION)>=(3,2,0):
+                    sky=edition=='SkyraStyles'
+                    title='SkyraStudio' if sky else 'XAnomaLee Studio'
+                    require(title in inner.read('web/studio.mjs').decode(),'Wrong studio branding')
+                    require((b'/editor.html' in inner.read('web/studio.mjs'))==sky,'Wrong navigation')
+                    require(('web/editor.html' in inner.namelist())==sky,'Wrong editor access')
+                    require(('skyra/worker.mjs' in inner.namelist())==sky,'Wrong editor worker')
+                    require((b'editor.permission' in inner.read('start.mjs'))==sky,'Wrong Twitch scopes')
+                    if not sky:
+                        for n in inner.namelist():
+                            require(not n.startswith(('skyra/','web/editor')),'Private editing tools in wrong edition')
+                            if n.endswith(('.mjs','.html','.txt','.js','.json')):
+                                require(not any(token in inner.read(n).lower() for token in (b'channel:manage:clips',b'qwen3-vl',b'ollama',b'yt-dlp',b'clips/downloads',b'twitch edits')),'Unexpected editing access')
             content[kind]=digest(app)
             assets[path.name]={'path':path,'size':len(raw),'digest':digest(raw)}
         require(content['Setup']==content['Update'],'Setup/update do not contain the same app')
@@ -85,8 +98,10 @@ def publish(assets):
     require(not any(numbers(r['tag_name'])>numbers(tag) for r in stable),'Refusing to publish an older version')
     matches=[r for r in all_releases if r['tag_name']==tag]
     require(len(matches)<=1,'Duplicate release tags')
-    title=f'SkySuite and xAnomaSuite {VERSION}'
+    title=f'SkyraStudio and XAnomaLee Studio {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.2.0':
+        notes+='\n\nNew names, same channels and update filenames. SkyraStudio includes an optional local Twitch editing workspace. XAnomaLee Studio keeps the usual streaming and chat controls. [Windows guide](https://github.com/Ravinity/SkyQueue/blob/v3.2.0/README.md)'
     if VERSION=='3.1.0':
         notes+='\n\nUse one private iPhone mod desk for both channels. Pair with Tailscale using Phone-Moderator.zip in Accounts → Guides & mod tools. Improved dash handling in song requests, Settings and Help. [Phone setup](https://github.com/Ravinity/SkyQueue/blob/v3.1.0/phone/READ%20ME.txt)'
     if VERSION=='3.0.0':

@@ -1,17 +1,25 @@
-# SkySuite & xAnomaSuite
+# SkyraStudio & XAnomaLee Studio
 
 One maintained application, two Twitch editions. [Download the latest release](https://github.com/Ravinity/SkyQueue/releases/latest).
 
 | Edition | Twitch channel | Default music command | Theme |
 |---|---|---|---|
-| SkySuite | SkyraStyles | `!ssr` | Rose & lavender |
-| xAnomaSuite | xAnomaLee | `!sr` | Celestial violet & gold |
+| SkyraStudio | SkyraStyles | `!ssr` | Rose & lavender |
+| XAnomaLee Studio | xAnomaLee | `!sr` | Celestial violet & gold |
 
 Use the Setup ZIP for a new PC and the Update ZIP for an existing installation.
 Both offer the same music, clip, OBS effects and voice modules with independently
 configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
+
+## What changed in 3.2
+
+The new desktop shortcuts are SkyraStudio and XAnomaLee Studio. The archive names, Windows data folders and moderator update commands stay the same so older installations can update. Select the ZIP starting with your Twitch channel name.
+
+SkyraStudio has an optional [Twitch editing guide](docs/Twitch-Edits.md). Open **Twitch edits** from Accounts. Searches, local drafts and automatic import settings stay off chat and overlays. Sign in again after enabling clip downloads.
+
+XAnomaLee Studio keeps the shared chat, music, clip, marker, phone and OBS tools. Its installer includes no editing worker or extra Twitch permission.
 
 ## What changed in 3.1
 

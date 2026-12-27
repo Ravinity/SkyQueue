@@ -3,6 +3,7 @@
 import base64, hashlib, io, json, math, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
+from editions import branded, include_editor, NAMES
 ROOT=Path(__file__).resolve().parent
 CONFIG=json.loads((ROOT/'brands.json').read_text())
 VERSION=CONFIG['version']
@@ -68,7 +69,7 @@ def brand(s,rel,display,p):
     # The original 2.0 module release note remains historical, but the header/link use the current release.
     if rel=='web/suite.html':s=s.replace(' / &nbsp; 2.0</small>',' / &nbsp; '+VERSION+'</small>')
     if rel=='web/welcome.html':s=s.replace('What’s new in 2.0','What’s new in '+VERSION)
-    if display=='SkyraStyles':return s
+    if display=='SkyraStyles':return branded(s,rel,display)
     s=s.replace('!skyupdate','!xanoupdate')
     s=s.replace('SkyraStyles',display).replace('SKYRASTYLES',display.upper()).replace('skyrastyles',p['login']).replace('SkyQueueStyles','SkyQueueAnoma')
     if rel.endswith('core.test.mjs'):s=s.replace('!sr Not a command','!OTHER Not a command').replace("'!sr off','!ssr off'","'!OTHER off','!ssr off'")
@@ -100,7 +101,7 @@ def brand(s,rel,display,p):
         s=re.sub(r'data:image/png;base64,[A-Za-z0-9+/=]+','data:image/png;base64,'+base64.b64encode(PNG).decode(),s)
         if 'Preview.html' in rel:s=s.replace('</style>',COSMIC+'</style>',1)
     if rel.endswith('style.css'):s+='\n'+COSMIC
-    return s
+    return branded(s,rel,display)
 def write(p,s):p.write_text(s,encoding='utf-8')
 def convert_tree(src,dest,display,profile):
     for f in sorted(src.rglob('*')):
@@ -169,6 +170,7 @@ def phone_bundle():
 def package(display,p):
     dest=BUILD/display;app=dest/'app';bundle=dest/'bundle';support=bundle/'Support';support.mkdir(parents=True)
     convert_tree(BASE,app,display,p)
+    if display=='SkyraStyles':include_editor(app)
     standalone(app,display)
     mod=dest/'mod'/f'{display}-Mod';convert_tree(ROOT/'mod'/'template',mod,display,p)
     # Always derive moderator engine from this release's app engine.
@@ -184,10 +186,13 @@ def package(display,p):
     updated=guide.read_text().replace('UPDATE FROM 1.6 THROUGH 1.8','UPDATE FROM 1.6 THROUGH 1.9').replace('MANUAL UPDATE FROM 1.3 THROUGH 1.8','MANUAL UPDATE FROM 1.3 THROUGH 1.9')
     updated=updated.replace('When a new stable update is available,','Both branded update ZIPs must be present in the same stable release.\nWhen a new stable update is available,')
     if display!='SkyraStyles':updated=f'{display} / SkyQueue {VERSION}\n\nFIRST INSTALL\nUse the separate Setup ZIP on a new Windows PC. The Update ZIP requires an existing {display} edition.\nDefault request command: {p["prefix"]}.\n\n'+updated
+    updated=NAMES[display]+' '+VERSION+' / Update SkyQueue.cmd keeps the existing data folder.\n'+('Open Twitch edits in Accounts to configure private drafts. Read Twitch edits.txt first.\n' if display=='SkyraStyles' else '')+updated
+    if display=='SkyraStyles':shutil.copyfile(app/'Extras'/'Twitch edits.txt',bundle/'Twitch edits.txt')
     write(guide,updated);shutil.copyfile(guide,bundle/'READ FIRST.txt')
     shutil.copyfile(app/'Extras'/'Controls and reference.txt',bundle/'Controls and reference.txt')
     setup_guide=brand((ROOT/'setup-readme.txt').read_text(),'setup-readme.txt',display,p)
     setup_guide=setup_guide.replace('UPGRADING FROM 1.3 OR 1.4','UPGRADING AN EXISTING INSTALL').replace('1.5',VERSION).replace('The PDF\n   walks through setup and chat commands.','The included text guides\n   walk through setup and chat commands.').replace('See guide page 4.','See Controls and reference.txt.').replace('See the PDF and Accounts','See the text guides and Accounts').replace(' (S with lavender headphones)','')
+    setup_guide=NAMES[display]+' '+VERSION+' / Run Install SkyQueue.cmd. Open '+NAMES[display]+' from your desktop.\n'+('See Twitch edits.txt for optional private editing.\n' if display=='SkyraStyles' else '')+setup_guide
     write(app/'Extras'/'SETUP.txt',setup_guide)
     ref=app/'Extras'/'Controls and reference.txt'
     write(ref,ref.read_text().replace('See page 2 of the setup guide.','See SETUP.txt.'))
@@ -225,6 +230,7 @@ def main():
     for d in [BUILD,OUT]:
         if d.exists():shutil.rmtree(d)
         d.mkdir()
+    subprocess.run(['node','--test','--test-concurrency=1',*sorted(str(f) for f in (ROOT/'skyra/test').glob('*.test.mjs'))],cwd=ROOT,check=True)
     phone_bundle()
     apps=[package(name,p) for name,p in CONFIG['editions'].items()]
     for app in apps:

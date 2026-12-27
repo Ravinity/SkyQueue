@@ -1,11 +1,11 @@
-PRIVATE IPHONE MOD DESK  /  SkySuite + xAnomaSuite
+PRIVATE IPHONE MOD DESK  /  SkyraStudio + XAnomaLee Studio
 
 ALREADY PAIRED?
 1. Turn on Tailscale on your iPhone. Open the private address in Safari.
 2. Paste the public Twitch Client ID from either suite (Accounts > Copy Twitch
    ID). Tap Get Twitch code. Approve on Twitch with your own moderator account.
    Come back to Safari and wait for Verified. No passwords belong in the desk.
-3. Choose SkySuite or xAnomaSuite. Check the channel name before tapping.
+3. Choose SkyraStudio or XAnomaLee Studio. Check the channel name before tapping.
    Each button posts a public command under your own name. Look for the bot's
    reply in chat. The streamer's app must be connected and allow the command.
 4. Use Share > Add to Home Screen for quick access. Tap Disconnect Twitch

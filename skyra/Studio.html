@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>SkyraStudio • Highlights</title>
+<style>
+*{box-sizing:border-box}body{color-scheme:dark;--accent:#a2efcd;--edge:#34394e;--dim:#b5bdd2;--red:#ffafad;margin:0;color:#f6f7ff;background:#0e1019;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1200px,92%);margin:auto}header,.line,nav{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--edge)}strong{letter-spacing:-.03em;font-size:20px}
+.logo{background:var(--accent);display:inline-block;width:24px;height:20px;margin-right:11px;vertical-align:-2px;clip-path:polygon(0 0,41% 0,24% 100%,0 100%,0 0,53% 0,100% 50%,36% 100%,53% 0)}
+small,.small{font-size:13px}a,small,b{color:var(--accent)}a{text-underline-offset:5px}
+h1{font-size:clamp(34px,4vw,50px);letter-spacing:-.055em;margin:26px 0 8px;line-height:1.1}h2{font-size:20px;margin:0;letter-spacing:-.025em}
+p{margin:8px 0 16px;color:var(--dim);overflow-wrap:anywhere}button,select,input,.pick{font:inherit;font-size:15px;background:#111420;border:1px solid #4a526c;border-radius:9px;color:#f8faff;padding:10px 14px;min-width:0;max-width:100%}
+input{width:100%}button,select,.pick,summary{cursor:pointer}button:hover,.pick:hover{border-color:var(--accent)}button:disabled{opacity:.48;cursor:default}
+:focus-visible,.pick:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.primary{background:var(--accent);color:#101722;border:1px solid var(--accent);font-weight:750}
+.wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:20px;align-items:start;margin:24px 0 16px}
+section,aside,details{background:#191d2c;border:1px solid var(--edge);padding:20px;border-radius:16px;min-width:0}
+#view{position:relative;display:grid;place-items:center;background:#080a10;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin:14px 0}
+video{width:100%;height:100%;position:absolute;object-fit:contain}#empty{text-align:center;margin:16px;max-width:325px}#empty span{display:block;font-size:34px;color:var(--accent);margin-bottom:9px}#empty p{font-size:14px}
+#strip{position:relative;height:15px;overflow:hidden;background:#363d56;border-radius:4px;margin-bottom:12px}
+#strip div{position:absolute;height:100%;background:var(--accent);min-width:1px}#strip .skip{z-index:1;background:var(--red)}
+#needle{position:absolute;width:2px;background:white;height:100%;z-index:2;left:0}
+#file{position:absolute;opacity:0;width:1px;height:1px;padding:0}#name{font-size:14px;overflow-wrap:anywhere;flex:1;min-width:100px}#clock,.times{font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 10px}.row label{display:block;font-size:14px;color:var(--dim)}
+.row input,.row button{margin-top:6px;width:100%}.quick{display:flex;gap:7px;flex-wrap:wrap}.quick button,.entry button{padding:7px 11px;font-size:14px}
+#label{margin:8px 0 12px}#actions{display:flex;gap:12px}#actions button{flex:1}#skip{color:var(--red)}
+#list{margin:12px 0 20px;max-height:320px;overflow:auto;border-block:1px solid var(--edge)}.entry{padding:11px 0;overflow-wrap:anywhere}.entry+.entry{border-top:1px solid var(--edge)}
+.entry div:first-child{margin-bottom:6px}.entry.skip b{color:var(--red)}.times{display:block;font-size:14px;color:#c4cbe1}.entry .line{justify-content:flex-start;gap:7px}
+#scope,#save{width:100%;margin-top:8px}#save{margin-top:16px}#status{display:block;color:var(--accent);overflow-wrap:anywhere;margin-top:12px}
+details{margin-bottom:34px}summary{font-weight:600}li{margin:9px 0;color:#ccd2e6}ol{padding-left:22px}code{color:#fff}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}header{gap:16px}section,aside{padding:15px}#empty p{margin-bottom:4px}#empty span{font-size:24px;margin:0}}
+</style>
+</head>
+<body><main>
+<header><strong><i class="logo" aria-hidden="true"></i>SkyraStudio</strong><nav><a href="./Shorts.html">Shorts library</a><small>@SkyraStyles</small></nav></header>
+<h1>Highlights</h1>
+<p>Mark the moments worth a closer look. Select the video from your Twitch source folder.</p>
+<div class="wrap">
+<section aria-label="Video and marking controls">
+<div class="line"><span id="name">Choose a completed recording</span><label class="pick">Open video<input id="file" type="file" accept="video/*,.mkv,.m4v,.mov,.webm,.mp4"></label></div>
+<div id="view"><div id="empty"><span aria-hidden="true">▷</span><h2>Preview on this device</h2><p>Use a browser-compatible video. The original stays on your computer.</p></div><video id="video" controls playsinline hidden></video></div>
+<div id="strip" aria-hidden="true"><i id="needle"></i></div>
+<div class="line"><b id="clock">00:00:00 / 00:00:00</b><div class="quick" aria-label="Set recent range"><button data-sec="15">Last 15s</button><button data-sec="30">30s</button><button data-sec="60">60s</button></div></div>
+<div class="row">
+<label>Start in seconds<input type="number" min="0" step="any" id="start" value="0"><button id="markIn">Set start · I</button></label>
+<label>End in seconds<input type="number" min="0" step="any" id="end"><button id="markOut">Set end · O</button></label>
+</div>
+<label for="label" class="small">What happened? Optional</label><input id="label" maxlength="72" placeholder="The warning just before the jump">
+<div id="actions"><button class="primary" id="focus">Add focus</button><button id="skip">Skip range</button></div>
+<output id="status" role="status">Choose a video before marking ranges.</output>
+</section>
+<aside>
+<div class="line"><h2>Selected ranges</h2><small id="count">0 / 100</small></div>
+<p class="small">Focus requests a closer look. Skip excludes that time from both formats, even inside a focus range.</p>
+<div id="list"><p>No ranges yet</p></div>
+<label for="scope">Where should AI look?</label>
+<select id="scope"><option value="all">Whole recording + focus areas</option><option value="only">Only focus areas</option></select>
+<button id="save" class="primary" disabled>Save highlights</button>
+<p id="next" class="small">Save the highlights file beside the video. In Twitch edits choose Edit again to apply your marks.</p>
+<p class="small">Keep the original filename when saving the highlights file.</p>
+</aside></div>
+<details open><summary>First run</summary><ol>
+<li>In Twitch edits, choose Sources to find downloaded recordings.</li>
+<li>Play the recording and press I and O at the start and end, or type the times. The recent range buttons set both times at once.</li>
+<li>Add a focus or skip range, then save. Choose Edit again in Twitch edits. The editor can decline weak moments. Check the MP4s in Review.html before sharing.</li>
+</ol></details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),video=$('video'),msg=t=>$('status').textContent=t;
+let src=null,url=null,ranges=[],preview=null;
+const stamp=n=>[Math.floor(n/3600),Math.floor(n/60)%60,Math.floor(n)%60].map(v=>String(v).padStart(2,'0')).join(':');
+const secs=n=>Math.round(n*1000)/1000;
+const valid=()=>!!src&&Number.isFinite(video.duration)&&video.duration>=3&&video.duration<86400&&video.readyState>0;
+function button(parent,title,act){const b=document.createElement('button');b.textContent=title;b.onclick=act;parent.append(b)}
+function draw(){
+ const list=$('list'),track=$('strip');list.replaceChildren();track.replaceChildren($('needle'));
+ $('count').textContent=ranges.length+' / 100';
+ if(!ranges.length){const p=document.createElement('p');p.textContent='No ranges yet';list.append(p)}
+ ranges.forEach((r,i)=>{
+  const item=document.createElement('div');item.className='entry '+r.type;
+  const title=document.createElement('div'),type=document.createElement('b'),time=document.createElement('span');
+  type.textContent=r.type==='focus'?'Focus':'Skip';time.className='times';time.textContent=stamp(r.start)+' – '+stamp(r.end)+' · '+secs(r.end-r.start)+'s';
+  title.append(type,document.createTextNode(r.title?' · '+r.title:''),time);item.append(title);
+  const actions=document.createElement('div');actions.className='line';
+  button(actions,'Play',async()=>{preview=r;video.currentTime=r.start;try{await video.play()}catch{msg('Use the video controls to start playback.')}});
+  button(actions,'Edit',()=>{video.pause();preview=null;$('start').value=r.start;$('end').value=r.end;$('label').value=r.title;ranges.splice(i,1);draw();msg('Range moved to the controls. Add it again after editing.')});
+  button(actions,'Remove',()=>{preview=null;ranges.splice(i,1);draw();msg('Range removed.')});
+  item.append(actions);list.append(item);
+  const bar=document.createElement('div');bar.className=r.type;bar.style.left=100*r.start/video.duration+'%';bar.style.width=100*(r.end-r.start)/video.duration+'%';track.append(bar);
+ });
+ $('save').disabled=!valid()||!ranges.length;
+}
+function reset(){
+ video.pause();video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);
+ src=null;url=null;ranges=[];preview=null;video.hidden=true;$('empty').hidden=false;$('start').value=0;$('end').value='';$('label').value='';$('scope').value='all';$('name').textContent='Choose a completed recording';$('clock').textContent='00:00:00 / 00:00:00';$('needle').style.left='0';draw();msg('Choose a video before marking ranges.');
+}
+$('file').onchange=()=>{
+ const f=$('file').files[0];if(!f)return;reset();
+ if(!/\.(mp4|mkv|mov|webm|m4v)$/i.test(f.name))return msg('Choose MP4, MKV, MOV, M4V or WebM.');
+ src=f;$('name').textContent=f.name;url=URL.createObjectURL(f);video.src=url;msg('Loading video…');
+};
+video.onloadedmetadata=()=>{
+ if(!valid())return msg('Use a completed recording between three seconds and 24 hours.');
+ video.hidden=false;$('empty').hidden=true;$('end').value=secs(Math.min(30,video.duration));tick();
+ msg('Mark a setup and its payoff. I sets the start and O sets the end.');
+};
+video.onerror=()=>{if(src){$('save').disabled=true;msg('This browser cannot preview the file. Use a compatible local copy or drop the original onto the launcher for automatic editing.')}};
+function tick(){if(!valid())return;
+ $('clock').textContent=stamp(video.currentTime)+' / '+stamp(video.duration);$('needle').style.left=100*video.currentTime/video.duration+'%';
+ if(preview&&video.currentTime>=preview.end){video.pause();preview=null}
+}
+video.ontimeupdate=tick;
+$('markIn').onclick=()=>{if(valid())$('start').value=secs(video.currentTime)};
+$('markOut').onclick=()=>{if(valid())$('end').value=secs(video.currentTime)};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key.toLowerCase()==='i')$('markIn').click();if(e.key.toLowerCase()==='o')$('markOut').click();
+});
+for(const btn of document.querySelectorAll('[data-sec]'))btn.onclick=()=>{if(!valid())return;
+ $('start').value=secs(Math.max(0,video.currentTime-Number(btn.dataset.sec)));$('end').value=secs(video.currentTime);
+ msg('Recent range selected. Choose Add focus or Skip range.');
+};
+function add(type){
+ if(!valid())return msg('Choose a playable recording first.');
+ const start=$('start').valueAsNumber,end=Math.min($('end').valueAsNumber,video.duration);
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||$('end').valueAsNumber>video.duration+.001||end-start<(type==='focus'?3:.1))
+  return msg('Use times inside the video. Focus needs at least 3 seconds and Skip needs 0.1 seconds.');
+ if(ranges.length>=100)return msg('Remove a range first. The limit is 100.');
+ if(ranges.some(r=>r.type===type&&r.start===start&&r.end===end))return msg('That range is already on the list.');
+ ranges.push({type,start,end,title:type==='focus'?$('label').value.trim():''});ranges.sort((a,b)=>a.start-b.start);$('label').value='';draw();msg('Range added. Save before changing the video.');
+}
+$('focus').onclick=()=>add('focus');$('skip').onclick=()=>add('skip');
+$('save').onclick=()=>{
+ if(!valid()||!ranges.length)return;
+ const scope=$('scope').value;
+ if(scope==='only'&&!ranges.some(r=>r.type==='focus'))return msg('Add a focus range or choose the whole recording.');
+ let spans=scope==='only'?ranges.filter(r=>r.type==='focus').map(r=>[r.start,r.end]):[[0,video.duration]];
+ for(const r of ranges.filter(r=>r.type==='skip'))spans=spans.flatMap(([a,b])=>[[a,Math.min(r.start,b)],[Math.max(a,r.end),b]]).filter(([a,b])=>b-a>=3);
+ if(!spans.length)return msg('Leave at least three continuous seconds outside skipped time.');
+ const doc={schema:'creator.highlights.v1',creator:'skyrastyles',file:src.name,bytes:src.size,modified:src.lastModified,duration:video.duration,scope,ranges};
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
+ a.download=src.name+'.highlights.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ msg('Save beside '+src.name+' and choose Edit again in Twitch edits.');
+};
+</script></body></html>
