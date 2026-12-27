@@ -57,7 +57,7 @@ function drawJobs(){
   function action(op,title){
    const button=make('button',title);button.onclick=()=>send(op,{key:j.key});buttons.append(button);
   }
-  if(j.review)action('review','Review');
+  if(j.review)action(j.count?'inspect':'review','Review');
   if(j.state==='working')action('stop','Stop');
   else if(j.state==='queued')action('cancel','Cancel');
   else action('retry',j.state==='done'?'Edit again':'Retry');
@@ -103,17 +103,107 @@ function drawTimings({timingGuide,timing=[]}){
   line.append(make('span',desc),button);box.append(line);
  }
 }
+let panel,index=0;
+const reader=el('reader'),player=el('draftPlayer');
+const time=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':');
+function showPick(saved=false){
+ const item=panel.items[index];
+ for(const button of el('choices').children)button.setAttribute('aria-pressed',button.dataset.choice===item.choice);
+ el('unrate').disabled=item.choice==='Unreviewed';
+ txt('decisionStatus',saved?(item.choice==='Unreviewed'?'Decision cleared.':item.choice+' saved on this PC.'):'');
+ txt('decisionHint',item.kind==='story'?'Story decisions are for your records only.':
+  !state.prefs.useReviews?'Ranking by decisions is off. Choices still save on this PC.':
+  item.choice==='Reject'?'Future Shorts will skip this moment. Your file stays here.':
+  item.choice==='Revise'?'Flagged for another look. This leaves ranking unchanged.':
+  item.choice==='Keep'?'Saved as a favorite. Recognized patterns can guide future picks.':
+  'Choices save here. Reject skips this moment in future Shorts.');
+}
+function showDraft(i){
+ index=i;
+ const x=panel.items[i],story=x.kind==='story';
+ txt('draftPosition',(i+1)+' of '+panel.items.length);
+ txt('draftTitle',x.title);
+ txt('draftTime',(story?'Story':'Short')+' · '+time(x.start)+' – '+time(x.end)+(story?'':' · Payoff '+time(x.payoff)));
+ txt('draftSummary',[x.summary,x.reaction].filter(Boolean).join(' · '));
+ const box=el('draftReason');box.replaceChildren();
+ if(x.reference){
+  const link=make('a','Watch reference ↗');
+  link.href='https://www.youtube.com/shorts/'+x.reference.video;link.target='_blank';link.rel='noopener noreferrer';
+  box.append(make('b','Why this Short'),make('small',x.reference.reason),link);
+  if(x.reel){
+   box.append(make('small','Instagram · '+x.reel.reason));
+   if(x.reel.code){
+    const a=make('a','Compare Reel ↗');
+    a.href='https://www.instagram.com/reel/'+x.reel.code+'/';a.target='_blank';a.rel='noopener noreferrer';
+    box.append(a);
+   }
+  }
+  if(x.timing)box.append(make('small','Timing match · '+x.timing));
+  if(x.preference)box.append(make('small',x.preference>0?'Your past picks favored this pattern.':'Your past picks reduced this pattern’s priority.'));
+ }
+ el('previousDraft').disabled=i===0;el('nextDraft').disabled=i===panel.items.length-1;
+ el('fileTools').open=false;
+ player.pause();player.src=x.url;player.load();
+ showPick();
+ reader.scrollTop=0;
+}
+function openReader(value){
+ panel=value;
+ el('oldFeedback').value='';el('importFeedback').disabled=true;
+ showDraft(Math.max(0,panel.items.findIndex(i=>i.choice==='Unreviewed')));
+ reader.showModal();
+}
+function savePicks(choices){
+ if(busy)return;
+ txt('decisionStatus','Saving…');
+ return send('rate',{key:panel.key,result:panel.id,revision:panel.revision,choices});
+}
+function choose(choice){
+ const choices=panel.items.map(item=>item.choice);choices[index]=choice;savePicks(choices);
+}
+for(const button of el('choices').children)button.onclick=()=>choose(button.dataset.choice);
+el('unrate').onclick=()=>choose('Unreviewed');
+el('previousDraft').onclick=()=>{if(!busy&&index>0)showDraft(index-1)};
+el('nextDraft').onclick=()=>{if(!busy&&index<panel.items.length-1)showDraft(index+1)};
+el('closeReader').onclick=()=>reader.close();
+reader.onclose=()=>{player.pause();player.removeAttribute('src');player.load();panel=null};
+player.onerror=()=>{if(reader.open&&player.hasAttribute('src'))txt('decisionStatus','Preview unavailable. Try Open review file below.')};
+el('openOffline').onclick=()=>send('review',{key:panel.key});
+el('oldFeedback').onchange=()=>{el('importFeedback').disabled=!el('oldFeedback').files.length};
+el('importFeedback').onclick=async()=>{
+ const file=el('oldFeedback').files[0],active=panel;
+ if(!file||!active||busy)return;
+ try{
+  if(file.size>65000)throw Error();
+  const doc=JSON.parse(await file.text());
+  if(panel!==active||doc.schema!=='creator.feedback.v1'||doc.creator!=='skyrastyles'||doc.job!==active.id||
+     !Array.isArray(doc.drafts)||doc.drafts.length!==active.items.length||
+     !doc.drafts.every((d,i)=>d.id===i+1&&['Unreviewed','Keep','Revise','Reject'].includes(d.decision)))throw Error();
+  const choices=doc.drafts.map((x,i)=>x.decision==='Unreviewed'?active.items[i].choice:x.decision);
+  if(confirm('Apply the marked decisions from this file? Unreviewed drafts keep their current choice.'))await savePicks(choices);
+ }catch{txt('decisionStatus','Choose the original feedback JSON for this batch.')}
+};
+el('clearPicks').onclick=()=>{
+ if(confirm('Forget all saved review decisions on this PC? Drafts, downloads and analytics will stay.'))
+  send('clearPicks',{confirm:true,revision:state.decisions.revision});
+};
 function draw(){
  const s=state;
  if(!initialized){
   for(const [k,v] of Object.entries(s.prefs))if(typeof v==='boolean')el(k).checked=v;else el(k).value=v;
   initialized=true;
  }
+ if(s.decisions){
+  const {counts,patterns}=s.decisions;
+  const [kept,revise,rejected]=counts;
+  txt('pickSummary',counts.some(Boolean)?kept+' kept · '+revise+' to revise · '+rejected+' rejected · '+patterns+' patterns learned':'Choose Keep, Revise or Reject in Review. Decisions stay on this PC.');
+  el('clearPicks').hidden=!counts.some(Boolean);
+ }
  if(s.learning){
   drawTimings(s.learning);drawReels(s.learning);
-  el('outside').disabled=!el('prioritize').checked;
+  el('publicReels').disabled=el('outside').disabled=!el('prioritize').checked;
   const {total,asOf,eligible,references,imported,source}=s.learning;
-  txt('priorityState',s.prefs.prioritize?'Top Shorts priority on · '+references+' reference hits'+(s.prefs.outside?' · outside timing on':' · my examples only')+(imported?' · local metrics applied':'')+(s.learning.activeReels?' · Instagram on':''):'Top Shorts priority off');
+  txt('priorityState',s.prefs.prioritize?'Top Shorts priority on · '+references+' reference hits'+(s.prefs.outside?' · outside timing on':' · my examples only')+(imported?' · local metrics applied':'')+(s.prefs.publicReels?' · 5 public Reels':'')+(s.learning.activeReels?' · Instagram on with local results':''):'Top Shorts priority off');
   txt('snapshot',total+' public Shorts as of '+asOf+' · '+eligible+' compared · '+references+' reviewed hits. '+(imported?imported+' local rows using '+source+'.':'Using public views.'));
   el('clearMetrics').hidden=!imported;
   el('loadMetrics').disabled=busy||!el('tableFile').files.length;
@@ -146,6 +236,8 @@ async function send(op,values={}){
   const v=await r.json();if(id!==order)return;
   if(!r.ok)throw Error(v.error||'Try again.');
   state=v;
+  if(op==='inspect')openReader(v.panel);
+  if(op==='rate'&&reader.open&&panel?.id===v.panel.id){panel=v.panel;showPick(true)}
   if(op==='links'){
    const {added,existing,overlap}=state.receipt;
    const parts=[];
@@ -169,7 +261,7 @@ async function send(op,values={}){
   }
   if(op==='queue'||op==='sync'){chosen.clear();limit=30;lastList=''}
   if(op==='settings')txt('saved',state.prefs.access&&!state.authorized?'Saved. Sign in again in Accounts to allow downloads.':'Saved');
- }catch(e){if(id===order){if(op==='links')txt('receipt','');txt(['saveReel','removeReel'].includes(op)?'reelStatus':['addTiming','removeTiming'].includes(op)?'timingStatus':['analytics','forgetAnalytics'].includes(op)?'metricStatus':'message',e.message)}}
+ }catch(e){if(id===order){if(reader.open){txt('decisionStatus',e.message);return}if(op==='links')txt('receipt','');txt(['saveReel','removeReel'].includes(op)?'reelStatus':['addTiming','removeTiming'].includes(op)?'timingStatus':['analytics','forgetAnalytics'].includes(op)?'metricStatus':'message',e.message)}}
  finally{if(id===order){busy=false;if(op==='links'){el('links').readOnly=false;txt('make','Make Shorts')}if(state)draw()}}
 }
 el('links').oninput=()=>{txt('receipt','');txt('message','');updateLinks()};
@@ -179,7 +271,7 @@ el('preferences').onsubmit=e=>{
  const prefs={};for(const [k,v] of Object.entries(state.prefs))prefs[k]=typeof v==='boolean'?el(k).checked:typeof v==='number'?el(k).valueAsNumber:el(k).value;
  send('settings',{prefs});
 };
-el('preferences').oninput=()=>{el('outside').disabled=!el('prioritize').checked;txt('saved','Unsaved changes')};
+el('preferences').oninput=()=>{el('publicReels').disabled=el('outside').disabled=!el('prioritize').checked;txt('saved','Unsaved changes')};
 el('reelForm').onsubmit=e=>{
  e.preventDefault();
  const number=id=>el(id).value===''?null:el(id).valueAsNumber;

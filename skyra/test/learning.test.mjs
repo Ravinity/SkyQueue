@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {Editor} from '../editor.mjs';
 import {direct,profile,selectShorts,validScene} from '../director.mjs';
-import {fit,importAnalytics,instructions,match,patterns,snapshot,reelRow,reelWeights,reelSupport} from '../learning.mjs';
+import {fit,importAnalytics,instructions,match,patterns,snapshot,instagramMatch,reelTags,reelExample,reelRow,reelWeights,reelSupport} from '../learning.mjs';
 import {page} from '../review.mjs';
 
 const refs=fit();
@@ -167,4 +167,44 @@ test('Instagram can guide a close choice with no outside timing or raw numbers i
  const r=await run('reversal',{...p,reels});
  assert.equal(r.shorts[0].reference.instagram,true);
  assert.doesNotMatch(JSON.stringify(r),/TestReel|123456/);
+});
+test('public Reel examples can break a tie once, only for the right pattern above threshold',()=>{
+ const enabled={...p,publicReels:true},tags=reelTags.filter(t=>t!=='none');
+ assert.equal(tags.length,5);
+ assert.equal(new Set(tags.map(t=>reelExample(t).code)).size,5);
+ const a={...turn,pattern:'reveal',payoff:12,end:18};
+ const b={...a,start:20,payoff:32,end:38,hook:'How did it work',event:'crafting',reel:'solved'};
+ assert.equal(selectShorts([a,b],enabled)[0],b);
+ assert.equal(selectShorts([a,b],p)[0],a);
+ assert.equal(selectShorts([a,b],{...enabled,references:null})[0],a);
+ assert.equal(selectShorts([a,{...b,score:6}],enabled)[0],a);
+ assert.equal(instagramMatch({...b,reel:'mapScale'},enabled).weight,0);
+ assert.equal(instagramMatch({...b,reel:'madeUp'},enabled).weight,0);
+ const entry={weight:1,seconds:18,payoff:12,pattern:'reveal'};
+ assert.equal(instagramMatch(b,{...enabled,reels:[entry,entry]}).weight,1);
+ assert.equal(instagramMatch({...b,reel:'surprise'},enabled).weight,.6);
+});
+test('public Reel labels require agreement across both passes and reveal only a curated link',async()=>{
+ const check=async(second,enabled=true)=>{
+  const item={...turn,pattern:'contrast',reel:'mapScale',payoff:12,end:20};
+  const result=await direct({p:{...p,publicReels:enabled},duration:40,cues:[],sheet:()=>null,ask:async(_,text,schema)=>{
+   const fields=schema.properties.scenes.items.properties;
+   assert.deepEqual(fields.reel?.enum,enabled?reelTags:undefined);
+   assert.equal(text.includes('mapScale'),enabled);
+   assert.doesNotMatch(text,/instagram\.com|DcnAfMIKus5|plays/);
+   const q=text.match(/Recheck this single candidate (\{.*?\})\. 6 columns/);
+   if(!q)return {scenes:[item]};
+   assert.equal(JSON.parse(q[1]).reel,undefined);
+   return {scenes:[{...item,reel:second}]};
+  }});
+  return result.shorts[0];
+ };
+ const verified=await check('mapScale');
+ assert.equal(verified.reference.reelTag,'mapScale');
+ assert.equal(verified.reference.instagram,true);
+ assert.equal(verified.end,20);
+ const html=page({items:[{kind:'short',cuts:[verified]}],notes:[]});
+ assert.match(html,/instagram\.com\/reel\/DcnAfMIKus5/);
+ assert.equal((await check('thenNow')).reference.instagram,undefined);
+ assert.equal((await check('mapScale',false)).reference.instagram,undefined);
 });

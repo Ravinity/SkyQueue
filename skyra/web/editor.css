@@ -46,3 +46,26 @@
 #editor #metrics .row{display:flex;flex-wrap:wrap;gap:12px}
 #editor #tableFile{font-size:14px;margin:8px 0 10px}
 #editor #metrics label{display:block;margin-top:16px}
+#pickRow{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}
+body:has(#reader[open]){overflow:hidden}
+#reader{width:min(910px,96vw);max-height:94dvh;border:1px solid var(--line);color:var(--text);padding:clamp(14px,2.5vw,26px)}
+#reader::backdrop{background:#050411cf}
+#draftPosition{margin-left:12px;font-variant-numeric:tabular-nums}
+#reader .readerGrid{display:grid;grid-template-columns:minmax(250px,.92fr) minmax(320px,1fr);gap:clamp(16px,3vw,32px);margin-top:16px}
+#reader .draftBody{min-width:0;overflow-wrap:anywhere;align-self:center}
+#draftTitle{font-size:clamp(22px,3vw,30px);margin:0;line-height:1.14;letter-spacing:-.025em}
+#draftPlayer{width:100%;height:min(67vh,590px);background:#05050b;object-fit:contain;border-radius:12px;align-self:center}
+#draftReason:not(:empty){border-left:3px solid var(--mint);padding:4px 12px;margin:14px 0 20px}
+#reader a,#editor #decisionStatus{color:var(--mint)}
+#reader #choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 0 12px}
+#choices button{min-height:43px;padding:8px 5px}
+#reader #choices button[aria-pressed=true]{color:var(--onTone);background:var(--tone);font-weight:700}
+#reader #decisionStatus{min-height:1.5em}
+#reader .readerNav button{flex:1}
+#reader details{margin:16px 0 2px}
+#fileTools button{margin:8px 0}
+@media(max-width:680px){
+ #reader .readerGrid{grid-template-columns:minmax(0,1fr)}
+ #draftPlayer{height:37dvh;max-height:380px}
+ #reader #choices{gap:5px}
+}

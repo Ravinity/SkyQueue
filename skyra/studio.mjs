@@ -15,7 +15,7 @@ const write=(file,o)=>fs.writeFileSync(file,JSON.stringify(o,null,2)+'\n',{flag:
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0,24);
 const sourceTypes=/\.(mp4|mov|mkv|webm|m4v)$/i;
 const fingerprint=f=>{const z=fs.statSync(f);check(z.isFile(),'Regular file required.');return [fs.realpathSync(f),z.size,z.mtimeMs]};
-const version='3.4.1';
+const version='3.5.0';
 export function importPlan(plan,p,info){
  check(plan.creator===p.creator&&Array.isArray(plan.scenes)&&plan.scenes.length<=1000,'Invalid imported plan or creator.');
  const scenes=plan.scenes.map(a=>validScene(a,0,info.duration));
@@ -31,7 +31,9 @@ export async function produce(creator,source,root,opts={}){
   check(['vod','clip'].includes(kind)&&['off','series','ranking','discovery'].includes(story)&&
    Number.isInteger(shortLimit)&&shortLimit>=0&&shortLimit<=15&&Number.isInteger(minScore)&&minScore>=1&&minScore<=10&&['premise','dialogue','none'].includes(textMode),'Invalid editor settings.');
   if(opts.twitch.quick)p.quick=true;
+  if(shortLimit&&opts.twitch.feedback&&!opts.plan)p.feedback=opts.twitch.feedback;
   if(shortLimit&&opts.twitch.references?.length&&!opts.plan)p.references=opts.twitch.references;
+  if(p.references&&opts.twitch.publicReels===true)p.publicReels=true;
   if(p.references&&opts.twitch.reels?.length)p.reels=opts.twitch.reels;
   if(p.references&&Array.isArray(opts.twitch.timing))p.timing=opts.twitch.timing;
   p.shortLimit=kind==='clip'?Math.min(1,shortLimit):shortLimit;

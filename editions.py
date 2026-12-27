@@ -52,6 +52,7 @@ if($x.path -ne $x.newPath){[IO.File]::Move($x.path,$x.newPath);$x.renamed=$true}
  if(installedWindows)execFile(path.join(process.env.SystemRoot,'explorer.exe'),[file],()=>{});
 }});
 const twitchScopes=()=> 'chat:read chat:edit'+editor.permission+''')
+        s=once(s,"    if(!privateMode&&p==='/health')","    if(!privateMode&&p.startsWith('/draft/'))return editor.preview(req,res,p);\n    if(!privateMode&&p==='/health')")
         s=once(s,"function handle(a){","function handle(a){\n  if(a.type==='editor')return editor.handle(a);")
         s=once(s,"save();bot.stop();auto.stop();welcome.clear();","editor.close();save();bot.stop();auto.stop();welcome.clear();")
         s=once(s,"if(allowed&&!allowed()||fxBusy)","if(editor.busy)throw Error('Wait for the active edit or stop it first.');\n  if(allowed&&!allowed()||fxBusy)")
@@ -66,7 +67,7 @@ const twitchScopes=()=> 'chat:read chat:edit'+editor.permission+''')
 
 def include_editor(app):
     folder=ROOT/'skyra'
-    for name in ['director.mjs','learning.mjs','profiles/shorts.json','tracking.mjs','media.mjs','review.mjs','studio.mjs','speech.py','profiles/skyrastyles.json',
+    for name in ['director.mjs','feedback.mjs','learning.mjs','profiles/shorts.json','tracking.mjs','media.mjs','review.mjs','studio.mjs','speech.py','profiles/skyrastyles.json',
                  'council.mjs','COUNCIL.md','Shorts.html','Studio.html','highlights.mjs','editor.mjs','twitch-source.mjs','worker.mjs',
                  'web/editor.html','web/editor.mjs','web/editor.css']:
         target=(app if name.startswith('web/') else app/'skyra')/name

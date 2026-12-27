@@ -13,21 +13,50 @@
 4. Restart Windows, open Ollama and SkyraStudio, then open Twitch edits. Choose Check tools. Only public VOD imports need yt-dlp.
 5. For clips, check Allow clip downloads and Save settings before signing in. In Accounts sign in with Twitch as SkyraStyles. If you were already connected, disconnect accounts outside a stream and sign in again. Reconnect Spotify if needed. Your Twitch public Client ID stays in the app. Never enter a secret. Review the permissions on Twitch.
 
+## Review your drafts
+
+1. Open **Twitch edits → Draft queue → Review**. Watch the clip. Check that the setup, reaction, camera and sound all make sense.
+2. Pick **Keep** for a favorite, **Revise** to flag it for another look, or **Reject** to skip that moment in future Shorts. Wait for the saved message. Nothing gets posted or deleted.
+3. Choose **Next draft**. When you reopen Review it starts at the first unrated draft. Use **Previous** to go back. **Clear** undoes a choice on the current draft.
+4. Choose **Edit again** to try your changes on the same recording. Your existing MP4s stay in the draft folder.
+
+**Change your mind later.** Under **Automatic editing**, turn off **Use my review decisions** and choose **Save settings** to ignore your choices. Choose **Forget decisions** and confirm to remove all saved choices on this PC. Drafts, downloaded recordings and analytics stay in place.
+
+**Bring back older reviews.** In Review, open **Offline review and feedback**. Choose the feedback JSON you saved for this batch and select **Import decisions**. Only marked decisions are imported. Notes stay in the original file. Choose **Open review file** for source timing and camera details.
+
+**How your decisions help.** Review decisions are on by default. Reject skips overlapping Shorts with the same main event within three seconds. A clip and its VOD can match when Twitch supplies the link and offset. With **Prioritize my top Shorts** on, Keep and Reject can also shift a pattern’s priority by up to 0.35 points after decisions on three different recordings. Each recording gets at most one vote per pattern. Revise and longer video decisions are for your records only. The editor keeps up to 2,000 decisions locally. It does not retrain the video model.
+
 ## Prioritize my top Shorts
 
 1. Open **Twitch edits**. Priority starts on. Paste a Twitch link and choose **Make Shorts**.
 2. In **Draft queue**, open **Review**. **Why this Short** links a matched moment to one of Skyra’s public hits. Watch the setup and payoff together. Unmatched moments can still qualify.
-3. To compare the original ranking, clear **Prioritize my top Shorts** under **Automatic editing**, choose **Save settings**, then **Edit again**. Existing files stay on the PC.
+3. To compare the original ranking, clear **Prioritize my top Shorts** and **Use my review decisions** under **Automatic editing**, choose **Save settings**, then **Edit again**. Existing files stay on the PC.
 
 ### My Instagram Reels
 
+**Five public references are ready to use.** In Review, look under **Why this Short** for **Compare Reel**. It opens the public post only when you click. To switch these examples off, clear **Use my public Reels** in **Automatic editing** and save.
+
+The December 27, 2026 selection uses public Instagram metadata and editing descriptions from vidIQ. The editor looks for the following sequences in your Twitch footage.
+
+| Reel | What to keep |
+|---|---|
+| [Minecraft chest](https://www.instagram.com/reel/Db6MyTNq3mg/) | The failed attempt and the moment the solution appears |
+| [GTA snow](https://www.instagram.com/reel/DhYsKu0KUeA/) | The difference between an old and a new experience |
+| [GTA maps](https://www.instagram.com/reel/DcnAfMIKus5/) | A comparison that makes the scale clear |
+| [GTA traffic](https://www.instagram.com/reel/DgArzTzK-CP/) | The maneuver, interruption and crash |
+| [Minecraft farm](https://www.instagram.com/reel/Dd6-EXCKGU2/) | A routine task with a surprising result |
+
+The initial scan and the closer review must agree on the sequence and the matching type of YouTube hit. The first three examples include total length. The other two use the event alone. These examples set no cut times. No video, audio or private Instagram insights are included. The app does not spend credits or fetch live statistics.
+
+**Optional private numbers**
+
 1. Open a gaming Reel on @skyrastyles. Copy its link and choose **View insights**. Note views, length and the second of the main event. Use posts covering similar periods. Mix typical results with your best ones.
 2. Open **Twitch edits → My Instagram Reels**. Paste the link, pick what happens and enter the numbers. Shares, saves and average watch time are optional. Confirm that the Reel is yours and choose **Save Reel**. The app relies on your confirmation of ownership.
-3. Once three different Reels are saved, **Prioritize my top Shorts** includes your Instagram results. Choose **Edit again** for older drafts. To update the numbers, save the same link again. Use **Remove** to forget a Reel.
+3. Once three different Reels are saved, **Prioritize my top Shorts** includes your own numbers independently of the public examples. Choose **Edit again** for older drafts. To update the numbers, save the same link again. Use **Remove** to forget a Reel.
 
-Instagram is a separate comparison. The app ranks views, shares per view, saves per view and average watch time divided by length within your Reels. Each number needs at least three observations. Missing numbers and ties across all entries carry no weight. Samples under five Reels or 100 views per Reel have less influence. Only above-average results support similar moments. No more than 0.25 points come from a matching Reel and the combined bonus stays capped at 1.2. The original score requirement still applies.
+For entries you add, the app ranks views, shares per view, saves per view and average watch time divided by length within your Reels. Each number needs at least three observations. Missing numbers and ties across all entries carry no weight. Samples under five Reels or 100 views per Reel have less influence. Only above-average results support similar moments. Only the strongest Instagram match counts, even if a public example is also saved locally. The Instagram bonus is at most 0.25 points. The combined bonus stays capped at 1.2. The original score requirement still applies.
 
-Up to 50 Reel codes, patterns, times and their numbers stay on the PC. No sign-in or automatic syncing is involved. Review can mention a match without showing any Instagram identifiers or counts. The local editor opens Instagram only if you click a saved link. Removing an entry does not change completed drafts.
+Up to 50 Reel codes, patterns, times and their numbers stay on the PC. No sign-in or automatic syncing is involved. Review never displays your private counts or links to manually entered examples. The local editor opens Instagram only if you click a saved link. Removing an entry does not change completed drafts.
 
 ### Compare outside timing
 
@@ -75,7 +104,7 @@ Only supported HTTPS Twitch links work. Avoid shortened links. If one clip is un
 
 1. Select Twitch edits, then Find VODs & clips. Use Look back and Ending on for older streams. Search uses UTC dates. Pick a narrower window if a search is truncated.
 2. Choose one clip and Edit selected. A clip can produce one Short. A completed public past broadcast can produce several Shorts and one longer draft. Source clips on the selected VOD add focus ranges when Twitch supplies their offsets. The rest of the VOD is still scanned.
-3. Keep the app and Ollama open. Review opens a private page with MP4s. Check the camera and sound before sharing. A weak recording may produce no draft. Review decisions are for you. They do not publish or train a model.
+3. Keep the app and Ollama open. Review opens a private page with MP4s. Check the camera and sound before sharing. A weak recording may produce no draft. Review decisions stay on this PC and can guide future Shorts.
 4. For new streams, turn on New clips or Finished public VODs and save. Checks run every five minutes while the app is open and connected. Already seen items stay in history. The first automatic scan starts from when the switches were enabled. For an extended absence, use a manual search. Pause stops new work after the active job finishes. Stop interrupts the current job.
 
 ## Files and corrections

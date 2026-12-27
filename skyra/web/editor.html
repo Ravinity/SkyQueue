@@ -22,6 +22,32 @@
 <p id="progress" role="status"></p><div id="jobs"></div>
 <small>While paused, the current edit finishes. Twitch files and drafts stay on this PC.</small>
 </section>
+<dialog id="reader" aria-labelledby="draftTitle">
+ <div class="spread"><div><span class="kicker">Private review</span><b id="draftPosition"></b></div><button id="closeReader">Close</button></div>
+ <div class="readerGrid">
+  <video id="draftPlayer" preload="metadata" playsinline controls aria-label="Draft preview"></video>
+  <div class="draftBody">
+   <h2 id="draftTitle"></h2>
+   <small id="draftTime"></small>
+   <p id="draftSummary"></p>
+   <div id="draftReason"></div>
+   <div class="spread"><b>Your decision</b><button id="unrate">Clear</button></div>
+   <div id="choices" role="group" aria-label="Your decision">
+    <button data-choice="Keep">Keep</button><button data-choice="Revise">Revise</button><button data-choice="Reject">Reject</button>
+   </div>
+   <small id="decisionHint"></small>
+   <small id="decisionStatus" role="status"></small>
+   <div class="row readerNav"><button id="previousDraft">Previous</button><button id="nextDraft" class="primary">Next draft</button></div>
+   <details id="fileTools"><summary>Offline review and feedback</summary>
+    <button id="openOffline">Open review file</button>
+    <small>Open the original files and timing details, or write a note for yourself. To bring back decisions, select the feedback JSON for this batch. Your notes stay in the file.</small>
+    <label for="oldFeedback">Feedback file</label>
+    <input id="oldFeedback" type="file" accept=".json,application/json">
+    <button id="importFeedback" disabled>Import decisions</button>
+   </details>
+  </div>
+ </div>
+</dialog>
 <section id="library">
 <div class="spread"><h2>Full scan &amp; long videos</h2><span id="syncState" role="status"></span></div>
 <div class="fields">
@@ -38,7 +64,9 @@
 <section>
 <div class="spread"><h2>Automatic editing</h2><span class="pill" id="mode">Manual</span></div>
 <form id="preferences">
+<label class="setting"><span><b>Use my review decisions</b><small>Skip rejected moments in future Shorts. With top Shorts priority on, learn patterns across three recordings.</small></span><input type="checkbox" id="useReviews"></label>
 <label class="setting"><span><b>Prioritize my top Shorts</b><small>Give strong Twitch moments a boost when they match a past hit. Your minimum score still applies.</small></span><input type="checkbox" id="prioritize"></label>
+<label class="setting"><span><b>Use my public Reels</b><small>Match five of your gaming hits, including the Minecraft chest and GTA map comparison. No sign-in needed.</small></span><input type="checkbox" id="publicReels"></label>
 <label class="setting"><span><b>Compare outside timing</b><small>Use other gaming Shorts to break close ties after matching my own hits. Runs on this PC.</small></span><input type="checkbox" id="outside"></label>
 <label class="setting"><span><b>Allow clip downloads</b><small>Save, then sign in again in Accounts. Twitch calls this permission “Manage clips”. The editor only reads clips.</small></span><input type="checkbox" id="access"></label>
 <label class="setting"><span>New clips → Shorts</span><input type="checkbox" id="watchClips"></label>
@@ -52,8 +80,10 @@
 <label class="setting"><span>Local speech recognition<small>Requires the optional Whisper setup below. A matching SRT file takes priority.</small></span><input type="checkbox" id="speech"></label>
 <div class="spread"><span id="saved" role="status"></span><button type="submit" class="primary">Save settings</button></div>
 </form>
+<div class="spread" id="pickRow"><small id="pickSummary" role="status"></small><button type="button" id="clearPicks" hidden>Forget decisions</button></div>
 <details id="instagram">
 <summary>My Instagram Reels · optional</summary>
+<small>Five public references are built in. Add your own numbers here for a separate comparison. The strongest match counts once.</small>
 <p id="reelCount"></p>
 <small>Open one of your gaming Reels and tap View insights. Copy the link and enter the numbers below. Start with a mix of hits and typical posts of similar age.</small>
 <form id="reelForm">

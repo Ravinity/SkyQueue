@@ -13,6 +13,10 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## What changed in 3.5
+
+**SkyraStudio on Windows** now checks Twitch moments against five of Skyra’s public gaming Reels. Open **Twitch edits → Draft queue → Review** to watch each draft. Choose **Keep**, **Revise** or **Reject**. [How to use and undo your decisions](docs/Twitch-Edits.md#review-your-drafts). Decisions stay on this PC. Neither an Instagram login nor a paid analytics service is required.
+
 ## What changed in 3.4.1
 
 **SkyraStudio on Windows** can use your own [Instagram Reels](docs/Twitch-Edits.md#my-instagram-reels) alongside your YouTube hits. It uses four outside gaming examples to break close ties between matches to Skyra’s own Shorts. No analytics subscription or new sign-in is required. [Compare timing or add another example](docs/Twitch-Edits.md#compare-outside-timing).

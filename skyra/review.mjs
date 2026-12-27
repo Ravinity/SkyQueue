@@ -1,3 +1,4 @@
+import {reelExample} from './learning.mjs';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':');
 function cameraInfo(c){
@@ -11,7 +12,9 @@ function reference(c){
  if(!r||!/^[-a-zA-Z0-9_]{11}$/.test(r.video))return '';
  const t=r.timing;
  const link=t&&/^[-a-zA-Z0-9_]{11}$/.test(t.video)?' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/shorts/'+t.video+'">Compare timing</a>':'';
- const instagram=r.instagram?'<p>Also matches a strong Instagram Reel of yours.</p>':'';
+ const example=r.instagram&&reelExample(r.reelTag);
+ const instagram=example?'<p>Instagram · '+esc(example.reason)+' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/reel/'+example.code+'/">Compare Reel</a></p>':
+  r.instagram?'<p>Also matches a strong Instagram Reel of yours.</p>':'';
  const extra=t?'<small>Timing match · '+esc(t.reason)+link+'</small>':'';
  return '<p><b>Why this Short</b><br>'+esc(r.reason)+' · <a style="color:var(--accent)" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/shorts/'+r.video+'">Watch '+esc(r.id)+'</a></p>'+instagram+extra;
 }

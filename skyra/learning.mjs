@@ -205,7 +205,34 @@ export function pacing(v,primary,custom){
  return best;
 }
 
-// Instagram data is provided locally by the creator. A link does not authenticate
+// Public gaming examples, reviewed from vidIQ's Reel and breakout reports.
+// The three known lengths are whole-video durations. Never infer a payoff
+// timestamp or copy a title, view count or IG identifier into a model request.
+const publicReels=[
+ {tag:'solved',pattern:'reveal',seconds:18,code:'Db6MyTNq3mg',reason:'An attempt fails, then the solution becomes visible'},
+ {tag:'thenNow',pattern:'contrast',seconds:15,code:'DhYsKu0KUeA',reason:'An old and a new experience differ in a specific way'},
+ {tag:'mapScale',pattern:'contrast',seconds:20,code:'DcnAfMIKus5',reason:'Maps or landmarks make the difference in scale clear'},
+ {tag:'collision',pattern:'mishap',code:'DgArzTzK-CP',reason:'Another driver interrupts a maneuver and causes a crash'},
+ {tag:'surprise',pattern:'reveal',code:'Dd6-EXCKGU2',reason:'A routine task produces a surprising visible result'}
+];
+export const reelTags=[...publicReels.map(r=>r.tag),'none'];
+export function reelExample(tag){
+ return publicReels.find(r=>r.tag===tag);
+}
+export const reelGuide='For a Short, choose a reel tag only if the footage supports the entire sequence. Use none otherwise. Start with the action or the line that explains it. Show the cause before the reaction. Keep comparisons readable. Use a brief, static setup that leaves the ending open. Never claim a first attempt without evidence.\n'+
+ publicReels.map(r=>r.tag+' ('+r.pattern+') — '+r.reason).join('\n')+'\n';
+export function instagramMatch(v,p){
+ const example=p.publicReels&&reelExample(v.reel);
+ const paired=example&&example.pattern===v.pattern;
+ // Length is secondary. Two posts of the same moment, or a manual entry
+ // matching a built-in example, can never supply two bonuses.
+ const length=paired&&example.seconds;
+ const publicWeight=paired?(length ? .6+.4*Math.min((v.end-v.start)/length,length/(v.end-v.start)):.6):0;
+ const personal=reelSupport(v,p.reels);
+ return {weight:Math.max(publicWeight,personal),example:paired?example:null};
+}
+
+// Additional Instagram data is provided locally. A link does not authenticate
 // an account. Keep only the post code, structural labels and allowed numbers.
 export function reelRow(row){
  const time=validateTiming(row);

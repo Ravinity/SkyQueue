@@ -1,6 +1,6 @@
 // Creator-specific planning. Provider output is data only and is verified again before rendering.
 import path from 'node:path';
-import {match,patterns,instructions,pacing,reelSupport} from './learning.mjs';
+import {match,patterns,instructions,pacing,reelTags,reelGuide,instagramMatch} from './learning.mjs';
 import {readFileSync} from 'node:fs';
 export function check(ok,message){if(!ok)throw Error(message)}
 export const channels=Object.freeze(['skyrastyles']);
@@ -27,10 +27,11 @@ const scene=obj({start:num,payoff:num,end:num,score:{type:'integer',minimum:1,ma
 const scanSchema=obj({scenes:list(scene,4)});
 const roles=['intro','complete','reason','choice','recap','outro','other'];
 const rankingSchema=obj({scenes:list(obj({...scene.properties,role:{type:'string',enum:roles},subject:string}),4)});
-function withPattern(schema,enabled){
+function withPattern(schema,enabled,publicReels){
  if(!enabled)return schema;
  const items=schema.properties.scenes.items;
- return obj({scenes:list(obj({...items.properties,pattern:{type:'string',enum:patterns}}),4)});
+ const reel=publicReels?{reel:{type:'string',enum:reelTags}}:{};
+ return obj({scenes:list(obj({...items.properties,...reel,pattern:{type:'string',enum:patterns}}),4)});
 }
 const rankInstructions='For ranking footage only, label an introduction or tier criteria intro, a reason with confirmed choice complete, an unfinished explanation reason, its following confirmed final placement choice, a final board discussion recap, a recorded end card outro. Mark everything else other. Use the same short subject name throughout an explanation and its placement. A cursor hover or initial drag is not a confirmed choice. A spoken final choice counts even without a visible drag. Preserve corrections. Never infer the rank from pointer movement.';
 const storySchema=obj({title:string,goal:string,result:string,ids:list({type:'integer'},80)});
@@ -54,6 +55,7 @@ export function validScene(v,lo,hi){
  const o={start:v.start,end:v.end,payoff:v.payoff,score:v.score,short:v.short===true,story:v.story===true,focus:['context','camera','game'].includes(v.focus)?v.focus:'context'};
  for(const key of ['premise','change','reaction','hook','event'])o[key]=tidy(v[key],key==='hook'?58:100);
  if(patterns.includes(v.pattern))o.pattern=v.pattern;
+ if(reelTags.includes(v.reel)&&v.reel!=='none')o.reel=v.reel;
  if(roles.includes(v.role)){o.role=v.role;o.subject=tidy(v.subject,60)}
  if(!o.change||!o.premise||!o.event||(!o.short&&!o.story))return null;
  if(o.short&&(!o.reaction||!normal(o.hook)||weakHook(o.hook)||weakChange(o.change)))o.short=false;
@@ -61,13 +63,19 @@ export function validScene(v,lo,hi){
 }
 const overlap=(a,b)=>Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start));
 const key=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function rejected(v,p){
+ return p.feedback?.skip?.some(r=>Math.abs(r.payoff-v.payoff)<=3&&overlap(r,v)>0);
+}
+function preference(v,p){
+ return p.references?.length&&v.pattern&&v.pattern!=='other'?p.feedback?.weights?.[v.pattern]||0:0;
+}
 export function selectShorts(scenes,p){
  const out=[];
- const candidates=scenes.filter(a=>a.short&&a.score>=p.minScore&&a.end-a.start<=60)
+ const candidates=scenes.filter(a=>a.short&&a.score>=p.minScore&&a.end-a.start<=60&&!rejected(a,p))
   .map(v=>{
    const primary=match(v,p.references);
-   const support=primary?reelSupport(v,p.reels):0;
-   const priority=v.score+(primary?Math.min(1.2,primary.bonus+.25*support):0);
+   const support=primary?instagramMatch(v,p).weight:0;
+   const priority=v.score+Math.min(1.2,(primary?.bonus||0)+.25*support+preference(v,p));
    const timing=pacing(v,primary,p.timing);
    return {v,priority,support,tier:Array.isArray(p.timing)?Math.round(priority*10):priority,tie:timing?.strength||0};
   });
@@ -146,9 +154,10 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
  const briefs=p.briefs.filter(b=>b.aspect==='9:16'||(p.story!=='off'&&b.format===({series:'Series episode',discovery:'Full reaction',ranking:'Ranking commentary'})[p.story])).map(b=>b.format+' • '+b.proposed_length+' • '+b.brief).join('\n');
  const goals='Creator '+p.creator+'. '+briefs+'\nOperator notes: '+p.notes.map(a=>tidy(a,280)).join(' ')+'\n';
  const ranking=p.story==='ranking';
- const guide=p.shortLimit?instructions(p.references):'';
- const scan=withPattern(ranking?rankingSchema:scanSchema,guide);
- const recheck=withPattern(scanSchema,guide);
+ const base=p.shortLimit?instructions(p.references):'';
+ const guide=base&&p.publicReels?base+reelGuide:base;
+ const scan=withPattern(ranking?rankingSchema:scanSchema,guide,p.publicReels);
+ const recheck=withPattern(scanSchema,guide,p.publicReels);
  const windows=scanWindows(p,spans,marks);
  const all=p.quick?batchWindows(windows,marks,changes):windows;
  const usable=cues.filter(x=>spans.some(([a,b])=>x.start>=a&&x.end<=b));
@@ -175,13 +184,14 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
   const [a,b]=spans.find(([a,b])=>a<=lead.start&&b>=lead.end);
   const lo=Math.max(a,Math.min(lead.start-10,lead.payoff-18)),hi=Math.min(b,Math.max(lead.end+4,lead.payoff+18)),step=Math.max(.25,(hi-lo)/30);
   // Hide the initial classification so that a closer look can overturn it.
-  const {pattern,...candidate}=lead;
+  const {pattern,reel,...candidate}=lead;
   const req=goals+guide+'Recheck this single candidate '+JSON.stringify(candidate)+'. 6 columns, read left to right. First frame at '+lo+' seconds, spacing '+step.toFixed(4)+' seconds. Ignore padding. Return one complete short with absolute start, payoff and end inside '+lo+'–'+hi+' or no scenes. Look on both sides of the first turn. Look for a setup, decision, reversal, second visible consequence and brief aftermath. A transcript gap can contain the actual ending. Stop once the consequence lands. Do not lengthen a quick joke merely to fill the window. Check the preceding dialogue for an intention or warning. Start before that line if it explains the reversal. Reject the clip if the cause is missing. Confirm visible change, final reaction and a distinct hook. Keep the same central event. Dialogue '+JSON.stringify(usable.filter(x=>x.end>lo&&x.start<hi).slice(0,55));
   progress('Rechecking candidates · '+shorts.length+' Shorts selected');
   const result=await ask(p,req,recheck,await sheet(lo,hi,step));
   const v=validScene(result?.scenes?.[0],lo,hi);
   if(v?.short&&Math.abs(v.payoff-lead.payoff)<=5){
    if(!guide||v.pattern!==pattern)delete v.pattern;
+   if(!v.pattern||!p.publicReels||v.reel!==reel)delete v.reel;
    shorts.splice(0,shorts.length,...selectShorts([...shorts,v],p));
   }
  }
@@ -203,9 +213,13 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
  }
  for(const v of shorts){
   const ref=match(v,p.references);
+  const adjust=preference(v,p);
+  if(adjust)v.preference=adjust;
   if(ref){
    v.reference={id:ref.id,video:ref.video,reason:ref.reason};
-   if(reelSupport(v,p.reels)>0)v.reference.instagram=true;
+   const ig=instagramMatch(v,p);
+   if(ig.weight>0)v.reference.instagram=true;
+   if(ig.example)v.reference.reelTag=ig.example.tag;
    const t=pacing(v,ref,p.timing);
    if(t)v.reference.timing={reason:t.reason,...(t.video?{video:t.video}:{})};
   }

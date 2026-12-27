@@ -6,10 +6,11 @@ import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {catalogue,connected,canDownload,scope,owner,downloadClip,downloadVod,focusRanges,day,sourceLinks,resolveLinks} from './twitch-source.mjs';
 import {fit,snapshot,importAnalytics,timingGuide,validateTiming,reelRow,reelWeights} from './learning.mjs';
+import {validHistory,inspect,preview,summary,update,forEdit} from './feedback.mjs';
 import {check,tidy} from './director.mjs';
 const run=promisify(execFile),base=path.dirname(fileURLToPath(import.meta.url));
 const regular=f=>fs.existsSync(f)&&fs.lstatSync(f).isFile();
-const defaults={prioritize:true,outside:true,access:false,watchClips:false,watchVods:false,shortLimit:4,minScore:7,story:'series',textMode:'premise',speech:false};
+const defaults={publicReels:true,useReviews:true,prioritize:true,outside:true,access:false,watchClips:false,watchVods:false,shortLimit:4,minScore:7,story:'series',textMode:'premise',speech:false};
 const episodeID=k=>createHash('sha256').update(k).digest('hex').slice(0,14);
 const gig=1024**3;
 const jobKey=(row,quick=false)=>(quick?'shorts:':'')+row.kind+':'+row.id;
@@ -22,7 +23,9 @@ const usable=dir=>{const s=fs.statfsSync(dir);return s.bavail*s.bsize};
 function checked(p){
  if(p&&p.prioritize===undefined)p={...p,prioritize:true};
  if(p&&p.outside===undefined)p={...p,outside:true};
- check(p&&['prioritize','outside','access','watchClips','watchVods','speech'].every(k=>typeof p[k]==='boolean')&&
+ if(p&&p.useReviews===undefined)p={...p,useReviews:true};
+ if(p&&p.publicReels===undefined)p={...p,publicReels:true};
+ check(p&&['publicReels','useReviews','prioritize','outside','access','watchClips','watchVods','speech'].every(k=>typeof p[k]==='boolean')&&
  Number.isInteger(p.shortLimit)&&p.shortLimit>=0&&p.shortLimit<=15&&Number.isInteger(p.minScore)&&p.minScore>=1&&p.minScore<=10&&
  ['series','ranking','discovery','off'].includes(p.story)&&['premise','dialogue','none'].includes(p.textMode),'Check the editor settings.');
  check(p.shortLimit>0||p.story!=='off','Select at least one draft format.');
@@ -60,6 +63,7 @@ function renderJob(input,signal,report){
 export class Editor{
  constructor(bot,data,{fetcher=fetch,clock=Date.now,scan=catalogue,clip=downloadClip,vod=downloadVod,render=renderJob,tools=diagnostics,verify=checkMedia,free=usable,background=false,open=()=>{}}={}){
   Object.assign(this,{bot,fetcher,clock,scan,clip,vod,render,tools,verify,free,open,background});
+  this.previewKey=randomUUID();
   this.home=path.join(data,'SkyraStudio');this.sources=path.join(this.home,'Sources');
   this.store=path.join(this.home,'editor.json');
   this.rows=[];this.status='';this.progress='';this.next=0;
@@ -69,6 +73,7 @@ export class Editor{
     const j=JSON.parse(fs.readFileSync(this.store,'utf8'));
     check(j.owner===owner&&Array.isArray(j.jobs)&&j.since,'Invalid local history.');
     j.prefs=checked(j.prefs);
+    check(validHistory(j.picks??[])&&(j.reviewRevision===undefined||typeof j.reviewRevision==='string'),'Invalid decision history.');
     if(j.reels){
      check(Array.isArray(j.reels)&&j.reels.length<=50,'Invalid Reel history.');
      j.reels=j.reels.map(r=>reelRow({...r,owner,url:'https://www.instagram.com/reel/'+r.code+'/'}));
@@ -98,11 +103,12 @@ export class Editor{
  get busy(){return !!this.current}
  close(){clearInterval(this.timer);this.closed=true;this.cancel?.abort()}
  file(row){return path.join(this.sources,row.kind+'-'+(row.kind==='vod'?row.id:episodeID(jobKey(row)))+'.mp4')}
+ preview(req,res,p){return preview(this,req,res,p)}
  view(){
   const {bot,db}=this;
   const reels=(db.reels||[]).map(({code,pattern,seconds,payoff})=>({code,pattern,seconds,payoff}));
   const learning={...snapshot,reels,activeReels:reelWeights(db.reels).length,timingGuide,timing:db.timing||[],imported:Object.keys(db.analytics?.metrics||{}).length,source:db.analytics?.source};
-  return {learning,connected:connected(bot),authorized:canDownload(bot),prefs:db.prefs,paused:db.paused,checking:!!this.scanning,
+  return {learning,decisions:summary(db),connected:connected(bot),authorized:canDownload(bot),prefs:db.prefs,paused:db.paused,checking:!!this.scanning,
    status:this.status,progress:this.progress,tools:this.health||null,items:this.rows.slice(0,3000),
    jobs:db.jobs.map(j=>({key:j.key,title:j.title,kind:j.kind,quick:!!j.quick,hintWarning:!!j.hintWarning,state:j.state,error:j.error,count:j.result?.count,review:!!j.result,source:path.basename(this.file(j))})).reverse()};
  }
@@ -211,7 +217,8 @@ export class Editor{
    check(this.free(this.home)>5*gig,'Leave at least 5 GB free for editing.');
    this.progress='Preparing local edit';
    const focus=job.focus.map(m=>({...m,end:Math.min(duration,m.end)})).filter(m=>m.end-m.start>=3);
-   const result=await this.render({home:this.home,file,focus,options:{reels:prefs.prioritize&&prefs.shortLimit?reelWeights(this.db.reels):[],timing:prefs.prioritize&&prefs.outside&&prefs.shortLimit?(this.db.timing||[]):null,references:prefs.prioritize&&prefs.shortLimit?fit(this.db.analytics):null,kind:job.kind,quick:!!job.quick,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
+   const feedback=prefs.useReviews&&prefs.shortLimit?forEdit(this.db.picks,job):null;
+   const result=await this.render({home:this.home,file,focus,options:{feedback,publicReels:prefs.prioritize&&prefs.publicReels&&prefs.shortLimit>0,reels:prefs.prioritize&&prefs.shortLimit?reelWeights(this.db.reels):[],timing:prefs.prioritize&&prefs.outside&&prefs.shortLimit?(this.db.timing||[]):null,references:prefs.prioritize&&prefs.shortLimit?fit(this.db.analytics):null,kind:job.kind,quick:!!job.quick,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
    check(/^[a-f0-9]{24}$/.test(result.id)&&Number.isInteger(result.count),'Invalid draft result.');
    job.result=result;job.state='done';job.error='';
   }catch(e){
@@ -225,6 +232,11 @@ export class Editor{
   check(!this.readonly||a.op==='view','Editor history is unavailable.');
   const db=this.db;
   if(a.op==='view')return this.view();
+  if(a.op==='inspect'||a.op==='rate'||a.op==='clearPicks'){
+   const job=db.jobs.find(j=>j.key===a.key);
+   if(a.op!=='inspect')update(this,job,a);
+   return a.op==='clearPicks'?this.view():{...this.view(),panel:inspect(this,job)};
+  }
   if(a.op==='links'){
    const receipt=await this.fromLinks(a.links);
    if(this.background&&receipt.added)void this.process().catch(()=>{this.status='Check editor storage.'});

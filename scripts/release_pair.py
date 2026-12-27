@@ -63,6 +63,9 @@ def validate(dist):
                     require(('web/editor.html' in inner.namelist())==sky,'Wrong editor access')
                     for file in ('skyra/learning.mjs','skyra/profiles/shorts.json'):
                         require((file in inner.namelist())==sky,'Wrong edition for Shorts references')
+                    if numbers('v'+VERSION)>=(3,5,0):
+                        require(('skyra/feedback.mjs' in inner.namelist())==sky,'Wrong edition for review decisions')
+                        require((b'editor.preview(' in inner.read('start.mjs'))==sky,'Wrong video route')
                     require(('skyra/worker.mjs' in inner.namelist())==sky,'Wrong editor worker')
                     require((b'editor.permission' in inner.read('start.mjs'))==sky,'Wrong Twitch scopes')
                     if not sky:
@@ -102,6 +105,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkyraStudio and XAnomaLee Studio {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.5.0':
+        notes+='\n\nSkyraStudio matches Twitch moments to five of your public gaming Reels. Watch drafts in Twitch edits. Keep, revise or reject a draft and save your decisions on this PC. Rejected moments are skipped in future Shorts. XAnomaLee Studio retains the shared streaming tools. [Review guide](https://github.com/Ravinity/SkyQueue/blob/v3.5.0/docs/Twitch-Edits.md#review-your-drafts)'
     if VERSION=='3.4.1':
         notes+='\n\nSkyraStudio keeps your own hits first. Add your own Instagram results in Twitch edits. Four outside gaming Shorts help break close ties using timing alone. Save additional timings under Twitch edits, or turn off Compare outside timing. Everything runs locally without an analytics subscription. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.4.1/docs/Twitch-Edits.md#prioritize-my-top-shorts)'
     if VERSION=='3.4.0':
