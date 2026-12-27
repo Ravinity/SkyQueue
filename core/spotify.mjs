@@ -1,5 +1,5 @@
 // Local, opt-in control of a single personal Spotify device. No audio or streams.
-import {commandWait,staffFor,modCommandAllowed,clean,request,norm,parsePick,credit,label,described} from './engine.mjs';
+import {commandWait,staffFor,modCommandAllowed,clean,validateRequest,norm,parsePick,credit,label,described} from './engine.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 const endpoint='https://api.spotify.com/v1/';
 const key=id=>'id:'+id;
@@ -257,8 +257,7 @@ export class AutoQueue {
   const s=this.s;
   const copy={...s,usage:{...s.usage},pending:s.pending.concat(this.waiting.filter(x=>!x.removed)),ready:s.ready.slice()};
   // Reserve nothing on a failed search. The serialized writer commits usage on success.
-  request(copy,w,input,[]);
-  return copy.pending.at(-1);
+  return validateRequest(copy,w,input);
  }
  permitted(a){
   if(this.session!==a||this.channel()!=='skyrastyles')error('Check the connected channel and device.');

@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .env
 .env.*
+obs-password.dpapi*
 session.json
 installed.json
 SkyQueue-IDs.json

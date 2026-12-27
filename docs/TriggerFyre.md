@@ -27,8 +27,7 @@ Effects from other browser sources and external actions can still run.
 3. Open **Accounts → Modules → TriggerFyre** in your suite. Turn the switch on. Enter the exact OBS source name, including spaces, and the same WebSocket port. Select **Save settings** at the bottom.
 4. Enter the OBS WebSocket password, then click **Test**. A successful result shows the number of source placements across scenes and groups. Test checks the connection and source settings without playing an effect or changing visibility.
 
-The password field clears after use. The suite keeps the password in memory.
-Enter it again after an app restart, Twitch sign-in change, port change or turning the module off.
+Test clears the password field and holds the password for this session. To reuse it across streams, sign in to Twitch, enable **End stream after outgoing raid**, enter the password and select **Save OBS & auto-arm**. Windows encrypts it for your Windows user. TriggerFyre can reuse it with the same Twitch account and OBS port. The suite must stay open and connected. Turn off auto end to disarm, or select **Forget password** to remove the saved password.
 
 ## 4. Check Pause and Restore before going live
 

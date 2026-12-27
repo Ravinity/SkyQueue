@@ -33,7 +33,7 @@ test('isolated local app and OBS endpoints',async t=>{
  fs.writeFileSync(path.join(dir,'session.json'),JSON.stringify(initial));
  await start();
  await t.test('local control denies cross-origin writes, source and session files',async()=>{
-  for(const p of ['/session.json','/engine.mjs','/start.mjs','/music/Blue%20Sky.wav'])assert.equal((await fetch(origin+p)).status,404);
+  for(const p of ['/session.json','/obs-password.dpapi','/engine.mjs','/start.mjs','/music/Blue%20Sky.wav'])assert.equal((await fetch(origin+p)).status,404);
   assert.equal((await fetch(origin+'/api',{method:'POST',headers:{Origin:other,'X-Sky':'1'}})).status,403);
   assert.equal((await fetch(other+'/api',{method:'POST',headers:{Origin:other,'X-Sky':'1'}})).status,403);
   for(const p of ['/','/style.css','/desk.mjs','/overlay.html','/overlay.mjs','/player.html','/player.mjs'])assert.equal((await fetch(origin+p)).status,200);
@@ -42,7 +42,7 @@ test('isolated local app and OBS endpoints',async t=>{
  await t.test('installed wizard and sign-in return pages stay isolated',async()=>{
   assert.equal((await (await fetch(origin+'/health')).json()).version,'1.9');
   const legacy=(await api('state')).cfg;
-  assert.equal(legacy.control,'custom');assert.equal(legacy.explicitAccess,'none');assert.equal(legacy.unratedAccess,'none');
+  assert.equal(legacy.suite.review,false);assert.equal(legacy.control,'custom');assert.equal(legacy.explicitAccess,'none');assert.equal(legacy.unratedAccess,'none');
   await assert.rejects(api('inspectTrack',{role:'invalid',text:'test'}),/Choose a role/);
   await assert.rejects(api('inspectTrack',{role:'host',text:'test'}),/Connect Spotify/);
   for(const p of ['/welcome.html','/welcome.mjs','/skyqueue.ico'])assert.equal((await fetch(origin+p)).status,200);
@@ -63,7 +63,7 @@ test('isolated local app and OBS endpoints',async t=>{
   assert.equal((await sim('viewer','!ssr Example')).message,'Requests are closed.');
   assert.equal((await sim('host','!ssr on','SkyraStyles')).message,'Requests open.');
   await sim('viewer','!ssr Practice Only');
-  assert.match((await sim('viewer','!queue')).message,/1 in review/);
+  assert.match((await sim('viewer','!queue')).message,/1 ready • 0 in review/);
   await api('clearPractice');
   assert.match((await sim('viewer','!queue')).message,/0 in review/);
   assert.doesNotMatch(await (await fetch(origin+'/overlay.json')).text(),/Hidden Title|test_one/);

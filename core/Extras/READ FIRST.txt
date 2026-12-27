@@ -11,12 +11,20 @@ raid timer, or command cooldowns. Other pages open in a new tab.
 END STREAM AFTER OUTGOING RAID
 Sign into Twitch. In Modules search for raid and enable the switch.
 Use the OBS WebSocket settings in TriggerFyre.txt. The overlay is optional.
-Save your port, enter the OBS password and choose Test OBS and arm.
-Confirm the OBS instance belongs to this channel and wait for Armed.
+Save the WebSocket port, enter the password and choose Save OBS & auto-arm.
+Confirm this OBS instance belongs to this channel. Windows protects the password
+for this Windows user, Twitch account and port. Keep the suite open and Twitch
+connected. Look for Armed when OBS and the channel go live each stream.
 When Twitch sends viewers at zero or via Raid Now, the suite requests that
 OBS stop streaming. Incoming and canceled raids do nothing. If no outgoing
-event arrives, stop manually. Check OBS after every raid. Arm again after
-a raid, restart, port change or new Twitch login. Disarm cancels the automation.
+event arrives, stop manually. Check OBS after every raid. Turn off the
+switch to disarm. Forget password also removes the saved credential. Save
+again if the port or password changes.
+
+SONG REQUESTS
+Eligible requests skip local review by default. Unmatched picks display as
+text only. Old holds stay in review. Search for Review local requests in
+Modules to turn approval back on. Spotify auto-queue works independently.
 
 SKYSUITE MODULES
 Open Accounts > SkySuite modules to enable each tool. Music and SkyClips start on.
@@ -35,7 +43,7 @@ Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over
   point spending or turn off external actions. In OBS enable WebSocket Server 5.4 or newer
   with authentication and Shutdown source when not visible on the browser source.
   Save the exact source name and port. Enter the OBS password and click Test.
-  Restore before changing scene collection. The password stays in memory only.
+  Restore before changing scene collection. Test alone keeps the password in memory.
 • Music can measure repeats by other songs that start playing. 0 uses minutes.
   Spotify tracking observes changes on the connected device. It can miss rapid
   changes. To save to a playlist, paste a Spotify playlist link you can edit,

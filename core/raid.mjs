@@ -20,17 +20,17 @@ export class RaidWatcher{
   clearTimeout(s.retry);clearInterval(s.watch);
   s.active?.close();s.pending?.close();s.obs?.close();s.password='';
  }
- async arm(port,password){
+ async arm(port,password,consumed){
   const b=this.bot;
   if(!b.auth?.access_token||!b.uid||b.view.status!=='Connected'||b.view.login!==b.owner)throw Error('Connect the broadcaster in Accounts first.');
   this.disarm('Checking OBS…');
-  const s=this.session={port,password,uid:b.uid,run:b.run,delay:2000,armedAt:this.now(),seen:new Set()};
+  const s=this.session={port,password,consumed,uid:b.uid,run:b.run,delay:2000,armedAt:this.now(),seen:new Set()};
   let obs;
   try{
    obs=await this.open(port,password);
    const state=await obs.call('GetStreamStatus');
-   if(typeof state.outputActive!=='boolean'||!this.valid(s))throw Error();
-   s.watch=setInterval(()=>{if(!this.valid(s)&&this.session===s)this.disarm('Twitch disconnected. Connect again and arm.')},1500);
+   if(typeof state.outputActive!=='boolean'||!this.valid(s)||consumed&&(!obs.authenticated||!state.outputActive||state.outputReconnecting))throw Error();
+   s.watch=setInterval(()=>{if(!this.valid(s)&&this.session===s)this.disarm('Twitch disconnected. Reconnect Twitch.')},1500);
    s.watch.unref?.();
    this.listen(s);
   }catch{
@@ -80,7 +80,7 @@ export class RaidWatcher{
        headers:{'Client-Id':this.bot.client,Authorization:'Bearer '+this.bot.auth.access_token,'Content-Type':'application/json'},
        body:JSON.stringify(request)});
       if(!current())return;
-      if([400,401,403].includes(res.status))return this.disarm('Raid access failed. Reconnect Twitch and arm again.');
+      if([400,401,403].includes(res.status))return this.disarm('Raid access failed. Check Twitch authorization.');
       if(!res.ok)throw Error();
       const sub=(await res.json()).data?.[0];
       if(!current())return;
@@ -98,7 +98,7 @@ export class RaidWatcher{
      if(u.origin!==new URL(endpoint).origin||u.username||u.password)throw Error();
      this.listen(s,u.href,true);return;
     }
-    if(m.message_type==='revocation'&&p.subscription?.id===s.sub)return this.disarm('Raid access revoked. Reconnect Twitch and arm again.');
+    if(m.message_type==='revocation'&&p.subscription?.id===s.sub)return this.disarm('Raid access revoked. Check Twitch authorization.');
     if(m.message_type==='notification')await this.notification(s,m,p);
    }catch{if(current())ws.close()}
   };
@@ -109,7 +109,7 @@ export class RaidWatcher{
      !m.message_id||s.seen.has(m.message_id)||!fresh(time,this.now())||time<s.armedAt||
      e?.from_broadcaster_user_id!==s.uid||e.from_broadcaster_user_login!==this.bot.owner||
      !/^\d+$/.test(e.to_broadcaster_user_id||'')||e.to_broadcaster_user_id===s.uid)return;
-  s.stopping=true;s.seen.add(m.message_id);
+  s.stopping=true;s.seen.add(m.message_id);s.consumed?.();
   this.status='Outgoing raid confirmed. Checking OBS…';
   let obs,finish='Raid detected. Check OBS and stop streaming manually if needed.';
   try{
@@ -120,7 +120,7 @@ export class RaidWatcher{
    if(!this.valid(s))return;
    if(before.outputActive===false){finish='Raid detected. OBS was already offline.';return}
    const now=this.now();
-   if(before.outputActive!==true||before.outputReconnecting||!fresh(time,now)||
+   if(s.consumed&&!obs.authenticated||before.outputActive!==true||before.outputReconnecting||!fresh(time,now)||
       !Number.isFinite(before.outputDuration)||before.outputDuration<Math.max(0,now-time))return;
    await obs.call('StopStream');
    for(let i=0;i<8&&this.valid(s);i++){

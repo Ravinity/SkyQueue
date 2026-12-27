@@ -244,9 +244,10 @@ function draw(){
  html('current','<div class="kicker">'+(p?(p.file?state.paused?'Paused':'Local track':'Chat pick'):'Local queue')+' &nbsp; / &nbsp; '+(c.open?'Open':'Closed')+'</div><h1>'+esc(p?.title|| (ready.length?'Ready to start':'No local pick'))+'</h1><p>'+(p?'@'+esc(p.user)+(p.file&&!player?' · OBS player offline':'')+(p.file&&player?.error?' · '+esc(player.error):''):'<code>'+esc(c.alias)+'</code> · '+(pending.length+ready.length)+' waiting · '+(c.max?'Limit '+c.max:'Unlimited queue'))+'</p>');
  $('next').textContent=p?'Next pick':'Start queue';$('next').disabled=!p&&!ready.length;
  $('pause').hidden=!p?.file;$('pause').textContent=state.paused?'Resume':'Pause';$('stop').hidden=!p;
+ $('reviewQueue').hidden=!pending.length&&c.suite?.review===false;
  $('pc').textContent=pending.length;$('rc').textContent=ready.length;$('copyReady').disabled=!ready.length;
  html('pending',pending.map(q=>row(q,'pending')).join('')||empty('New requests will appear here for approval.'));
- html('ready',ready.map(q=>row(q,'ready')).join('')||empty('Approve a request to put it in line.'));
+ html('ready',ready.map(q=>row(q,'ready')).join('')||empty(c.suite?.review?'Approve a request to put it in line.':'Eligible requests will appear here automatically.'));
  html('events',state.events.map(x=>'<div class="event"><div><strong>@'+esc(x.user)+'</strong><span class="tier">'+esc(x.role)+'</span></div><p>'+esc(x.result)+'</p></div>').join('')||empty('Waiting for commands'));
  html('auth','<strong>'+esc(t.status)+'</strong>'+(t.code?'<p>Code <b>'+esc(t.code)+'</b></p><a target="_blank" rel="noreferrer" href="'+esc(t.url)+'">Activate on Twitch ↗</a>':''));
  html('commands',[[c.alias+' title / link','Submit a request'],[c.alias+' on / off','SkyraStyles and permitted mods'],[c.alias+' status','Check availability'],['!song','Current song and requester'],['!queue / !next','Upcoming requests'],['!position','Find your request'],['!remove','Latest waiting request • permitted mods can use !remove @name'],['!skip','Current requester, SkyraStyles or permitted mods'],['!save / !like / !addtolibrary','Save current Spotify song • SkyraStyles and permitted mods'],['!songs [word]','Search local titles'],['!songcommands / !srhelp','List your available commands']].map(([k,v])=>'<div class="item"><code>'+esc(k)+'</code><p>'+v+'</p></div>').join(''));

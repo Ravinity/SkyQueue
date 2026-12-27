@@ -7,6 +7,8 @@
 <form id="options"><fieldset id="boards" disabled>
 <section><label class="setting"><span><b>Music</b><small>SkyQueue &nbsp; · &nbsp; !ssr</small></span><input type="checkbox" role="switch" id="music"></label>
 <p>Turning this off stops new music commands and disconnects auto-queue. Spotify keeps playing. Reconnect in Accounts to resume.</p>
+<label class="setting"><span><b>Review local requests</b><small>Hold new picks for approval</small></span><input type="checkbox" role="switch" id="review"></label>
+<p>Off by default. Eligible local picks go straight to Up next. Unmatched picks display as text only. Existing holds stay in review. Spotify auto-queue runs separately.</p>
 <label>Other songs before a repeat<input type="number" id="gap" min="0" max="100" required></label>
 <small>0 uses the repeat timer in Limits &amp; filters. A positive value replaces that timer with a count of observed songs. Skipped songs count.</small>
 <label>Spotify save destination<input id="playlist" placeholder="Liked Songs • paste a playlist link to change" autocomplete="off"></label>
@@ -31,17 +33,17 @@
 <li>With the source visible, click <b>Pause effects</b> and check that its eye icon turns off. Click <b>Restore</b> to bring back only previously enabled placements. Restore before editing scenes or switching collections.</li>
 </ol></details>
 <details><summary>Troubleshoot the connection or restore</summary>
-<p><b>Connection failed?</b> Run OBS on this PC and check the port. Re-enter the password after a restart or Twitch sign-in change.</p>
+<p><b>Connection failed?</b> Run OBS on this PC and check the port. Save the password below for auto-arm or enter it for this session.</p>
 <p><b>Missing source?</b> Enter the exact Browser source name, including spaces. Keep the overlay URL and password private.</p>
 <p><b>Still playing?</b> Look for separately named overlay copies. Test verifies the connection and source settings without playing an effect.</p>
 <p><b>Restore pending?</b> Return to the original scene collection and source, re-enter the password and click Restore. See TriggerFyre.txt in Extras for more help.</p></details>
 <div class="pair"><label>OBS source<input id="source" required maxlength="120"></label><label>WebSocket port<input id="obsPort" type="number" min="1024" max="65535" required></label></div>
-<label>OBS password<input id="secret" type="password" autocomplete="off" placeholder="Held in memory only"></label>
+<label>OBS password<input id="secret" type="password" autocomplete="off" placeholder="Enter the OBS WebSocket password"></label>
 <div class="row foot"><button type="button" id="test">Test</button><button type="button" class="purple" id="pause">Pause effects</button><button type="button" class="primary" id="restore">Restore effects</button></div><small id="fxState"></small>
 <label class="setting"><span><b>End stream after outgoing raid</b><small>OBS &nbsp; · &nbsp; Independent of TriggerFyre</small></span><input type="checkbox" role="switch" id="raidEnd"></label>
 <p>When Twitch sends viewers at zero or you select <b>Raid Now</b>, stop the active stream in this OBS instance. Incoming and canceled raids do nothing.</p>
-<small>Sign in to Twitch. Save the OBS port above, enter the password and arm once per stream. If Twitch sends no raid event, stop OBS manually.</small>
-<div class="row foot"><button type="button" class="primary" id="armRaid">Test OBS and arm</button><button type="button" id="disarmRaid">Disarm</button></div>
+<small>Sign in to Twitch, enable this switch and save your OBS port. Enter the password above once and select <b>Save OBS &amp; auto-arm</b>. Windows protects it for this user. Keep the suite open and connected. When OBS and your channel are live, look for “Armed”. Turn off the switch to disarm. If Twitch sends no raid event, stop OBS manually.</small>
+<div class="row foot"><button type="button" class="primary" id="armRaid">Save OBS &amp; auto-arm</button><button type="button" id="forgetOBS">Forget password</button></div>
 <small id="raidStatus" role="status"></small></section>
 <section><label class="setting"><span><b>Text to speech</b><small>Windows voice &nbsp; · &nbsp; !tts</small></span><input type="checkbox" role="switch" id="voice"></label>
 <p>Read chat aloud on the default Windows audio device. Test before going live and check the OBS mixer. Messages are limited to 180 characters.</p>
@@ -56,7 +58,7 @@
 <p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, then tries to reconnect Twitch and the active Spotify device. Requester tracking resets. Use <code>!skyupdate</code> to check the running version. With chat replies on, forced updates announce both versions before download and confirm the installed version after Twitch reconnects. The broadcaster always has both commands.</p>
 <div class="row"><button id="delegate" disabled>Allow Ravinity_</button><a href="/welcome.html#updates">Check locally →</a></div></section>
 <section id="changes"><span class="kicker">Release history</span><h2>What’s new</h2>
-<dl><dt>2.2.0</dt><dd>Search settings across the app, follow the TriggerFyre setup guide and optionally end OBS streaming after an outgoing raid.</dd><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
+<dl><dt>2.3.0</dt><dd>Save your OBS password once to arm outgoing raids automatically on each stream. New song requests skip local review by default.</dd><dt>2.2.0</dt><dd>Search settings across the app, follow the TriggerFyre setup guide and optionally end OBS streaming after an outgoing raid.</dd><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
 <dt>1.10</dt><dd>Shared builds for two channels with separate identities, themes and updates.</dd>
 <dt>1&#46;9</dt><dd>Personalized !songcommands, command timers, artist cooldowns and alternate version checks.</dd>
 <dt>1.8</dt><dd>Individual moderator permissions and Simulator tests.</dd>

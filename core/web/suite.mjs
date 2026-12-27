@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id);
-let armed=false,raidStatus='',cfg,delegated=false,working=false,dirty=false,paused=false;
-const switches=['music','clips','fx','voice','raidEnd'];
+let obsSaved=false,raidStatus='',cfg,delegated=false,working=false,dirty=false,paused=false;
+const switches=['music','review','clips','fx','voice','raidEnd'];
 for(const name of ['voiceAudience','clipAudience']){
  for(const [k,v] of [['all','Everyone'],['regulars','Subs, VIPs + mods'],['mods','Mods + owner'],['owner','Owner only']])el(name).add(new Option(v,k));
 }
@@ -13,8 +13,9 @@ function buttons(){
  el('save').disabled=el('delegate').disabled=el('boards').disabled=working||!cfg;
  el('blocked').disabled=working;
  el('test').disabled=!cfg?.fx;el('pause').disabled=!cfg?.fx||paused;el('restore').disabled=!cfg?.fx||!paused;
- el('armRaid').disabled=!cfg?.raidEnd||armed;el('disarmRaid').disabled=!armed;
- el('raidStatus').textContent=!cfg?.raidEnd?'Off':raidStatus||'Not armed. Test OBS and arm for this stream.';
+ el('armRaid').disabled=!cfg?.raidEnd;el('forgetOBS').disabled=!obsSaved;
+ el('secret').placeholder=obsSaved?'Saved • Enter a new password to replace':'Enter the OBS WebSocket password';
+ el('raidStatus').textContent=!cfg?.raidEnd?'Off':raidStatus||'Connect Twitch and save the OBS password once.';
  el('voiceTest').disabled=el('voiceStop').disabled=!cfg?.voice;
  el('delegate').textContent=delegated?'Revoke Ravinity_':'Allow Ravinity_';
  el('grant').textContent=delegated?'Allowed':'Off';
@@ -29,7 +30,7 @@ async function refresh(){
   }
   note('');
  }else if(cfg.revision!==s.cfg.suite.revision)note('Another window changed settings. Reload to continue.',true);
- armed=s.modules.raidArmed;raidStatus=s.modules.raidStatus;
+ obsSaved=s.modules.obsSaved;raidStatus=s.modules.raidStatus;
  delegated=s.delegated;paused=s.fxRestore;
  el('account').textContent=s.twitch.status+' · '+(s.twitch.login||'Twitch');
  el('clipState').textContent=!cfg.clips?'Off':!s.modules.clipReady?'Reconnect Twitch in Accounts to allow clips.':s.modules.clips||'Ready for !clip while live.';
@@ -83,11 +84,15 @@ for(const action of ['pause','test','restore'])el(action).onclick=()=>run(async(
 });
 el('armRaid').onclick=()=>run(async()=>{
  if(dirty)throw Error('Save your settings before arming.');
- if(!confirm('Stop streaming in this OBS instance when Twitch confirms the next outgoing raid, including Raid Now? Check that OBS is streaming the correct channel.'))return 'Not armed.';
+ if(!confirm('Save this OBS password under your Windows login and automatically stop this OBS stream after confirmed outgoing raids, including Raid Now, on future broadcasts? Check that this OBS instance streams to your channel.'))return 'No changes made.';
  const password=el('secret').value;el('secret').value='';
  return (await call('armRaid',{confirm:true,password})).message;
 });
-el('disarmRaid').onclick=()=>run(async()=>{await call('disarmRaid');return 'Auto end disarmed.'});
+el('forgetOBS').onclick=()=>run(async()=>{
+ if(!confirm('Forget this OBS password and disarm outgoing raid detection?'))return 'No changes made.';
+ el('secret').value='';
+ await call('forgetOBS',{confirm:true});return 'Password removed. Auto-arm is inactive until you save a password.';
+});
 for(const type of ['voiceTest','voiceStop'])el(type).onclick=()=>run(async()=>{await call(type);return type==='voiceTest'?'Voice test requested. Check Windows audio.':'Voice stopped.'});
 el('delegate').onclick=()=>{
  if(!delegated&&!confirm('Allow the verified Ravinity_ Twitch account to install newer releases and restart this app from chat, including while live?'))return;

@@ -43,7 +43,7 @@ def validate(dist):
             with ZipFile(io.BytesIO(app)) as inner:
                 require(inner.testzip() is None,'Broken inner archive')
                 require(guide==inner.read('Extras/TriggerFyre.txt') and b'id="triggerfyre"' in inner.read('web/suite.html'),'Missing installed TriggerFyre guide')
-                require(not any(Path(n).name in ('session.json','installed.json','SkyQueue-IDs.json','.env') for n in inner.namelist()),'Private data found in archive')
+                require(not any(Path(n).name.lower().startswith('obs-password.dpapi') or Path(n).name in ('session.json','installed.json','SkyQueue-IDs.json','.env') for n in inner.namelist()),'Private data found in archive')
                 require("bot.owner='"+login+"'" in inner.read('start.mjs').decode(),'Wrong broadcaster binding')
                 require("alias:'"+prefix+"'" in inner.read('engine.mjs').decode(),'Wrong command prefix')
                 require("export const version='"+VERSION+"'" in inner.read('updates.mjs').decode(),'Wrong updater version')
@@ -79,6 +79,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkySuite and xAnomaSuite {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='2.3.0':
+        notes+='\n\nIn Modules enable End stream after outgoing raid, then use Save OBS & auto-arm once per PC. Windows protects your password. Keep Twitch connected for automatic arming when you go live. New requests skip local review by default. Existing holds and filters stay in place. [TriggerFyre setup](https://github.com/Ravinity/SkyQueue/blob/v2.3.0/docs/TriggerFyre.md)'
     if VERSION=='2.2.0':
         notes+='\n\n[TriggerFyre setup and troubleshooting](https://github.com/Ravinity/SkyQueue/blob/v2.2.0/docs/TriggerFyre.md) is also in Accounts → Modules → TriggerFyre and TriggerFyre.txt. Pause effects hides the OBS source. Twitch rewards remain active. Search settings from Accounts, Modules or the desk. Optional auto end stops the local OBS stream after Twitch confirms an outgoing raid. Arm before each stream.'
     if VERSION=='2.1.1':

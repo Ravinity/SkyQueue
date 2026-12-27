@@ -32,10 +32,10 @@
 </div>
 <div id="local" class="page" hidden>
 <section class="hero"><div class="disc"><svg class="sky" viewBox="0 0 94 62" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M91 5H34C9 5 7 34 28 34H64C76 34 75 48 62 48H9 M84 14H34C21 14 20 25 31 25H66C88 25 86 57 61 57H2" /></svg></div><div class="grow"><div id="current"></div><div class="row"><button class="primary" id="next">Start queue</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Stop</button></div></div></section>
-<section><div class="bar"><h2>Needs review</h2><span class="pill off" id="pc">0</span></div><div id="pending"></div></section>
+<section id="reviewQueue"><div class="bar"><h2>Needs review</h2><span class="pill off" id="pc">0</span></div><div id="pending"></div></section>
 <section><div class="bar"><h2>Up next</h2><span class="pill" id="rc">0</span><span class="grow"></span><button id="copyReady">Copy list</button></div><div id="ready"></div></section>
 
-<p>Use this queue for local music and picks that need review. While Spotify auto-queue is on, new eligible requests go to the Request desk.</p></div>
+<p>Local picks go straight to Up next unless you enable <a href="/suite.html#find-review">Review local requests</a>. While Spotify auto-queue is on, new eligible requests go to the Request desk.</p></div>
 <div class="page grid half" id="practice" hidden><section><span class="kicker">Simulator &nbsp; / &nbsp; Practice only</span>
 <h1>Test a chat command</h1>
 <p>Choose Mod and enter the exact Twitch login to test moderator permissions. The simulator uses a separate local queue and never contacts Twitch or Spotify.</p>
@@ -72,7 +72,7 @@
 <section><span class="kicker">Request policy</span><h1>Give each role its own limits</h1>
 <p>0 means unlimited for caps, and no delay for cooldowns. Waiting includes review and ready picks. Session counts accepted requests even if removed. Higher priority goes first among ready picks. Ties keep approval order.</p>
 <div class="wrap"><table><thead><tr><th>Role</th><th>Enabled</th><th>Waiting</th><th>Per session</th><th>Delay (s)</th><th>Priority 0–9</th><th>Auto local</th></tr></thead><tbody id="matrix"></tbody></table></div>
-<p style="margin-top:14px">Role order is broadcaster, mod, VIP, subscriber, viewer. Broadcasters bypass numeric caps and cooldowns. Auto local approves exact music folder matches only. Enable Spotify auto-queue under Accounts.</p></section>
+<p style="margin-top:14px">Role order is broadcaster, mod, VIP, subscriber, viewer. Broadcasters bypass numeric caps and cooldowns. With review enabled, Auto local lets exact folder matches skip approval. Enable Spotify auto-queue under Accounts.</p></section>
 <div class="grid half"><section><h2>Queue controls</h2>
 <label>Chat command<input id="alias" required maxlength="19"></label><p><b>Open and close requests in chat</b><br>Use Mod permissions to choose who can open and close requests.</p>
 <label>Total waiting limit<input type="number" id="max" min="0" required></label><label>Repeat lock in minutes · overridden by song count in Modules<input id="repeat" type="number" min="0" required></label><label>Artist cooldown in minutes · Spotify<input id="artistMinutes" type="number" min="0" max="1440" required></label>
@@ -82,7 +82,7 @@
 <input type="hidden" id="votes" value="0"><p>Only the requester, SkyraStyles or an authorized moderator can skip. Public voting is disabled.</p>
 <label><input type="checkbox" id="replies">Send chat replies as SkyraStyles (master switch)</label></section>
 <section><h2>Moderation</h2><label><input type="checkbox" id="onlyLocal">Only accept matched local files from viewers and mods</label>
-<label>Blocked words, artist names or track IDs<textarea id="block" rows="4"></textarea></label><label>Blocked Twitch usernames<textarea id="users" rows="4"></textarea></label><p>Separate entries with commas or line breaks. Spotify auto-queue checks the typed request, matched title, artists and track ID. Review local queue links manually. Changes apply to new submissions.</p>
+<label>Blocked words, artist names or track IDs<textarea id="block" rows="4"></textarea></label><label>Blocked Twitch usernames<textarea id="users" rows="4"></textarea></label><p>Separate entries with commas or line breaks. Spotify auto-queue checks the typed request, matched title, artists and track ID. Unmatched local requests appear as text only. Changes apply to new submissions.</p>
 <label>OBS accent<input type="color" id="accent"></label><label><input type="checkbox" id="showUser">Show requester in OBS</label></section></div><div class="save"><button class="primary">Save limits &amp; moderation</button></div></form></div>
 <form class="page" id="extrasForm" hidden><section class="spread"><div><span class="kicker">SkyraStyles &nbsp; / &nbsp; Chat features</span><h1>What should chat see?</h1>
 <p id="chatMode"></p><small>The master reply switch is under Limits &amp; filters. Changes here save on this PC.</small></div><button class="primary">Save chat features</button></section><div class="grid half"><section><h2>Chat confirmations</h2><label class="setting"><span><b>Confirm queue additions</b><small>Post the matched artist, title and requester after Spotify accepts a song.</small></span><input type="checkbox" role="switch" id="optadded"></label>

@@ -1,4 +1,7 @@
 // Exercise the real Windows user encryption and process inheritance using dummy data.
+import {ObsVault} from '../core/obsauto.mjs';
+import fs from 'node:fs';
+import {tmpdir} from 'node:os';
 import {handoff,consume} from '../core/resume.mjs';
 import {completionNotice} from '../core/remote.mjs';
 import {version} from '../core/updates.mjs';
@@ -21,6 +24,19 @@ if(process.argv[2]==='child'){
  assert.equal(sent.length,1);assert.ok(sent[0].includes('v'+version));
  console.log('Windows handoff verified.');
 }else{
+ const dir=fs.mkdtempSync(join(tmpdir(),'obs-test-'));
+ try{
+  const v=new ObsVault(dir,owner);
+  v.save('17',4455,'synthetic-obs');
+  assert.ok(!fs.readFileSync(v.path,'utf8').includes('synthetic-obs'));
+  const restored=new ObsVault(dir,owner);
+  assert.equal(restored.load('17',4455),'synthetic-obs');
+  assert.equal(restored.load('18',4455),'');
+  assert.equal(restored.load('17',4456),'');
+  assert.equal(new ObsVault(dir,'other').load('17',4455),'');
+  restored.forget();assert.equal(v.exists,false);
+  console.log('Windows OBS password storage verified.');
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
  const bot={owner,client,view:{login:owner,status:'Connected'},uid:'17',auth:{refresh_token:'synthetic-refresh'}};
  const sealed=handoff(bot,{},version);
  assert.ok(sealed&&!sealed.includes('synthetic-refresh'));

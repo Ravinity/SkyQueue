@@ -3,6 +3,7 @@ const hash=x=>createHash('sha256').update(x).digest('base64');
 export async function connect(port,password,Socket=WebSocket){
  if(!Number.isInteger(port)||port<1024||port>65535)throw Error('Invalid OBS port.');
  const socket=new Socket('ws://127.0.0.1:'+port);
+ let authenticated=false;
  const pending=new Map();
  let rejectAll;
  const ready=new Promise((resolve,reject)=>{
@@ -12,7 +13,7 @@ export async function connect(port,password,Socket=WebSocket){
    try{
     const {op,d}=JSON.parse(event.data);
     if(op===0){
-     const a=d.authentication;
+     const a=d.authentication;authenticated=!!a;
      const authentication=a?hash(hash(password+a.salt)+a.challenge):undefined;
      socket.send(JSON.stringify({op:1,d:{rpcVersion:1,eventSubscriptions:0,authentication}}));
     }else if(op===2)resolve();
@@ -27,8 +28,9 @@ export async function connect(port,password,Socket=WebSocket){
  const timer=setTimeout(()=>{rejectAll();socket.close()},7000);
  try{await ready}catch(e){socket.close();throw e}finally{clearTimeout(timer)}
  return {
-  close:()=>socket.close(),
+  authenticated,close:()=>socket.close(),
   call(requestType,requestData={}){
+   if(socket.readyState!==undefined&&socket.readyState!==1)return Promise.reject(Error('OBS disconnected.'));
    const requestId=randomUUID();
    let timer;
    return new Promise((resolve,reject)=>{

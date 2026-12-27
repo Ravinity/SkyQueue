@@ -31,7 +31,7 @@ test('enable requires the intended channel and selected non-restricted device',a
  assert.equal(x.auto.route(viewer,'!ssr X'),null);assert.equal(x.writes.length,0);
 });
 test('new live title goes directly to the selected device with no approval',async()=>{
- const x=fixture();command(x.s,mod,'!ssr Old',[]);
+ const x=fixture();command(x.s,mod,'!ssr Old',[]);x.s.cfg.suite={review:false};
  const enabled=await x.auto.enable(opts);assert.equal(enabled.active,true);
  assert.doesNotMatch(JSON.stringify(enabled),/fake-/);
  x.items=[song(two,'Plum remix'),song(one)];

@@ -80,16 +80,17 @@ On/off/status follow the changed prefix. The separate ! commands stay fixed.
 The whole waiting list has no app-imposed cap by default. Hardware, Twitch
 and Spotify can still have practical and service-specific limits.
 0 = unlimited counts, no cooldown, or no repeat lock.
-The following applies to the local desk when auto-queue is off. A matching
-file requested by the broadcaster goes straight to Up next. Review other picks,
-then click Start queue. To move an approved request up, choose To top.
+When Spotify auto-queue is off, eligible requests go straight to Up next.
+Choose Start queue for local playback. Unmatched picks are display only.
+To require approval, turn on Review local requests under Modules > Music.
+To move a ready request up, choose To top.
 Text picks stay featured until Next, Stop, or a successful skip.
 A bare Spotify track ID cannot be checked against an artist name by the desk.
-Review local titles and links. Auto-queue checks artist, title, rating
+Spotify auto-queue checks artist, title, rating
 and duration. Music content labels are imperfect. No channel point or Bits processing.
 
 DUAL PC AND SPOTIFY
-Keep the gaming PC and capture card as they are. SkyQueue does not modify OBS.
+Keep the gaming PC and capture card as they are. OBS controls are optional.
 Use the copy buttons under OBS & music on the streaming PC. The audio source
 is optional. Add it once and use Add Existing in other scenes. Watch for double
 audio from desktop capture or monitoring. Leave the app running. Refresh OBS

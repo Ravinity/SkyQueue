@@ -106,7 +106,7 @@ def convert_tree(src,dest,display,profile):
     for f in sorted(src.rglob('*')):
         if not f.is_file():continue
         rel=f.relative_to(src).as_posix()
-        if f.suffix in ['.zip','.pdf']:continue
+        if f.suffix in ['.zip','.pdf'] or f.name.lower().startswith('obs-password.dpapi'):continue
         newrel=rel.replace('SkyraStyles',display);p=dest/newrel;p.parent.mkdir(parents=True,exist_ok=True)
         if f.suffix in ['.html','.mjs','.css','.txt','.cmd','.ps1']:
             write(p,brand(f.read_text(encoding='utf-8'),rel,display,profile))

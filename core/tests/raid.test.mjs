@@ -1,3 +1,4 @@
+import {AutoArm} from '../obsauto.mjs';
 import {RaidWatcher} from '../raid.mjs';
 import {suiteDefaults} from '../modules.mjs';
 import {settingsIndex,searchSettings} from '../web/settings.mjs';
@@ -18,7 +19,7 @@ test('search settings cover both spellings, enable direct navigation and never i
  }
 });
 const owner='skyrastyles',uid='12345';
-async function setup(t){
+async function setup(t,automatic=false){
  const bot={owner,uid,run:2,view:{login:owner,status:'Connected'},auth:{access_token:'dummy'},client:'test'};
  const sockets=[],calls=[],requests=[];
  let sub;
@@ -35,7 +36,7 @@ async function setup(t){
   sub={...JSON.parse(params.body),id:'subscription',status:'enabled'};
   return Response.json({data:[sub]},{status:202});
  };
- const open=async()=>({close(){},async call(op){
+ const open=async()=>({authenticated:true,close(){},async call(op){
   calls.push(op);
   if(op==='GetStreamStatus'){
    if(config.before)await config.before();
@@ -46,11 +47,14 @@ async function setup(t){
  }});
  const watcher=new RaidWatcher(bot,{Socket,open,fetcher,now:()=>config.now,wait:async()=>{}});
  t.after(()=>watcher.disarm());
- await watcher.arm(4455,'dummy-password');
+ const monitor=new AutoArm(bot,watcher,{load:()=> 'dummy-password'},()=>({raidEnd:true,obsPort:4455}),
+  {open,live:async()=>config.stream||'first',now:()=>config.now});
+ if(automatic){await monitor.tick();t.after(()=>monitor.reset())}
+ else await watcher.arm(4455,'dummy-password');
  await sockets[0].fire('session_welcome',{session:{id:'connection',keepalive_timeout_seconds:10}});
  const event={from_broadcaster_user_id:uid,from_broadcaster_user_login:owner,to_broadcaster_user_id:'678'};
  const raid=(changes={},m={},s=sub,ws=sockets.at(-1))=>ws.fire('notification',{subscription:s,event:{...event,...changes}},m);
- return {watcher,bot,sockets,requests,calls,config,sub,raid};
+ return {monitor,watcher,bot,sockets,requests,calls,config,sub,raid};
 }
 test('opt-in only, OBS preflight is read-only, confirmed outgoing raid stops stream once and verifies',async t=>{
  assert.equal(suiteDefaults().raidEnd,false);
@@ -102,4 +106,19 @@ test('transfer preserves subscription and stale socket cannot trigger stream shu
 test('unverified OBS stop reports need for manual intervention',async t=>{
  const {config,watcher,raid}=await setup(t);config.fail=true;
  await raid();assert.match(watcher.status,/manually/);
+});
+
+test('auto-armed watcher stops once on each confirmed broadcast and ignores old events',async t=>{
+ const {monitor,watcher,config,calls,sockets,raid}=await setup(t,true);
+ assert.match(watcher.status,/Armed/);
+ await raid();assert.equal(config.live,false);
+ await monitor.tick();config.live=true;config.now+=90000;
+ await monitor.tick();assert.equal(sockets.length,1);
+ config.stream='second';config.now+=35000;await monitor.tick();
+ assert.equal(sockets.length,2);
+ await sockets[1].fire('session_welcome',{session:{id:'connection2',keepalive_timeout_seconds:10}});
+ await raid({},{message_timestamp:new Date(config.now-1000).toISOString()});
+ assert.equal(config.live,true);
+ await raid();assert.equal(config.live,false);
+ assert.equal(calls.filter(c=>c==='StopStream').length,2);
 });

@@ -147,7 +147,7 @@ function duplicate(s,p,now){
   }
   check(!s.cfg.repeat||!k.some(y=>s.recent[y]&&now-s.recent[y]<s.cfg.repeat*60000),'That pick was featured recently.');
 }
-export function request(s,who,input,files=[],now=Date.now()){
+export function validateRequest(s,who,input,files=[],now=Date.now()){
   const {role,user,uid}=who,c=s.cfg,r=c.rules[role],u=s.usage['u'+uid]||{count:0};
   const host=role==='host';
   check(c.open,'Requests are closed.');
@@ -169,9 +169,16 @@ export function request(s,who,input,files=[],now=Date.now()){
     check(!u.last||left<=0,'Try again in '+left+'s.');
   }
   duplicate(s,p,now);
-  const auto=file&&(host||r.auto);
+  return p;
+}
+export function request(s,who,input,files=[],now=Date.now()){
+  const p=validateRequest(s,who,input,files,now);
+  const {file,role,uid}=p,c=s.cfg,r=c.rules[role],host=role==='host',u=s.usage['u'+uid]||{count:0};
+  const auto=c.suite?.review===false||file&&(host||r.auto);
+  if(auto&&!file)p.title=p.link?'Spotify track':label(p.raw,180);
   if(auto)insert(s,p);else s.pending.push(p);
   if(!host)s.usage['u'+uid]={count:u.count+1,last:now};
+  if(auto&&!file)return described(p)+' added to the local queue (display only).';
   return auto?described(p)+' has been added to the queue.':'Received for review.';
 }
 function take(list,id){

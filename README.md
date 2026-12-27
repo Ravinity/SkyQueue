@@ -13,23 +13,34 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
-## Settings search and outgoing raids in 2.2.0
+## Automatic song requests and outgoing raids in 2.3.0
 
 Search from Accounts, Modules or the request desk. Try `triggerfire`, `raid timer`
 or `cooldowns`. Results on other pages open in a new tab to preserve edits.
 
-To stop OBS streaming automatically when a raid sends viewers, sign in to
-Twitch, open Modules and search for **raid**. Enable **End stream after outgoing
-raid**. Save the OBS WebSocket port, enter the password and choose **Test OBS
-and arm**. Confirm the local OBS instance is for this channel. Wait for **Armed**.
-This works without enabling TriggerFyre. Use **Disarm** to cancel the automation.
+**Song requests** skip local review by default, including after upgrading. Matching
+files go to Up next. Unmatched picks are display-only and may appear in chat and
+on the overlay. Enable Local files only to reject unmatched viewer requests.
+Existing holds stay in review. Filters, limits and Spotify auto-queue still apply.
+Search for **Review local requests** to bring back manual approval.
+
+**One-time OBS setup** works with TriggerFyre on or off.
+
+1. Open OBS on the streaming PC, enable the WebSocket server and keep authentication on.
+2. Sign into the suite with this channel's Twitch account. In Modules, search for **raid** and enable **End stream after outgoing raid**.
+3. Save the WebSocket port (usually 4455). Enter the OBS password and choose **Save OBS & auto-arm**. Confirm this OBS instance streams to this channel. You can do this while offline.
+4. Keep the suite running and Twitch connected. When OBS starts streaming and Twitch confirms the channel is live, check for **Armed**. Each subsequent broadcast arms automatically.
+
+Windows encrypts the password for the current Windows user. The suite reuses it
+for this Twitch account and local port across restarts and updates. Save it again
+after changing the password or port. Switch auto end off to disarm or select
+**Forget password** to disarm and delete the saved credential.
 
 Twitch reports both countdown completion and Raid Now through the same
 [outgoing raid event](https://dev.twitch.tv/docs/eventsub/reference/channel/#channel-raid).
 Incoming or canceled raids do nothing. A missed or suppressed event leaves OBS
 running. Check the OBS status and stop manually if needed. The suite sends only
 the stream stop command. Check OBS settings for linked recording behavior.
-Arm again after a raid, restart, Twitch sign-in change or port change.
 
 ## TriggerFyre setup
 

@@ -1,5 +1,6 @@
 import {remoteHandler,resolveDelegate,isUpdate,completionNotice} from './remote.mjs';
 import {Modules,suiteDefaults,settings} from './modules.mjs';
+import {ObsVault,AutoArm} from './obsauto.mjs';
 import {RaidWatcher} from './raid.mjs';
 import {control,connect} from './effects.mjs';
 import fs from 'node:fs';
@@ -91,6 +92,9 @@ const bot=new Twitch((w,msg,respond)=>{
 bot.owner='skyrastyles';
 const modules=new Modules(s,bot,{save:dirty});
 const raids=new RaidWatcher(bot);
+const vault=new ObsVault(data,bot.owner);
+const arm=new AutoArm(bot,raids,vault,()=>s.cfg.suite);
+
 let obsPassword='',fxBusy=false;
 async function effects(a){
  const m=s.cfg.suite;
@@ -98,7 +102,7 @@ async function effects(a){
  fxBusy=true;
  let obs;
  try{
-  const password=typeof a.password==='string'&&a.password?a.password:obsPassword;
+  const password=typeof a.password==='string'&&a.password?a.password:obsPassword||vault.load(bot.uid,m.obsPort);
   obs=await connect(m.obsPort,password);obsPassword=password;
   const message=await control(obs,m.source,a.action,s.fxRestore,snapshot=>{
    const old=s.fxRestore;s.fxRestore=snapshot;save();
@@ -129,7 +133,10 @@ const installedWindows=!!(installed&&process.platform==='win32'&&!process.env.SK
 const twitchScopes=()=> 'chat:read chat:edit'+(s.cfg.suite.clips?' clips:edit channel:manage:broadcast':'');
 const resume=consume(process.env,bot.owner,s.cfg.client,version);
 const finished=completionNotice(process.env,bot,resume);
-if(installedWindows)bot.onConnected=finished;
+if(installedWindows){
+ bot.onConnected=()=>{finished?.();void arm.tick()};
+ setInterval(()=>void arm.tick(),4000).unref();
+}
 function installUpdate(next,allowed,onStart){
  return updates.apply(next,()=>{
   if(allowed&&!allowed()||fxBusy)throw Error('Authorization changed or OBS is busy.');
@@ -159,7 +166,9 @@ function handle(a){
    if(fxBusy||s.fxRestore&&(!next.fx||next.source!==m.source||next.obsPort!==m.obsPort))throw Error('Restore TriggerFyre in the original OBS scene collection first.');
    s.cfg.suite=next;save();
    if(warning){s.cfg.suite=m;throw Error('Could not save settings.')}
-   if(!next.raidEnd||next.obsPort!==m.obsPort)raids.disarm();
+   if(next.raidEnd!==m.raidEnd||next.obsPort!==m.obsPort){
+    arm.reset();if(installedWindows)void arm.tick();
+   }
    if(!next.fx||next.obsPort!==m.obsPort)obsPassword='';
    if(!next.music){auto.stop();welcome.clear();if(s.current?.file)s.paused=true}
    if(next.gap!==m.gap){s.observed=[];if(auto.session)auto.scheduleCheck(100)}
@@ -170,10 +179,15 @@ function handle(a){
   }
   if(a.type==='armRaid'){
    if(!m.raidEnd||a.confirm!==true)throw Error('Enable and confirm auto end stream first.');
-   const password=typeof a.password==='string'&&a.password?a.password:obsPassword;
-   return raids.arm(m.obsPort,password).then(()=>({message:'OBS checked. Wait for Armed before relying on auto end.'}));
+   if(!installedWindows)throw Error('Saving an OBS password requires the installed Windows app.');
+   return arm.configure(a.password||obsPassword).then(()=>{
+    obsPassword='';void arm.tick();return {message:'OBS verified. Auto-arm is enabled for this channel.'};
+   });
   }
-  if(a.type==='disarmRaid'){raids.disarm();return {ok:true}}
+  if(a.type==='forgetOBS'){
+   if(a.confirm!==true||fxBusy)throw Error('Confirm removal after any OBS action finishes.');
+   arm.reset();obsPassword='';vault.forget();return {ok:true};
+  }
   if(a.type==='effects')return effects(a);
   if(a.type==='voiceStop'){modules.stopVoice();return {ok:true}}
   if(a.type==='voiceTest'){
@@ -181,7 +195,7 @@ function handle(a){
    if(modules.speech)throw Error('Voice is busy.');void modules.say('SkySuite voice check. You are ready.');return {ok:true};
   }
   if(!m.music&&['spotifyStart','retryDevice','inspectTrack','songControl','next','pause','approve','open'].includes(a.type))throw Error('Turn on Music in SkySuite.');
-  if(['quit','connect','disconnect'].includes(a.type)){modules.cancel();raids.disarm();obsPassword=''}
+  if(['quit','connect','disconnect'].includes(a.type)){modules.cancel();arm.reset();obsPassword=''}
 
   if(a.type==='permissions'){
     const prev=s.cfg.permissions;
@@ -223,7 +237,7 @@ function handle(a){
     return {track:s.current?.file?s.current:null,paused:s.paused,volume:s.cfg.volume};
   }
   if(a.type==='state'&&a.deskVisible)auto.observeDesk();
-  if(a.type==='state')return {...s,delegateId:undefined,delegated:!!s.delegateId,observed:undefined,fxRestore:!!s.fxRestore,modules:{...modules.status,raidStatus:raids.status,raidArmed:!!raids.session,clipReady:bot.scopes.includes('clips:edit')&&bot.view.status==='Connected'},updates:updateView(),auto:auto.view(),usage:undefined,recent:undefined,history:s.history.slice(0,60),historyCount:s.history.length,files,warning,events,twitch:bot.view,player:Date.now()-player.time<4500?player:null};
+  if(a.type==='state')return {...s,delegateId:undefined,delegated:!!s.delegateId,observed:undefined,fxRestore:!!s.fxRestore,modules:{...modules.status,...arm.view(),clipReady:bot.scopes.includes('clips:edit')&&bot.view.status==='Connected'},updates:updateView(),auto:auto.view(),usage:undefined,recent:undefined,history:s.history.slice(0,60),historyCount:s.history.length,files,warning,events,twitch:bot.view,player:Date.now()-player.time<4500?player:null};
   if(a.type==='export')return [...s.history].reverse().concat(s.current||[],s.ready).map(x=>x.raw);
   if(a.type==='clearPractice'){practice=null;return {ok:true}}
   if(a.type==='inspectTrack'){
