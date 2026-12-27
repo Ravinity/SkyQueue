@@ -7,7 +7,7 @@ export function meter(node,levels){
 }
 export function renderOverlay(box,s,mode,look){
  applyLook({...defaultLook,...s.look,accent:s.color,...look},box);
- const key=JSON.stringify([mode,s.disabled,s.current,s.ready,s.paused,s.open,s.alias,s.notice?.time,!!s.levels?.length]);
+ const key=JSON.stringify([mode,s.disabled,s.current,s.ready,s.paused,s.open,s.alias,mode==='alert'?s.notice:null,mode==='current'&&!!s.levels?.length]);
  if(box.last!==key){
   box.last=key;box.classList.remove('enter');box.hidden=true;
   if(s.disabled)return;

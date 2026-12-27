@@ -4,6 +4,14 @@ UPDATE FROM 1.6 THROUGH 1.10
 After your stream, choose Accounts > Check for updates > Update and restart.
 Confirm and sign back in. Use the ZIP instructions below for a manual update.
 
+NEW IN 3.0
+Open Help at the top of the desk, Accounts or Modules. Type a short word
+like song, clip or raid. Open the matching question for step-by-step help.
+Theme editor changes the appearance and panel order. Save theme to keep it.
+OBS & music has live overlay previews. Only add viewer overlays as Browser
+sources. Put the private dock URL in Docks > Custom Browser Docks instead.
+The Help guide and theme editor are also available in the offline preview.
+
 SETTINGS SEARCH
 Use Search settings on Accounts, Modules or the request desk. Try TriggerFire,
 raid timer, or command cooldowns. Other pages open in a new tab.

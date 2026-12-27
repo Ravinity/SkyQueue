@@ -13,6 +13,38 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## What changed in 3.0
+
+Open **Help** in the upper right of Accounts, Modules or the desk. Search for a
+task like `request`, `clip` or `raid`. The steps use this channel's command
+prefix. The links open in a new tab so you can follow along.
+
+- **Request desk** shows the Twitch live status, session length, connections,
+  raid readiness and queue. Collapse the navigation with the menu button.
+- **Theme editor** previews dark, light and OLED modes. Change the accent,
+  glow and corners, then drag rows or use arrows to rearrange the desk.
+  Save keeps your choices across restarts. Cancel discards the preview.
+  Reset restores the edition defaults once saved. Low resource mode turns
+  off animations, blur and glow. Reduce motion also honors the device setting.
+- **OBS & music** previews the current local pick, queue, request status and
+  brief request alerts. These sources stay blank when there is nothing to show.
+  To change their accent, use Limits & filters. Show requester in OBS controls
+  the name in alerts. Keep private Spotify audio and artwork off the broadcast.
+- **Private OBS dock** goes in Docks → Custom Browser Docks on the same PC.
+  Copy its URL under OBS & music. The dock has control access. Never add it
+  as a viewer source or expose the local server to the network.
+- **Moderator controls** have a narrow layout with large buttons. Get the new
+  moderator ZIP from Accounts → Guides & mod tools. Run it locally on Windows.
+- **Try it offline** by opening the edition's Preview HTML from Support.
+  It uses sample data. Reopen the demo to discard changes.
+
+### Before going live
+
+1. Open Accounts, sign into Twitch and connect a private Spotify device if needed.
+2. Choose Simulator and try a request. Check the role limits and filters.
+3. Check the overlay preview, OBS audio routing and your request status.
+4. If you use automatic raid shutdown, look for Raid armed once live.
+
 ## Automatic song requests and outgoing raids in 2.3.0
 
 Search from Accounts, Modules or the request desk. Try `triggerfire`, `raid timer`

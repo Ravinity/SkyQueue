@@ -28,10 +28,11 @@ export function sky(id){
  <g fill="#151334">${many(65,i=>{const x=i*4+947,y=266-(x-947)*.30;return `<path transform="translate(${x} ${y}) scale(${(.18+random()*(x-945)*.005).toFixed(2)})" d="M0-74 -8-50 -4-52 -14-32 -8-34 -20-11 -12-14 -22 1H22L12-14 20-11 8-34 14-32 4-52 8-50Z"/>`})}</g><path fill="#151334" d="M931 270 1200 186V280H931Z"/>`:
  `<g fill="#ffdfcc" opacity=".72"><path d="M583 137q136-6 155 0l-39 3zm263 3 128-4 30 4-81 2zm122-31q78-12 164-3l-108 5zm-208 51 202-4-154 7z"/></g>
  <path d="M0 112Q660 76 883 234H0ZM850 220Q1100 105 1200 117V275H850Z" fill="#ab6798"/>
- ${[0,1,2].map(i=>{let d='M0 280L0 150';for(let x=0;x<1200;){
- const r=~~(random()*45)+22,y=Math.floor(122+i*34+88*Math.sin((x-560)/210)+random()*17);
- d+='L'+x+' '+y+'q'+r+' -'+Math.round(r*1.6)+' '+2*r+' 0';x+=2*r}
- return `<path d="${d}V300H0Z" stroke="${['#ffd0b4','#efa4c3','#af7ba9'][i]}" stroke-width="2" fill="${paint('cloud'+i)}"/>`}).join('')}`;
+ ${[
+ 'M0 140 Q240 35 439 110 Q507 60 557 122 Q586 99 612 129 Q676 115 710 161 Q752 143 776 177 Q824 169 852 191 Q873 177 896 182 Q923 141 959 158 Q977 116 1022 133 Q1080 58 1141 99 Q1178 68 1220 85',
+ 'M0 151 Q230 23 426 83 Q469 54 515 100 Q565 89 584 139 Q628 115 662 165 Q693 161 708 194 Q753 176 770 207 Q813 185 852 222 Q900 199 944 211 Q968 149 1014 175 Q1040 142 1082 152 Q1102 97 1154 119 Q1174 99 1210 111',
+ 'M0 210 Q310 65 440 160 Q517 108 574 172 Q604 156 623 184 Q676 159 703 219 Q736 194 769 221 Q819 203 855 248 Q902 212 945 248 Q972 199 1014 210 Q1041 166 1092 195 Q1132 131 1181 166 Q1190 141 1220 144'
+ ].map((d,i)=>`<path d="${d}V300H0Z" stroke="${['#ffd0b4','#efa4c3','#af7ba9'][i]}" stroke-width="1.6" fill="${paint('cloud'+i)}"/>`).join('')}`;
  return `<svg class="landscape" aria-hidden="true" viewBox="0 0 1200 270" preserveAspectRatio="xMaxYMid slice"><defs>
  ${grad('sky',cosmic?blue:pink)}${grad('sun',['#fff6d7','#ffcea3'])}${grad('lake',['#bd8dd0','#5a4390'])}
  ${grad('cloud0',['#ffc2bb','#ce7fab','#a26ea5'])}${grad('cloud1',['#eaa6bf','#9863a0','#774889'])}${grad('cloud2',['#aa70a3','#5e3b7e'])}

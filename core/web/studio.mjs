@@ -79,7 +79,7 @@ function art(){
  const a=$('cover');if(!a)return;
  const now=deskState?.auto?.now,show=(draft||saved).art&&now?.cover&&now?.link;
  if(show&&a.href!==now.link){a.href=now.link;a.firstChild.src=now.cover;a.firstChild.alt='Open '+now.song+' on Spotify'}
- if(!show){a.removeAttribute('href');a.firstChild.removeAttribute('src')}
+ if(!show&&a.hasAttribute('href')){a.removeAttribute('href');a.firstChild.removeAttribute('src')}
  a.hidden=!show||a.firstChild.complete&&!a.firstChild.naturalWidth;
  one('.vinyl').hidden=!a.hidden;
 }
@@ -129,7 +129,7 @@ function signal(id,text,active){$(id).textContent=text;$(id).classList.toggle('o
 async function poll(){
  try{
   const s=await api('studio');state=s;
-  if(!writing&&(!loaded||s.look.version>saved.version)){saved=s.look;if(!draft)apply(saved)}
+  if(!writing&&(!loaded||s.look.version>saved.version)){saved=s.look;if(!draft)apply(saved);else if(saved.version!==draft.version)$('themeStatus').textContent='Theme changed in another window. Reopen the editor.'}
   loaded=true;$('themeButton').disabled=false;
   const since=Date.parse(s.since),live=Number.isFinite(since);
   const minutes=live?Math.max(0,Math.floor((Date.now()-since)/60000)):0;

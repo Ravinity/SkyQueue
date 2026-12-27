@@ -1,11 +1,11 @@
 const key=crypto.randomUUID(),btn=document.querySelector('button');
 let current='',audio=new Audio(),end='',error='';
-let context,meter;
+let context,meter,source;
 function watch(){
  try{
   context??=new AudioContext();
-  if(context.state!=='running')return;
-  const source=context.createMediaElementSource(audio);
+  if(context.state!=='running'||source)return;
+  source=context.createMediaElementSource(audio);
   source.connect(context.destination);
   meter=context.createAnalyser();meter.fftSize=128;source.connect(meter);
  }catch{meter=null}
@@ -15,7 +15,7 @@ function spectrum(){
  const bytes=new Uint8Array(64);meter.getByteFrequencyData(bytes);
  return Array.from({length:16},(_,i)=>Math.max(...bytes.slice(i*3,i*3+3)));
 }
-function clear(){meter=null;audio.pause();audio.onended=audio.onerror=null;audio.removeAttribute('src');audio.load();current='';error='';end='';btn.hidden=true}
+function clear(){source?.disconnect();source=null;meter=null;audio.pause();audio.onended=audio.onerror=null;audio.removeAttribute('src');audio.load();current='';error='';end='';btn.hidden=true}
 btn.onclick=()=>{audio.play().then(()=>{btn.hidden=true;error=''}).catch(()=>{})};
 async function tick(){
  try{
@@ -26,7 +26,7 @@ async function tick(){
   else{
    if(track.id!==current){
     clear();current=track.id;audio=new Audio('/audio?file='+encodeURIComponent(track.file));
-    watch();audio.onended=()=>{end=track.id};audio.onerror=()=>{error='Cannot decode this file. Skip or replace it.'};
+    watch();audio.onplaying=()=>watch();audio.onended=()=>{end=track.id};audio.onerror=()=>{error='Cannot decode this file. Skip or replace it.'};
    }
    audio.volume=volume/100;
    if(paused)audio.pause();

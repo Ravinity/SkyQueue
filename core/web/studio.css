@@ -31,11 +31,11 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #broadcast.on{color:var(--warn);font-weight:750;font-variant-numeric:tabular-nums}
 #broadcast.on:before{background:#ff5479;opacity:1;box-shadow:0 0 0 4px #ff52751c}
 #tabs{position:fixed;inset:0 auto 0 0;width:var(--rail);height:100dvh;margin:0;display:flex;align-items:stretch;flex-direction:column;gap:0;padding:0 14px;border-bottom:none;border-right:1px solid var(--line);background:var(--surface);z-index:20;overflow:hidden}
-#tabs .identity{flex:none;height:71px;padding:0 10px;gap:10px;text-decoration:none;color:var(--text);font-size:21px;letter-spacing:-.9px}
+#tabs .identity{flex:none;height:71px;padding:0 7px;gap:8px;text-decoration:none;color:var(--text);font-size:19px;letter-spacing:-.9px}
 .identity svg,.avatar svg{width:36px;color:var(--mint);flex:none}
 .navList{flex:1;overflow:auto;min-height:0;scrollbar-width:none;padding-bottom:12px}
 .navList>small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1.9px;font-weight:700;margin:26px 14px 11px;color:var(--dim)}
-#tabs .navList>a,#tabs .navList>button{font:550 14px/1.35 inherit;font-family:inherit;font-size:14px;font-weight:530;line-height:1.35;gap:13px;width:100%;padding:12px 14px;margin:2px 0;white-space:nowrap;background:none;border:0;text-align:left;border-radius:11px;color:var(--dim);text-decoration:none}
+#tabs .navList>a,#tabs .navList>button{font-family:inherit;font-size:14px;font-weight:530;line-height:1.35;gap:13px;width:100%;padding:12px 14px;margin:2px 0;white-space:nowrap;background:none;border:0;text-align:left;border-radius:11px;color:var(--dim);text-decoration:none}
 #tabs .navList .selected,#tabs .navList button.selected,#tabs .navList a.selected{background:color-mix(in srgb,var(--mint) 12%,transparent);color:var(--mint);font-weight:680}
 #tabs .navList>a:hover,#tabs .navList>button:hover,.studio .mast button:hover{background:var(--soft);color:var(--text)}
 .owner{padding:17px 9px;border-top:1px solid var(--line);gap:11px;font-size:14px}
@@ -94,7 +94,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #cover img{width:100%;height:auto;display:block;border-radius:5px}
 #spotHero .vinyl>div{background:linear-gradient(135deg,var(--tone),#b182ea)}
 #spotHero .vinyl svg{width:62%;color:var(--onTone)}
-#spotHero #songName{font-size:clamp(28px,2.55vw,42px);line-height:1.12;margin:8px 0 6px;text-wrap:balance;color:white;text-shadow:0 2px 13px #28174650}
+#spotHero #songName{font-size:clamp(28px,2.55vw,42px);max-width:460px;line-height:1.12;margin:8px 0 6px;text-wrap:balance;color:white;text-shadow:0 2px 13px #28174650}
 #spotHero #artistName{font-size:16px;max-width:380px;color:#f3eaff}
 #spotHero #nowLabel,#requestedBy{color:#ffedfa}
 #spotHero #nowLabel{font-size:11px;letter-spacing:2.3px}
@@ -105,7 +105,7 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var
 #spotHero #skipSong,#spotHero #deviceName:not(:empty){background:#21152fdf;color:#fff;border-color:#ffffff35}
 #spotHero #deviceName:not(:empty){border-radius:10px;padding:5px;margin-top:8px}
 #spotHero #spotifyLink{font-size:13px}
-#spotHero #songActions button{min-height:39px}
+#spotHero #songActions button{min-height:41px;font-size:13px;padding-inline:8px}
 .studio .hero{background:linear-gradient(110deg,color-mix(in srgb,var(--tone) 13%,var(--card)),var(--card))}
 #localMeter{position:absolute;z-index:2;color:white;width:54%}
 #localMeter svg{width:55%;display:block;margin:auto}
@@ -166,7 +166,7 @@ body:has(dialog.sidePanel[open]){overflow:hidden}
  .requestRow .rank,.requestRow .length{grid-row:1/3}
  .requestRow .length{grid-column:3}
  #tabs .navList>*{padding-inline:8px!important}
- #tabs .identity{padding-inline:2px;font-size:19px}
+ #tabs .identity{padding-inline:2px;font-size:18px;gap:6px}
 }
 @media(max-width:880px){
  body.studio{padding:0}

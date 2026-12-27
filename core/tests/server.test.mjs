@@ -111,7 +111,15 @@ test('isolated local app and OBS endpoints',async t=>{
   await api('permissions',{values});
   assert.equal((await api('simulate',{name:'mixmod',role:'mod',text:'!ssr off'})).message,'Requests closed.');
   assert.equal((await api('state')).cfg.open,true);
+  const {look}=await api('studio');
+  const next=await api('appearance',{values:{...look,mode:'oled',accent:'#123456',radius:9,alerts:false}});
+  await assert.rejects(api('appearance',{values:look}),/another window/);
   await api('open',{value:false});await stop();await start();
+  assert.deepEqual((await api('studio')).look,next);
+  assert.deepEqual(await (await fetch(other+'/appearance.json')).json(),next);
+  const overlay=await (await fetch(origin+'/overlay.json')).json();
+  assert.equal(overlay.look.mode,'oled');assert.equal(overlay.notice,null);
+  assert.equal(overlay.look.order,undefined);assert.equal(overlay.look.accent,undefined);
   const p=(await api('state')).cfg.permissions;
   assert.equal(p.delays.srhelp,12);assert.equal(p.people[1].timers.request,5);assert.equal(p.people[1].login,'mixmod');assert.equal(p.people[1].rights.close,true);assert.equal(p.people[1].rights.save,false);
   const s=await api('state');assert.equal(s.cfg.suite.clips,true);assert.equal(s.historyCount,1);assert.equal(s.cfg.features.names,false);assert.equal(s.cfg.features.now,true);assert.equal(s.cfg.open,false);assert.equal(s.cfg.explicitAccess,'host');assert.equal(s.cfg.unratedAccess,'mods');
