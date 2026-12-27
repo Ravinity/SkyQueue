@@ -17,7 +17,7 @@ test('isolated local app and OBS endpoints',async t=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sky-test-'));fs.mkdirSync(path.join(dir,'music'));
  const name='Blue Sky.wav';
  fs.writeFileSync(path.join(dir,'music',name),Buffer.alloc(40));
- const old=fresh();old.cfg.control='mods';delete old.cfg.permissions;delete old.cfg.explicitAccess;delete old.cfg.unratedAccess;
+ const old=fresh();old.cfg.suite={clips:false};old.cfg.control='mods';delete old.cfg.permissions;delete old.cfg.explicitAccess;delete old.cfg.unratedAccess;
 
  let child;
  const start=async()=>{
@@ -88,6 +88,7 @@ test('isolated local app and OBS endpoints',async t=>{
  });
  await t.test('suite modules save independently, disable music and run dry tests without OAuth',async()=>{
   const settings=(await api('state')).cfg.suite;
+  assert.equal(settings.clips,true);
   const values={...settings,clips:true,music:false,voice:true};
   await api('suite',{values});
   await assert.rejects(api('suite',{values}),/Reload/);
@@ -114,6 +115,9 @@ test('isolated local app and OBS endpoints',async t=>{
   const p=(await api('state')).cfg.permissions;
   assert.equal(p.delays.srhelp,12);assert.equal(p.people[1].timers.request,5);assert.equal(p.people[1].login,'mixmod');assert.equal(p.people[1].rights.close,true);assert.equal(p.people[1].rights.save,false);
   const s=await api('state');assert.equal(s.cfg.suite.clips,true);assert.equal(s.historyCount,1);assert.equal(s.cfg.features.names,false);assert.equal(s.cfg.features.now,true);assert.equal(s.cfg.open,false);assert.equal(s.cfg.explicitAccess,'host');assert.equal(s.cfg.unratedAccess,'mods');
+  await api('suite',{values:{...s.cfg.suite,clips:false}});
+  await stop();await start();
+  assert.equal((await api('state')).cfg.suite.clips,false);
   await api('reset');assert.equal((await api('state')).historyCount,0);
  });
 });

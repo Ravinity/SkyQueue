@@ -33,7 +33,7 @@ export class Moderator extends Twitch{
  }
  async send(cmd){
    const run=this.run;
-   if(!this.view.allowed||!['!save','!skip','!remove'].includes(cmd))throw Error('Control unavailable.');
+   if(!this.view.allowed||!['!save','!skip','!remove','!highlight start','!highlight stop'].includes(cmd))throw Error('Control unavailable.');
    if(this.sending||Date.now()-(this.last||0)<2000)throw Error('Wait two seconds before another command.');
    this.sending=true;
    try{

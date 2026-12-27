@@ -13,10 +13,13 @@
 <small>Use a playlist you can edit. Save and reconnect Spotify to approve access. Clear to use Liked Songs.</small>
 <div class="row foot"><a href="/#rules">Limits &amp; filters →</a><a href="/#permissions">Mod permissions →</a></div></section>
 <section><label class="setting"><span><b>SkyClips</b><small>Twitch &nbsp; · &nbsp; !clip</small></span><input type="checkbox" role="switch" id="clips"></label>
-<p>Publish a clip with a required title while live. Reconnect Twitch after first enabling to grant clip access.</p>
+<p>Clips are public. Connect Twitch, allow clips and broadcast management, then enable clips in Twitch settings. Chat confirms the title and links the finished clip.</p>
 <div class="sample"><code>!clip Perfect landing</code><span>30s</span><code>!clip 45s Perfect landing</code><span>5–60s</span></div>
 <div class="pair"><label>Who can clip<select id="clipAudience"></select></label><label>Channel delay (s)<input id="clipDelay" type="number" min="0" max="3600" required></label></div>
-<small id="clipState"></small><details><summary>Recent clips</summary><div id="clipLog"></div></details></section>
+<small id="clipState"></small>
+<h3>Highlight markers</h3><p>Moderators and the broadcaster can mark a live segment. Enable past broadcast storage, then finish the edit in Twitch Highlighter.</p>
+<div class="sample"><code>!highlight start Perfect landing</code><span>Optional title</span><code>!highlight stop</code><span>End marker</span></div>
+<small id="markerState"></small><details><summary>Marked segments</summary><div id="markerLog"></div></details><details><summary>Recent clips</summary><div id="clipLog"></div></details></section>
 <section><label class="setting"><span><b>TriggerFyre</b><small>OBS &nbsp; · &nbsp; Effects control</small></span><input type="checkbox" role="switch" id="fx"></label>
 <p>Pause one dedicated browser source across OBS scenes. Restore only placements that were on. Twitch redemptions stay active.</p>
 <details><summary>Connect OBS once per session</summary><p>Use OBS WebSocket 5.4 or newer. In OBS, open Tools → WebSocket Server Settings. Enable the server and keep authentication on. In your TriggerFyre browser source properties check <b>Shutdown source when not visible</b>. Enter the exact name and port below, save, then test. Use the same PC.</p></details>
@@ -33,10 +36,10 @@
 <small>Both use the blocked Twitch usernames from Limits &amp; filters. Public titles appear under your account. Choose a trusted audience.</small></section>
 <div class="actions spread"><span id="saved">Switches save immediately. Save field edits below.</span><button class="primary" id="save" disabled>Save settings</button></div></form>
 <section><div class="spread"><h2>Remote updates</h2><span class="pill" id="grant">Off</span></div>
-<p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, ending sign-ins and requester tracking. Use <code>!skyupdate</code> to check only. The broadcaster always has both commands.</p>
+<p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, then tries to reconnect Twitch and the active Spotify device. Requester tracking resets. Use <code>!skyupdate</code> to check only. The broadcaster always has both commands.</p>
 <div class="row"><button id="delegate" disabled>Allow Ravinity_</button><a href="/welcome.html#updates">Check locally →</a></div></section>
 <section id="changes"><span class="kicker">Release history</span><h2>What’s new</h2>
-<dl><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
+<dl><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
 <dt>1.10</dt><dd>Shared builds for two channels with separate identities, themes and updates.</dd>
 <dt>1&#46;9</dt><dd>Personalized !songcommands, command timers, artist cooldowns and alternate version checks.</dd>
 <dt>1.8</dt><dd>Individual moderator permissions and Simulator tests.</dd>

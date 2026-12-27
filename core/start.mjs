@@ -7,7 +7,8 @@ import http from 'node:http';
 import {fileURLToPath} from 'node:url';
 import {execFile} from 'node:child_process';
 import {defaultPermissions,validatedPermissions,fresh,command,action,advance,roles,described,features,announcement} from './engine.mjs';
-import {Updates} from './updates.mjs';
+import {handoff,consume,reconnect} from './resume.mjs';
+import {Updates,version} from './updates.mjs';
 import {AutoQueue} from './spotify.mjs';
 import {Onboard,validId} from './onboard.mjs';
 import {Twitch} from './twitch.mjs';
@@ -32,7 +33,11 @@ if(!s.cfg.spotify&&setup.spotify)s.cfg.spotify=validId('spotify',setup.spotify);
 s.cfg.features={...features,...s.cfg.features};s.cfg.votes=0;s.votes=[];
 s.cfg.artistMinutes??=0;s.cfg.matchVersions??=false;
 s.cfg.suite={...suiteDefaults(),...s.cfg.suite};
-if(['!skyupdate','!clip','!tts','!songcommands','!save','!like','!addtolibrary'].includes(s.cfg.alias))s.cfg.alias='!ssr';
+if(!s.cfg.suite.clipsMigrated21){
+ s.cfg.suite.clips=true;
+ s.cfg.suite.clipsMigrated21=true;
+}
+if(['!highlight','!starthighlight','!stophighlight','!skyupdate','!clip','!tts','!songcommands','!save','!like','!addtolibrary'].includes(s.cfg.alias))s.cfg.alias='!ssr';
 let files=[],events=[],warning='',timer,player={};
 const scan=()=>{files=fs.readdirSync(music,{withFileTypes:true}).filter(d=>d.isFile()&&/\.(mp3|wav|ogg|flac)$/i.test(d.name)).map(({name})=>({name,title:path.parse(name).name})).sort((a,b)=>a.name.localeCompare(b.name))};
 scan();
@@ -66,8 +71,13 @@ const auto=new AutoQueue(s,{save:dirty,channel:()=>bot.view.status==='Connected'
 const bot=new Twitch((w,msg,respond)=>{
  const run=bot.run;
  if(/^!skyupdate(?:\s|$)/i.test(msg))return remote(w,msg).then(x=>s.cfg.replies?x:'');
- const extra=modules.route(w,msg);
- if(extra!==null)return Promise.resolve(extra).then(text=>s.cfg.replies&&run===bot.run?text:'');
+ const extra=modules.route(w,msg,false,text=>{if(s.cfg.replies&&run===bot.run)respond(text,true)});
+ if(extra!==null)return Promise.resolve(extra).then(text=>{
+  if(!text||run!==bot.run)return '';
+  record(w,text);
+  if(s.cfg.replies)respond(text,/^(Clip ready|Highlight started|Highlight marked)/.test(text));
+  return '';
+ });
  if(!s.cfg.suite.music)return '';
 
  let posted=false;
@@ -114,10 +124,13 @@ function audio(req,res,name){
 let practice;
 const updates=new Updates();
 const installedWindows=!!(installed&&process.platform==='win32'&&!process.env.SKY_TEST_DIR);
-function installUpdate(next,allowed=()=>true){
+const twitchScopes=()=> 'chat:read chat:edit'+(s.cfg.suite.clips?' clips:edit channel:manage:broadcast':'');
+const resume=consume(process.env,bot.owner,s.cfg.client,version);
+function installUpdate(next,allowed){
  return updates.apply(next,()=>{
-  if(!allowed()||fxBusy)throw Error('Authorization changed or OBS is busy.');
+  if(allowed&&!allowed()||fxBusy)throw Error('Authorization changed or OBS is busy.');
   save();if(warning)throw Error('Settings could not be backed up. Check free space.');
+  return allowed?handoff(bot,auto,next):'';
  }).then(()=>handle({type:'quit'}));
 }
 const remote=remoteHandler({bot,state:s,updates,installed:installedWindows,apply:installUpdate});
@@ -146,7 +159,7 @@ function handle(a){
    if(!next.music){auto.stop();welcome.clear();if(s.current?.file)s.paused=true}
    if(next.gap!==m.gap){s.observed=[];if(auto.session)auto.scheduleCheck(100)}
    if(!next.voice&&m.voice)modules.stopVoice();
-   if(!next.clips&&m.clips){modules.epoch++;modules.abort?.abort()}
+   if(!next.clips&&m.clips){modules.highlights.cancel();modules.epoch++;modules.abort?.abort()}
    if(m.music&&!next.music||m.clips&&!next.clips||m.voice&&!next.voice)bot.clearReplies();
    save();return {ok:true,values:next};
   }
@@ -216,7 +229,7 @@ function handle(a){
     practice.cfg={...structuredClone(s.cfg),open:practice.cfg.open};
     return {message:command(practice,{role:a.role,user,uid:user,simulated:true},a.text,files)||'No matching command or permission.'};
   }
-  if(a.type==='connect'){validId('twitch',a.client);auto.stop();bot.scopes='chat:read chat:edit'+(m.clips?' clips:edit':'');bot.start(a.client);s.cfg.client=a.client}
+  if(a.type==='connect'){validId('twitch',a.client);auto.stop();bot.scopes=twitchScopes();bot.start(a.client);s.cfg.client=a.client}
   else if(a.type==='disconnect'){auto.stop();bot.stop()}
   else if(a.type==='disarm')auto.stop();
   else if(a.type==='scan')scan();
@@ -290,7 +303,10 @@ function serve(port,privateMode){
  app.listen(port,'127.0.0.1',()=>{
   console.log((privateMode?'Private listening   ':'SkyQueue dashboard  ')+origin+'/');
   if(privateMode)serve(17841,false);
-  else openBrowser(origin+'/welcome.html');
+  else {
+   if(installedWindows&&resume){bot.scopes=twitchScopes();void reconnect(resume,bot,auto,s.cfg)}
+   openBrowser(origin+'/welcome.html');
+  }
  });
 }
 serve(17842,true);

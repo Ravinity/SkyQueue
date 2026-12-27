@@ -106,7 +106,7 @@ export function configure(s,c){
   for(const k of ['block','users'])cfg[k]=String(c[k]).slice(0,20000);
   for(const k of ['showUser','onlyLocal','replies'])cfg[k]=!!c[k];
   check(/^#[a-f0-9]{6}$/i.test(c.accent),'Choose a valid color.');
-  check(/^![a-z0-9_]{1,18}$/i.test(c.alias)&&!['!song','!next','!queue','!remove','!voteskip','!skip','!like','!save','!addtolibrary','!open','!close','!position','!songs','!songcommands','!srhelp','!clip','!tts','!skyupdate'].includes(c.alias.toLowerCase()),'Use a unique command starting with !');
+  check(/^![a-z0-9_]{1,18}$/i.test(c.alias)&&!['!song','!next','!queue','!remove','!voteskip','!skip','!like','!save','!addtolibrary','!open','!close','!position','!songs','!songcommands','!srhelp','!highlight','!starthighlight','!stophighlight','!clip','!tts','!skyupdate'].includes(c.alias.toLowerCase()),'Use a unique command starting with !');
   cfg.artistMinutes=number(c.artistMinutes??cfg.artistMinutes??0,1440);cfg.matchVersions=!!(c.matchVersions??cfg.matchVersions);
   cfg.control='custom';cfg.alias=c.alias.toLowerCase(); cfg.accent=c.accent;s.cfg=cfg;
 }

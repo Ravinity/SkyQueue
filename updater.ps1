@@ -70,6 +70,6 @@ Start-Process -FilePath $exe -ArgumentList $arg -WorkingDirectory $dest -WindowS
 foreach($x in $links){[IO.File]::Copy($x.backupPath,$x.path,$true)};
 throw 'Could not launch the update. Previous shortcuts restored. Check the Backups folder.';
 };
-Write-Host '  Updated to 1.9. Sign back in on the Accounts page.';
+Write-Host '  Updated to 1.9. Check connection status in Accounts.';
 }catch{Write-Host $_.Exception.Message -ForegroundColor Yellow;exit 1};
 exit 0

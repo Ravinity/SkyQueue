@@ -32,6 +32,14 @@ async function refresh(){
  el('clipState').textContent=!cfg.clips?'Off':!s.modules.clipReady?'Reconnect Twitch in Accounts to allow clips.':s.modules.clips||'Ready for !clip while live.';
  el('voiceState').textContent=cfg.voice?s.modules.voice||'Ready for !tts.':'Off';
  el('fxState').textContent=paused?'Saved placements pending restore. Check OBS if a switch failed.':'';
+ const fmt=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(v=>String(v).padStart(2,'0')).join(':');
+ const current=s.activeHighlight;
+ el('markerState').textContent=!cfg.clips?'Off':!s.modules.clipReady?'Connect Twitch to mark highlights.':current?'Last open marker • '+fmt(current.at)+' • '+current.title:'Ready while live.';
+ const markers=el('markerLog');markers.replaceChildren();
+ for(const h of s.highlights||[]){
+  const row=document.createElement('p');row.textContent=fmt(h.at)+'–'+fmt(h.end)+' • '+h.title+' • @'+h.user+' • Stream '+h.stream;markers.append(row);
+ }
+ if(!markers.childElementCount)markers.textContent='No marked segments yet.';
  const log=el('clipLog');log.replaceChildren();
  for(const clip of s.clipLog||[]){
   if(!/^https:\/\/clips\.twitch\.tv\/[\w-]+$/.test(clip.url))continue;

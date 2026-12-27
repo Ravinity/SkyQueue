@@ -1,9 +1,10 @@
 import {execFile} from 'node:child_process';
 import {join} from 'node:path';
+import {Highlights} from './highlights.mjs';
 import {clean} from './engine.mjs';
 
 export function suiteDefaults(){
- return {revision:0,music:true,clips:false,voice:false,fx:false,
+ return {revision:0,music:true,clips:true,voice:false,fx:false,
   clipAudience:'all',clipDelay:30,voiceAudience:'mods',voiceDelay:15,volume:70,rate:0,
   source:'TriggerFyre',obsPort:4455,playlist:'',gap:0,blocked:''};
 }
@@ -49,10 +50,10 @@ const allowed=(w,level)=>w.role==='host'||level==='all'||level!=='owner'&&(w.rol
 export class Modules{
  constructor(state,bot,{fetcher=fetch,speak=speakWindows,sleep=wait,now=Date.now,save=()=>{}}={}){
   Object.assign(this,{state,bot,fetcher,speak,sleep,now,save});
-  this.next={};this.status={clips:'',voice:''};this.epoch=0;
+  this.highlights=new Highlights(this);this.next={};this.status={clips:'',voice:''};this.epoch=0;
  }
  stopVoice(){this.speech?.cancel();this.speech=null;this.status.voice='Stopped.'}
- cancel(){this.status.clips="";this.epoch++;this.stopVoice();this.abort?.abort()}
+ cancel(){this.highlights.cancel();this.status.clips="";this.epoch++;this.stopVoice();this.abort?.abort()}
  async say(text){
   if(this.speech)return 'Voice is busy. Try again shortly.';
   let speaking;
@@ -64,9 +65,10 @@ export class Modules{
   finally{if(this.speech===speaking)this.speech=null}
   return '';
  }
- route(w,message,practice=false){
+ route(w,message,practice=false,ack=()=>{}){
   const c=this.state.cfg,m=c.suite;
   const [op,...parts]=clean(message).split(' '),key=({'!clip':'clips','!tts':'voice'})[op.toLowerCase()];
+  if(['!highlight','!starthighlight','!stophighlight'].includes(op.toLowerCase()))return this.highlights.route(w,op.toLowerCase(),parts,practice);
   if(!['clips','voice'].includes(key))return null;
   const blocked=c.users.toLowerCase().split(/[,\n]/).some(u=>u.trim().replace(/^@/,'')===w.user);
   if(!m[key]||!w.uid||blocked&&w.role!=='host')return '';
@@ -91,9 +93,9 @@ export class Modules{
   if(left>0)return 'Try again in '+left+'s.';
   if(clip&&this.abort||!clip&&this.speech)return 'Please wait for the previous command.';
   this.next[key]=this.now()+1000*(clip?m.clipDelay:m.voiceDelay);
-  return clip?this.clip(w,text,duration):this.say(text);
+  return clip?this.clip(w,text,duration,ack):this.say(text);
  }
- async clip(w,title,duration){
+ async clip(w,title,duration,ack){
   const bot=this.bot,run=bot.run,epoch=this.epoch;
   const ctrl=this.abort=new AbortController();
   const active=()=>epoch===this.epoch&&run===bot.run&&this.state.cfg.suite.clips&&!ctrl.signal.aborted;
@@ -108,7 +110,10 @@ export class Modules{
    if(!r.ok)return result(({400:'Twitch rejected this title.',401:'Reconnect Twitch and grant clip access.',403:'Check Twitch clip permissions.',404:'Clips need a live broadcast.',429:'Twitch is busy. Try again later.'})[r.status]||'Clip not confirmed. Check Twitch.');
    const id=(await r.json()).data?.[0]?.id;
    if(!/^[\w-]{1,180}$/.test(id||''))throw Error();
-   for(let n=0;n<6;n++){
+   if(!active())return '';
+   ack('Creating your '+duration+'s clip • '+title);
+   const deadline=this.now()+60000;
+   for(let n=0;n<24&&this.now()<deadline;n++){
     await this.sleep(2500);if(!active())return '';
     const check=await call('GET',{id});
     if(!check.ok)break;
@@ -117,9 +122,9 @@ export class Modules{
     if(!item)continue;
     const url='https://clips.twitch.tv/'+id;
     this.state.clipLog=[{url,title:clean(item.title)||title,user:w.user,time:this.now(),duration:Number(item.duration)||0},...(this.state.clipLog||[])].slice(0,30);
-    this.save();return result('Clip ready • '+url);
+    this.save();return result('Clip ready • '+url+' • '+(Number(item.duration)||duration)+'s • '+(clean(item.title)||title));
    }
-   return result('Twitch accepted the clip. Check Clips Manager for completion.');
+   return result('Clip not confirmed yet. Check Clips Manager before retrying.');
   }catch{return result('Clip not confirmed. Check Clips Manager before retrying.')}
   finally{if(this.abort===ctrl)this.abort=null}
  }

@@ -36,9 +36,21 @@ jobs:
           name: dual-edition-dist
           path: dist/
           if-no-files-found: error
+  windows-resume:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - name: Check encrypted forced restart with synthetic credentials
+        run: node scripts/check_windows_resume.mjs
   publish:
     if: github.repository == 'Ravinity/SkyQueue' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, windows-resume]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

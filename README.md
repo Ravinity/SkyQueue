@@ -13,6 +13,30 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## Clips and highlights in 2.1.0
+
+Music and Clips start enabled. The first upgrade to this version turns Clips on
+once on existing installations, retaining the audience, filters and delay. You
+can switch it off again in Modules. Reconnect Twitch to approve clip and broadcast
+access. Enable clips and store past broadcasts on Twitch. Keep chat replies on
+to see confirmations. Disable conflicting clip bots.
+
+- `!clip 45s Perfect landing` acknowledges the request when Twitch accepts it.
+  The second reply includes a public link only after Twitch confirms the clip.
+  Omit the duration for 30 seconds. A title is required.
+- Moderators and the broadcaster can use `!highlight start [title]` and
+  `!highlight stop` or `!starthighlight` and `!stophighlight`. The moderator
+  panel also includes both buttons. Use the updated moderator ZIP from Extras.
+  With Clips enabled, these commands put two markers on the same live broadcast.
+  Review the times under Modules and publish the segment in Twitch Highlighter.
+- Starting with an installed 2.1.0, `!skyupdate force` tries to reconnect Twitch
+  and the previously active Spotify device. The updater carries a Windows
+  user-encrypted session in memory for up to two minutes. It verifies the
+  broadcaster, permissions and device before resuming. The first upgrade from
+  older versions, ordinary quits and local manual updates require sign-in.
+  Reconnect in Accounts if grants changed or the original device is unavailable.
+  Requester tracking and pending undo timers reset on restart.
+
 ## Synchronized releases
 
 - Edit common source in `core/` and the moderator panel template in `mod/template/`.

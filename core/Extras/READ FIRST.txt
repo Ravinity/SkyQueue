@@ -5,12 +5,15 @@ After your stream, choose Accounts > Check for updates > Update and restart.
 Confirm and sign back in. Use the ZIP instructions below for a manual update.
 
 SKYSUITE MODULES
-Open Accounts > SkySuite modules to enable each tool. Only Music starts on.
+Open Accounts > SkySuite modules to enable each tool. Music and SkyClips start on.
 Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over.
 • SkyClips creates public Twitch clips. Disable any other !clip bot first. Enable, reconnect Twitch and grant clip
   access. !clip Perfect landing uses 30 seconds. !clip 45s Perfect landing
   requests 45 seconds. A title is required. Use 5s to 60s. Choose who can clip
   and a channel-wide delay. Use Simulator to check without posting.
+  Chat acknowledges accepted requests, then posts the verified clip link.
+  Moderators and the owner can use !highlight start [title] and !highlight stop.
+  Enable past broadcast storage. Publish the marked segment in Twitch Highlighter.
 • Voice uses !tts followed by text. Mods and the broadcaster by default. Test
   Windows audio before streaming. Check OBS audio routing and avoid double capture.
 • TriggerFyre pauses a dedicated OBS browser source only. It does not prevent
@@ -25,7 +28,7 @@ Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over
 • In Remote updates the channel owner can grant or revoke Ravinity_ access.
   Sign in first. !skyupdate checks. !skyupdate force installs the latest
   verified newer edition and restarts the app. Wait until the stream ends.
-  This ends sign-ins and tracking. Remote access starts off.
+  Forced updates from 2.1.0 try to reconnect Twitch and the same active Spotify device. Tracking resets. Remote access starts off.
 • Version history is under What's new. Both editions share the same release.
 
 SONG COMMANDS

@@ -157,7 +157,7 @@ export class AutoQueue {
   if(Date.now()<this.until)error('Spotify is rate limited. Try again later.');
   const auth=a.auth;
   if(auth.expiry<=Date.now()+60000){
-   const r=await this.fetch('https://accounts.spotify.com/api/token',{method:'POST',signal:timeout(),
+   const r=await this.fetch('https://accounts.spotify.com/api/token',{method:'POST',redirect:'error',signal:timeout(),
     body:new URLSearchParams({client_id:auth.client_id,grant_type:'refresh_token',refresh_token:auth.refresh})});
    if(!r.ok)error('Reconnect Spotify.');
    const t=await r.json();if(!t.access_token)error('Reconnect Spotify.');

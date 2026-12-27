@@ -1,7 +1,7 @@
 import {parseIRC} from './engine.mjs';
 const base='https://id.twitch.tv/oauth2/',scopes='chat:read chat:edit';
 const post=async(path,data)=>{
-  const res=await fetch(base+path,{method:'POST',body:new URLSearchParams(data),signal:AbortSignal.timeout(12000)});
+  const res=await fetch(base+path,{method:'POST',redirect:'error',body:new URLSearchParams(data),signal:AbortSignal.timeout(12000)});
   return res.json();
 };
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -41,6 +41,18 @@ export class Twitch{
       return;
     }
     this.fail(run,'Code expired or declined. Try again.');
+  }
+  async resume({client,uid,refresh}){
+    const run=this.run;
+    this.client=client;this.view={status:'Reconnecting Twitch…'};
+    const token=await post('token',{client_id:client,grant_type:'refresh_token',refresh_token:refresh});
+    if(run!==this.run)return;
+    if(!token.access_token)return this.fail(run,'Reconnect Twitch in Accounts.');
+    this.auth=token;
+    if(!await this.validate(run))return;
+    if(this.uid!==uid||this.view.login!==this.owner)return this.fail(run,'Account changed. Reconnect Twitch.');
+    this.backoff=2;this.join(run);
+    this.timer=setInterval(()=>this.validate(run).catch(()=>this.fail(run,'Verification failed. Reconnect Twitch.')),50*60000);
   }
   async validate(run){
     const auth=this.auth;
@@ -116,8 +128,8 @@ export class Twitch{
         if(!msg||!msg.message.startsWith('!')||msg.id&&this.seen.has(msg.id))continue;
         if(msg.id)this.seen.add(msg.id);
         if(this.seen.size>2000)this.seen.delete(this.seen.values().next().value);
-        const respond=reply=>{
-          if(run===this.run&&ws===this.ws&&reply)this.say('@'+msg.who.user+' '+reply);
+        const respond=(reply,priority=false)=>{
+          if(run===this.run&&ws===this.ws&&reply)this.say('@'+msg.who.user+' '+reply,priority);
         };
         const result=this.handler(msg.who,msg.message,respond);
         if(result?.then)result.then(respond,()=>respond('Check the request desk.'));

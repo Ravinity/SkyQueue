@@ -20,7 +20,7 @@ function render(v){
    say('releaseStatus',u.busy?'Checking release…':u.message||'No release checked yet.');
  }
  const t=v.twitch,step=!v.ready?1:v.active||v.music===false?3:2;
- say('moduleNote',(v.music===false?'Music is off. ':'Music is on. ')+(v.clips?(v.ready&&!v.clipReady?'Reconnect Twitch for SkyClips.':'SkyClips needs Twitch clip access.'):'Enable SkyClips before signing in to use !clip.'));
+ say('moduleNote',(v.music===false?'Music is off. ':'Music is on. ')+(v.clips?(v.ready&&!v.clipReady?'Reconnect Twitch for SkyClips.':'SkyClips uses clip and broadcast access for !clip and highlight markers.'):'Enable SkyClips before signing in to use !clip.'));
  say('readyLabel',v.music===false?'Twitch connected':'Spotify auto-queue connected');
  show('stop',v.music!==false);
  show('loading',false);
