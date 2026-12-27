@@ -258,7 +258,7 @@ function draw(){
 }
 async function refresh(){
  const version=++revision;
- try{const r=await api({type:'state',deskVisible:!document.hidden&&!$('desk').hidden});if(version===revision){state=r;draw()}}
+ try{const r=await api({type:'state',deskVisible:!document.hidden&&!$('desk').hidden});if(version===revision){state=r;draw();if(typeof window!=='undefined')window.dispatchEvent(new CustomEvent('deskstate',{detail:r}))}}
  catch(e){$('warning').textContent='Desk unavailable. Check the SkyQueue window. '+e.message}
 }
 const copy=async s=>{try{await navigator.clipboard.writeText(s);notify('Copied.')}catch{prompt('Copy this text',s)}};
@@ -300,13 +300,13 @@ $('export').onclick=async()=>{
  const data=await send('export');if(!data)return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data.join('\r\n')],{type:'text/plain'}));a.download='SkyQueue-picks.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
-const sources=[['Current pick','640 × 130','overlay.html'],['Up next','640 × 240','overlay.html?queue'],['Request status','640 × 100','overlay.html?status'],['Local audio only','320 × 100','player.html']];
+const sources=[['Current pick','640 × 130','overlay.html'],['Up next','640 × 240','overlay.html?queue'],['Request status','640 × 100','overlay.html?status'],['Request alerts','640 × 130','overlay.html?alert'],['Local audio only','320 × 100','player.html']];
 $('sources').innerHTML=sources.map(([name,size,path])=>'<div class="item"><div class="spread"><strong>'+name+'</strong><small>'+size+'</small><button data-source="'+path+'">Copy URL</button></div><code>'+location.origin+'/'+path+'</code></div>').join('');
 document.addEventListener('click',e=>{
  const {act,id,tab,source}=e.target.dataset;
  if(tab){
   document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==tab);
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));scrollTo(0,0);
+  document.querySelectorAll('nav button[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));scrollTo(0,0);
  }
  if(source)copy(location.origin+'/'+source);
  if(!act)return;
@@ -327,5 +327,9 @@ $('edit').onsubmit=async e=>{
  catch(e){$('editerr').textContent=e.message}
 };
 await refresh();
-for(const tab of ['rules','practice','permissions'])if(globalThis.location?.hash==='#'+tab)document.querySelector('nav [data-tab="'+tab+'"]').click();
+if(typeof window!=='undefined'){
+ const jump=()=>{const id=location.hash.slice(1);if(!id||id.startsWith('find-'))return;
+  for(const b of document.querySelectorAll('nav [data-tab]'))if(b.dataset.tab===id)b.click()};
+ jump();window.addEventListener('hashchange',jump);
+}
 setInterval(async()=>{if(!busy){busy=true;await refresh();busy=false}},1600);

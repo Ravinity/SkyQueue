@@ -79,6 +79,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkySuite and xAnomaSuite {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.0.0':
+        notes+='\n\nNew request desk, two illustrated channel themes, live status, reorderable panels, light / dark / OLED modes and a searchable Help guide. Open Theme editor to customize the desk. Under OBS & music, preview viewer overlays and copy the private dock URL. Keep the dock and Spotify private. Updated moderator ZIP in Accounts → Guides & mod tools. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.0.0/README.md)'
     if VERSION=='2.3.0':
         notes+='\n\nIn Modules enable End stream after outgoing raid, then use Save OBS & auto-arm once per PC. Windows protects your password. Keep Twitch connected for automatic arming when you go live. New requests skip local review by default. Existing holds and filters stay in place. [TriggerFyre setup](https://github.com/Ravinity/SkyQueue/blob/v2.3.0/docs/TriggerFyre.md)'
     if VERSION=='2.2.0':

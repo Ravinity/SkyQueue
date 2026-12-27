@@ -112,9 +112,54 @@ def convert_tree(src,dest,display,profile):
             write(p,brand(f.read_text(encoding='utf-8'),rel,display,profile))
         elif f.suffix=='.ico' and display!='SkyraStyles':p.write_bytes(ICO)
         else:shutil.copyfile(f,p)
+def standalone(app,display):
+    """A network-free preview assembled from the same controls as the installed desk."""
+    web=app/'web'
+    def read(name):return (web/name).read_text(encoding='utf8')
+    def inline(name):
+        return re.sub(r'^import .*?;$','',read(name+'.mjs'),flags=re.M).replace('export ','')
+    # Reuse the isolated fixture from the original preview.
+    target=app/f'{display}-Preview.html'
+    legacy=target.read_text(encoding='utf8')
+    fixture=legacy[legacy.index('const demo=engine.fresh()'):legacy.index("document.addEventListener('click',e=>{",legacy.index('const demo=engine.fresh()'))]
+    fixture+="""demo.cfg.suite={review:false,music:true};
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a');
+ if(!a)return;
+ e.preventDefault();
+ if(a.getAttribute('href')?.startsWith('/#')){document.querySelector('nav [data-tab="'+a.getAttribute('href').slice(2)+'"]')?.click();return}
+ notify('Offline demo. Open the installed app for connected tools.');
+});
+document.getElementById('client').disabled=true;
+document.getElementById('login').querySelector('button').disabled=true;
+"""
+    engine=(app/'engine.mjs').read_text().split('\n',1)[1].replace('export ','')
+    script="""(async()=>{
+ const engine=(()=>{let seq=0;const randomUUID=()=>String(++seq);const Buffer={byteLength:s=>new TextEncoder().encode(s).length};
+"""+engine+""";return {fresh,action,command}})();
+"""
+    desk=inline('desk')
+    script+=desk[:desk.index('async function api(')]+fixture+desk[desk.index('async function send('):]
+    ui=inline('studio')
+    ui=ui[:ui.index('async function api(')]+"""
+ let look=structuredClone(defaultLook);
+ async function api(type,values){
+  if(type==='appearance'){look=checkedLook(values,look.version);return look}
+  return {look,chat:true,spotify:true,open:true,raid:false,alias:demo.cfg.alias,since:false};
+ }
+ async function readOverlay(){return {current:null,ready:[],color:look.accent,alias:demo.cfg.alias,open:demo.cfg.open}}
+"""+ui[ui.index('function signal('):]
+    ui=ui.replace("signal('broadcast',live?", "signal('broadcast',true?'DEMO':live?")
+    script+="\nif(typeof window!=='undefined')await (async()=>{\n"+'\n'.join([inline('palette'),inline('sky'),inline('guide'),inline('overlay').split('async function readOverlay')[0],ui])+"\n})();\n})();"
+    html=read('index.html').split('<script type="module"')[0].replace('<link rel="icon" href="/skyqueue.ico">','')
+    css='\n'.join(read(name+'.css') for name in ('style','overlay','studio'))
+    html=html.replace('<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>').replace('src="/skyqueue.ico"','alt=""')
+    html=html.replace('<body>','<body><div style="text-align:center;padding:5px;background:#2c2141;color:white;font-size:12px">Offline preview · Sample requests · No live connections</div>')
+    write(target,html+'<script>'+script+'</script></body></html>')
 def package(display,p):
     dest=BUILD/display;app=dest/'app';bundle=dest/'bundle';support=bundle/'Support';support.mkdir(parents=True)
     convert_tree(BASE,app,display,p)
+    standalone(app,display)
     mod=dest/'mod'/f'{display}-Mod';convert_tree(ROOT/'mod'/'template',mod,display,p)
     # Always derive moderator engine from this release's app engine.
     for name in ['engine.mjs','moderator.mjs']:shutil.copyfile(app/name,mod/name)

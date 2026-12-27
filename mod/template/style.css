@@ -21,3 +21,26 @@ button.primary,.btn.primary{background:linear-gradient(102deg,#ffb7dc,#ffbcaa)}
 #current h1{color:white;font-weight:740}
 @media(max-width:880px){.mast header{min-height:100px}.brand .sky{width:54px}nav{gap:17px;flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap}.brand small{font-size:9px;letter-spacing:1.8px}}
 @media(max-width:540px){.mast header{min-height:0;padding:19px 0;gap:12px}.brand{gap:8px;font-size:22px}.brand .sky{width:39px}.brand small{letter-spacing:1px;font-size:8px;margin-top:4px}.mast button{padding:8px 9px;font-size:12px}nav{gap:15px}nav button{padding:10px 0}}
+/* Compact layout for the standalone moderator window */
+:root{--bg:#16121f;--surface:#231e31;--line:#ffffff1c;--ink:#faf7ff;--dim:#c8c0d8}
+:root[data-light]{color-scheme:light;--bg:#f7f4fa;--surface:white;--line:#24133825;--ink:#1f1931;--dim:#665c76;--mint:#803c77}
+body{background:var(--bg);min-height:100vh;color:var(--ink)}
+main,.mast header{width:min(93%,760px);margin:auto}
+.mast{background:var(--surface);border:0;border-bottom:1px solid var(--line)}
+.mast:before{display:none}
+.mast header{min-height:0;padding:18px 0;gap:10px}
+.mast .brand{color:var(--ink);font-size:22px}
+.mast .brand small,.accent{color:var(--mint)}
+.mast .pill,.mast button:not(.primary),.mast #status{color:var(--ink);display:block;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line)}
+main{padding-top:22px}
+section{background:var(--surface);border-radius:19px;border:1px solid var(--line)}
+section:first-child{background:linear-gradient(135deg,color-mix(in srgb,var(--mint) 9%,var(--surface)),var(--surface))}
+h1{font-size:26px}
+label,p,summary{color:var(--dim)}
+input,button:not(.primary):not(.purple){color:var(--ink);background:var(--bg);border-color:var(--line)}
+button{min-height:47px;touch-action:manipulation}
+.row{gap:9px;margin-top:9px}
+.row button{flex:1 1 120px}
+#message{margin:12px 0 0}
+#message:empty{display:none}
+@media(max-width:560px){.mast .brand{width:100%}section{padding:17px}button[data-cmd]{min-height:56px;padding:12px 6px}.row button{flex:1 1 43%}}

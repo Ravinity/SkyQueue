@@ -1,0 +1,20 @@
+body{margin:0}
+.overlayCard{font:600 21px/1.28 "Segoe UI",sans-serif;position:relative;width:100%;max-width:630px;box-sizing:border-box;overflow:hidden;isolation:isolate;background:#21192e;color:#fff;padding:16px 24px 18px 88px;border-radius:var(--curve,18px);border:1px solid #ffffff30;border-left:5px solid var(--tone)}
+.overlayCard[hidden]{display:none}
+.overlayCard .landscape{width:100%;height:100%;position:absolute;inset:0;z-index:-2;opacity:.68}
+.overlayCard:before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,#170f2bec,#21162cbf 68%,#100c2822);z-index:-1}
+.overlayCard[data-mode=oled]{background:#000}
+.overlayCard[data-mode=oled] .landscape,.overlayCard[data-mode=oled]:before,.overlayCard[data-eco=true] .landscape{display:none}
+.overlayCard[data-mode=light]{color:#291e37;background:#fff}
+.overlayCard[data-mode=light]:before{background:linear-gradient(90deg,#fffbfff5,#fff8ffdf 70%,#fffbff8c)}
+.overlayCard .sigil{position:absolute;left:19px;top:50%;width:48px;transform:translateY(-50%);color:var(--readable)}
+.overlayCard .caption{font-size:13px;color:var(--readable);text-transform:uppercase;letter-spacing:2px;display:block;margin:0 0 5px}
+.overlayCard .title,.overlayCard .by{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.overlayCard .by{display:block;font-size:14px;opacity:.9;color:inherit;line-height:1.25}
+.overlayCard .title~.title{margin-top:5px}
+.bars{height:31px;display:flex;align-items:center;gap:3px}
+.bars i{height:var(--v,5%);transition:height .52s;width:3px;min-height:3px;border-radius:3px;background:currentColor}
+.overlayCard[data-quiet=false].enter{animation:requestIn .42s cubic-bezier(.25,.75,.32,1)}
+@keyframes requestIn{from{transform:translateY(12px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.overlayCard.enter{animation:none!important}.bars i{transition:none}}
+@media(max-width:450px){.overlayCard{padding:13px 12px 14px 57px;font-size:17px}.overlayCard .sigil{left:11px;width:33px}.overlayCard .caption{font-size:10px;letter-spacing:1px}.bars{gap:1px}}

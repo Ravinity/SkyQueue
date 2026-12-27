@@ -1,3 +1,4 @@
+import {checkedLook,defaultLook} from './web/palette.mjs';
 import {remoteHandler,resolveDelegate,isUpdate,completionNotice} from './remote.mjs';
 import {Modules,suiteDefaults,settings} from './modules.mjs';
 import {ObsVault,AutoArm} from './obsauto.mjs';
@@ -40,6 +41,8 @@ if(!s.cfg.suite.clipsMigrated21){
  s.cfg.suite.clipsMigrated21=true;
 }
 if(['!highlight','!starthighlight','!stophighlight','!skyupdate','!clip','!tts','!songcommands','!save','!like','!addtolibrary'].includes(s.cfg.alias))s.cfg.alias='!ssr';
+s.look??={...defaultLook};
+let notice=null,stream=null,checking=false;
 let files=[],events=[],warning='',timer,player={};
 const scan=()=>{files=fs.readdirSync(music,{withFileTypes:true}).filter(d=>d.isFile()&&/\.(mp3|wav|ogg|flac)$/i.test(d.name)).map(({name})=>({name,title:path.parse(name).name})).sort((a,b)=>a.name.localeCompare(b.name))};
 scan();
@@ -63,7 +66,8 @@ function chat(w,text,report){
   if(open&&!s.cfg.open)auto.cancel();
   return record(w,result);
 }
-function announce(text,kind){
+function announce(text,kind,requester){
+ if(kind==='added'&&s.look.alerts)notice={time:Date.now(),user:requester||''};
  const body=announcement(s.cfg,text,kind);
  if(body)bot.say(body,true);
  return text;
@@ -83,7 +87,7 @@ const bot=new Twitch((w,msg,respond)=>{
  if(!s.cfg.suite.music)return '';
 
  let posted=false;
- const report=(text,kind)=>{posted=true;return run===bot.run?announce(text,kind):text};
+ const report=(text,kind)=>{posted=true;return run===bot.run?announce(text,kind,w.user):text};
  const reply=text=>s.cfg.replies&&!posted&&text!=='Request cancelled.'?text:'';
  const live=auto.route(w,msg,text=>{if(s.cfg.replies)respond(text)},report);
  if(live)return live.then(result=>reply(record(w,result)));
@@ -149,7 +153,35 @@ const updateView=()=>updates.view(s.cfg.updateChecks!==false);
 function scheduledCheck(){if(installedWindows&&s.cfg.updateChecks!==false)void updates.check()}
 if(installedWindows){setTimeout(scheduledCheck,1800).unref();setInterval(scheduledCheck,6*3600000).unref()}
 let delegateChange=0;
+// Request a live indicator only while a dashboard is open. Never infer it from chat.
+async function checkLive(){
+ const {run,uid}=bot;
+ if(checking||bot.view.status!=='Connected'||bot.view.login!==bot.owner||!uid||
+    (stream?.run===run&&Date.now()-stream.at<30000))return;
+ checking=true;
+ try{
+  const r=await fetch('https://api.twitch.tv/helix/streams?user_id='+encodeURIComponent(uid),{
+   redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+bot.auth.access_token,'Client-Id':bot.client}});
+  if(!r.ok)throw Error();
+  const found=(await r.json()).data.find(x=>x.user_id===uid&&x.user_login===bot.owner&&x.type==='live');
+  stream={run,at:Date.now(),since:found?.started_at||false};
+ }catch{stream={run,at:Date.now(),since:null}}finally{checking=false}
+}
 function handle(a){
+  if(a.type==='studio'){
+   void checkLive();
+   const chat=bot.view.status==='Connected'&&bot.view.login===bot.owner;
+   return {look:s.look,chat,alias:s.cfg.alias,spotify:!!auto.session,open:s.cfg.open,raid:arm.view().raidArmed,
+    since:chat&&stream?.run===bot.run&&Date.now()-stream.at<50000?stream.since:null,
+    obsColor:s.cfg.accent,version,notice:s.cfg.suite.music&&s.look.alerts&&Date.now()-notice?.time<6000?notice?.time:null};
+  }
+  if(a.type==='appearance'){
+   const prev=s.look;
+   s.look=checkedLook(a.values,prev.version);save();
+   if(warning){s.look=prev;throw Error('Theme not saved. Check free disk space.')}
+   if(!s.look.alerts)notice=null;
+   return s.look;
+  }
   if(a.type==='delegate'){
    if(typeof a.enabled!=='boolean'||a.confirm!==true)throw Error('Confirm update access.');
    const seq=++delegateChange;
@@ -232,7 +264,7 @@ function handle(a){
   if(a.type==='player'){
     const now=Date.now();
     if(player.key!==a.key&&now-player.time<4500)return {standby:true};
-    player={key:a.key,time:now,error:a.error,position:a.position,duration:a.duration};
+    player={key:a.key,time:now,error:a.error,position:a.position,duration:a.duration,levels:Array.isArray(a.levels)?a.levels.slice(0,16).map(x=>Number.isInteger(x)&&x>=0&&x<=255?x:0):[]};
     if(a.end&&a.end===s.current?.id&&s.current.file&&!s.paused){advance(s);save()}
     return {track:s.current?.file?s.current:null,paused:s.paused,volume:s.cfg.volume};
   }
@@ -268,7 +300,7 @@ function handle(a){
     if(a.type==='features'&&auto.session)auto.scheduleCheck(1000);
     if(a.type==='open'&&wasOpen!==s.cfg.open)announce(s.cfg.open?'Requests are open • '+s.cfg.alias+' to request a song.':'Requests are closed.','deskStatus');
     const approved=a.type==='approve'?s.ready.find(x=>x.id===a.id):null;
-    if(approved&&!approved.simulated)announce(described(approved)+' has been added to the queue.','added');
+    if(approved&&!approved.simulated)announce(described(approved)+' has been added to the queue.','added',approved.user);
     if(removed&&!removed.simulated)announce('Removed '+described(removed)+'.','removed');
     if(skipped&&!skipped.simulated)announce('Skipped '+described(skipped)+'.','skipped');
     if(a.type==='settings'&&!s.cfg.replies)bot.clearReplies();
@@ -281,7 +313,7 @@ function serve(port,privateMode){
  const origin=address(port);
  const app=http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');res.setHeader('Referrer-Policy','same-origin');res.setHeader('X-Content-Type-Options','nosniff');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self'"+(privateMode?" https://accounts.spotify.com https://api.spotify.com":""));
+  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; img-src 'self' https://i.scdn.co; style-src 'self' 'unsafe-inline'; connect-src 'self'"+(privateMode?" https://accounts.spotify.com https://api.spotify.com":""));
   const json=value=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(value))};
   if(req.headers.host!==origin.slice(7)||req.headers.origin&&req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'&&req.headers['sec-fetch-mode']!=='navigate'){res.writeHead(403);return res.end()}
   try{
@@ -299,11 +331,15 @@ function serve(port,privateMode){
       return json(auto.view());
     }
     if(req.method!=='GET'&&req.method!=='HEAD'){res.writeHead(403);return res.end()}
+    if(privateMode&&p==='/appearance.json')return json(s.look);
     if(!privateMode&&p==='/health')return json({app:'SkyQueue',version:'1.9'});
     if(!privateMode&&p==='/overlay.json'){
       if(!s.cfg.suite.music)return json({disabled:true,current:null,ready:[],color:s.cfg.accent,paused:true,open:false,alias:s.cfg.alias});
       const pick=x=>x?{title:x.title,user:s.cfg.showUser?x.user:'',local:!!x.file}:null;
-      return json({current:pick(s.current),ready:s.ready.slice(0,3).map(pick),color:s.cfg.accent,paused:s.paused,open:s.cfg.open,alias:s.cfg.alias});
+      return json({look:{mode:s.look.mode,radius:s.look.radius,eco:s.look.eco,quiet:s.look.quiet,glow:s.look.glow},
+       levels:s.current?.file&&!s.paused&&Date.now()-player.time<2000&&!s.look.eco?player.levels:[],
+       notice:s.look.alerts&&Date.now()-notice?.time<6000?{time:notice.time,user:s.cfg.showUser?notice.user:''}:null,
+       current:pick(s.current),ready:s.ready.slice(0,3).map(pick),color:s.cfg.accent,paused:s.paused,open:s.cfg.open,alias:s.cfg.alias});
     }
     if(!privateMode&&p==='/audio'&&s.cfg.suite.music)return audio(req,res,u.searchParams.get('file'));
     let file=p==='/'||privateMode&&p==='/callback'?'index.html':p.slice(1);
@@ -312,7 +348,7 @@ function serve(port,privateMode){
       res.setHeader('Content-Type','image/x-icon');return res.end(fs.readFileSync(path.join(root,'web',file)));
     }
     if(!/^[a-z]+\.(html|mjs|css)$/.test(file)){res.writeHead(404);return res.end()}
-    const dir=file==='style.css'?'web':privateMode?'private':'web';
+    const dir=['style.css','studio.css','palette.mjs'].includes(file)?'web':privateMode?'private':'web';
     const location=path.join(root,dir,file);
     if(!fs.existsSync(location)){res.writeHead(404);return res.end()}
     res.setHeader('Content-Type',types[path.extname(file)]);res.end(fs.readFileSync(location));

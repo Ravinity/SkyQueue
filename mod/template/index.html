@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SkyraStyles • Mod controls</title><link rel="stylesheet" href="/style.css">
-<div class="mast"><header><div class="brand"><div>SKYRASTYLES<small>SKYQUEUE  /  MODERATOR</small></div></div><span class="pill" id="status">Offline</span></header></div>
+<div class="mast"><header><div class="brand"><div>SkySuite<small>SKYRASTYLES  /  MODERATOR</small></div></div><span class="pill" id="status">Offline</span><button id="mode">Light mode</button></header></div>
 <main><section><h1>Moderator controls</h1><p>Each click sends a public command to SkyraStyles’ Twitch chat under your name. Check the reply before trying again.</p>
 <div class="row"><button class="primary" disabled data-cmd="!save">♡ Add to Library</button><button disabled data-cmd="!skip">Skip current</button><button disabled data-cmd="!remove">Remove latest</button></div>
 <div class="row"><button disabled data-cmd="!highlight start">Start highlight</button><button disabled data-cmd="!highlight stop">Stop highlight</button></div><p class="accent" id="message" role="status"></p></section>
@@ -7,5 +7,5 @@
 <label>Public Twitch Client ID<input id="client"></label>
 <div class="row"><button id="login" class="purple">Get Twitch code</button><button id="logout">Disconnect</button></div>
 <p><a hidden id="activate" target="_blank" rel="noreferrer">Activate on Twitch</a></p>
-<p>Only the channel owner and current moderators can use the buttons. The library button sends !save for the song playing in SkyraStyles’ private Spotify session.</p></section></main>
+<p>Only the channel owner and current moderators can use the buttons. The library button sends !save for the song playing in SkyraStyles’ private Spotify session.</p></section><section><details><summary>Help with moderator controls</summary><p>Get a Twitch code and sign in with your own moderator account. The channel must have the suite open. If a button does nothing, check the channel’s chat for a reply and ask the owner to check Mod permissions.</p><p>Use Start highlight at the beginning of a moment and Stop highlight at the end. These save markers for the streamer. Remove latest targets the most recent request, so check the queue first.</p></details></section></main>
 <script type="module" src="/ui.mjs"></script></html>

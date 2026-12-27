@@ -2,6 +2,8 @@
 const pages={
  '/suite.html':{
   Modules:[
+   ['themeButton','Theme editor','appearance custom color colours accent dark light oled animation low resource layout dashboard reorder'],
+   ['guideButton','Help guide','steps how to instructions troubleshoot getting started'],
    ['triggerfyre','TriggerFyre setup','triggerfire trigger fire fyre obs browser source effects shutdown instructions'],
    ['fx','TriggerFyre effects','triggerfire obs pause restore overlay'],
    ['source','OBS source name','triggerfire triggerfyre browser'],
@@ -70,6 +72,11 @@ function mount(){
  const input=box.firstElementChild,list=box.lastElementChild;
  let marked;
  function reveal(item){
+  if(['themeButton','guideButton'].includes(item.id)){
+   const launch=()=>document.getElementById(item.id)?.click();
+   if(document.documentElement.dataset.studio)launch();else window.addEventListener('studioReady',launch,{once:true});
+   return;
+  }
   const target=document.getElementById(item.id);if(!target)return;
   const tab=target.closest('.page');
   if(tab)document.querySelector('nav [data-tab="'+tab.id+'"]')?.click();

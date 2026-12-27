@@ -1,7 +1,8 @@
 import tempfile,os,subprocess
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 with sync_playwright() as play:
- browser=play.chromium.launch(channel='chrome',headless=True)
+ browser=play.chromium.launch(headless=True,**({'executable_path':os.environ['TEST_CHROME']} if os.environ.get('TEST_CHROME') else {'channel':'chrome'}))
  for channel,width in [('SkyraStyles',1280),('xAnomaLee',390)]:
   with tempfile.TemporaryDirectory() as temp:
    p=subprocess.Popen(['node','start.mjs'],cwd='build/'+channel+'/app',env={**os.environ,'SKY_TEST_DIR':temp},stdout=subprocess.PIPE)
@@ -51,8 +52,57 @@ with sync_playwright() as play:
     for page in [tab,suite,desk]:
      print(channel,page.url,page.evaluate('document.documentElement.scrollWidth'),width,flush=True)
     assert suite.evaluate('document.documentElement.scrollWidth')<=width+1
+    desk.wait_for_selector('#themeButton:enabled')
+    desk.click('#guideButton')
+    desk.fill('#helpPanel input','update')
+    cmd='!skyupdate' if channel=='SkyraStyles' else '!xanoupdate'
+    assert cmd+' force' in desk.inner_text('.articles')
+    desk.fill('#helpPanel input','raid')
+    assert 'auto-arm' in desk.inner_text('.articles')
+    desk.keyboard.press('Escape')
+    desk.goto('http://127.0.0.1:17841/')
+    desk.click('#themeButton')
+    desk.click('[data-mode-choice=light]')
+    desk.click('[aria-label="Move Spotify requests up"]')
+    desk.click('#look-eco')
+    desk.click('#saveLook')
+    desk.wait_for_selector('#appearance',state='hidden')
+    desk.reload()
+    desk.wait_for_selector('html[data-mode=light][data-eco=true]')
+    assert desk.locator('[data-widget=queue]').evaluate('x=>x.style.order')=='0'
+    desk.click('#themeButton')
+    desk.click('[data-mode-choice=oled]')
+    desk.keyboard.press('Escape')
+    desk.wait_for_selector('html[data-mode=light]')
+    desk.goto('http://127.0.0.1:17841/#obs')
+    desk.wait_for_selector('#previewBox .title')
+    desk.goto('http://127.0.0.1:17841/?dock')
+    desk.wait_for_selector('.dock #toggle')
+    assert not desk.is_visible('#tabs')
+    assert desk.evaluate('document.documentElement.scrollWidth')<=width+1
+    desk.goto(Path('dist/'+channel+'-Preview.html').resolve().as_uri())
+    desk.wait_for_selector('#themeButton:enabled')
+    assert desk.inner_text('#songName')=='Northern Lights'
+    assert desk.evaluate('document.documentElement.scrollWidth')<=width+1
+    desk.click('#guideButton')
+    desk.fill('#helpPanel input','request or cancel')
+    assert ('!ssr ' if channel=='SkyraStyles' else '!sr ') in desk.inner_text('.articles')
+    desk.keyboard.press('Escape')
     assert not errors,errors
     ctx.close()
    finally:
     p.terminate();p.wait(timeout=5)
+
+ # Capture only the offline demo, never a user's session or OAuth screens.
+ for name in ['SkyraStyles','xAnomaLee']:
+  page=browser.new_page(viewport={'width':1440,'height':950},reduced_motion='reduce')
+  page.goto(Path('dist/'+name+'-Preview.html').resolve().as_uri())
+  page.wait_for_selector('#themeButton:enabled')
+  for view in ['Desk','Theme','Guide']:
+   if view=='Theme':page.click('#themeButton')
+   if view=='Guide':
+    page.keyboard.press('Escape')
+    page.click('#guideButton')
+   page.screenshot(path='dist/'+name+'-'+view+'.png')
+  page.close()
  browser.close()

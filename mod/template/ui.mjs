@@ -1,5 +1,14 @@
 const $=id=>document.getElementById(id),buttons=[...document.querySelectorAll('[data-cmd]')];
 let busy=false;
+function mode(light){
+ document.documentElement.toggleAttribute('data-light',light);
+ $('mode').textContent=light?'Dark mode':'Light mode';
+}
+mode(localStorage['skyrastyles.mod.light']==='yes');
+$('mode').onclick=()=>{
+ const light=!document.documentElement.hasAttribute('data-light');mode(light);
+ localStorage['skyrastyles.mod.light']=light?'yes':'no';
+};
 $('client').value=localStorage.client||'';
 async function update(action,value){
  if(busy)return;

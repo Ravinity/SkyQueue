@@ -3,7 +3,7 @@
 <nav id="tabs"><button class="selected" data-tab="desk">Request desk</button><button data-tab="local">Local queue</button><button data-tab="rules">Limits &amp; filters</button><button data-tab="permissions">Mod permissions</button><button data-tab="extrasForm">Chat features</button><button data-tab="practice">Simulator</button><button data-tab="connect">Twitch</button><button data-tab="obs">OBS &amp; music</button><button data-tab="log">History</button></nav>
 <main>
 <div id="desk" class="page">
-<section id="spotHero">
+<section id="spotHero" data-widget="song">
 <div class="vinyl" aria-hidden="true"><div><img src="/skyqueue.ico" alt=""></div></div>
 <div class="trackInfo">
 <div class="kicker" id="nowLabel"></div>
@@ -21,14 +21,14 @@
 </section>
 <div id="controlStatus" role="status"></div>
 <div class="grid showGrid">
-<section class="requestList"><div class="spread"><div class="bar"><h2>Spotify requests</h2><span class="pill" id="waitingCount">0</span></div>
+<section class="requestList" data-widget="queue"><div class="spread"><div class="bar"><h2>Spotify requests</h2><span class="pill" id="waitingCount">0</span></div>
 <button id="removeSong" class="danger" title="Remove the latest request by submission time">Remove latest</button></div>
 <div id="liveRequests"></div>
 <div class="qfoot"><span id="queueNote"></span><span id="openState"></span></div>
 </section>
-<section class="requestFeed"><div class="spread"><h2>Chat activity</h2><code id="commandLabel"></code></div><div id="events"></div></section>
+<section class="requestFeed" data-widget="chat"><div class="spread"><h2>Chat activity</h2><code id="commandLabel"></code></div><div id="events"></div></section>
 </div>
-<section class="deviceBar spread"><div><strong id="queueTitle">Spotify auto-queue</strong><small id="autostatus"></small></div><div class="row"><button type="button" data-tab="rules">Track filters</button><a class="btn" href="http://127.0.0.1:17842/" target="_blank" rel="noreferrer">Private player</a><button id="disarm" class="danger">Stop auto-queue</button></div></section>
+<section class="deviceBar spread" data-widget="device"><div><strong id="queueTitle">Spotify auto-queue</strong><small id="autostatus"></small></div><div class="row"><button type="button" data-tab="rules">Track filters</button><a class="btn" href="http://127.0.0.1:17842/" target="_blank" rel="noreferrer">Private player</a><button id="disarm" class="danger">Stop auto-queue</button></div></section>
 </div>
 <div id="local" class="page" hidden>
 <section class="hero"><div class="disc"><svg class="sky" viewBox="0 0 94 62" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M91 5H34C9 5 7 34 28 34H64C76 34 75 48 62 48H9 M84 14H34C21 14 20 25 31 25H66C88 25 86 57 61 57H2" /></svg></div><div class="grow"><div id="current"></div><div class="row"><button class="primary" id="next">Start queue</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Stop</button></div></div></section>
@@ -105,7 +105,10 @@
 <p>Authorize chat read and send access on Twitch. Keep this screen private. Only the public ID is saved. Reconnect after restarting. Turn off duplicate bots that listen to the same command.</p></section>
 <section><h2>Chat commands</h2><div id="commands"></div><p>Replies are spaced out to reduce spam. Use Chat features to choose confirmations and commands. Skip and remove target Spotify when auto-queue is active. Save requires Spotify library permission.</p></section></div>
 <div class="page grid half" id="obs" hidden>
-<section><span class="kicker">Streaming PC only</span><h1>OBS sources</h1><p>In OBS choose Sources → + → Browser, leave Local file off and paste the desired URL. Add each source once. Reuse it across scenes.</p><div id="sources"></div><p>The visual overlays are silent. The two song panels hide when empty. Use a local recording to check placement and sound.</p></section>
+<section><span class="kicker">Streaming PC only</span><h1>OBS sources</h1><p>In OBS choose Sources → + → Browser, leave Local file off and paste the desired URL. Add each source once. Reuse it across scenes.</p><div class="stage"><div class="spread"><h2>Overlay preview</h2><select id="previewMode" aria-label="Overlay preview"><option value="status">Request status</option><option value="current">Current pick</option><option value="queue">Up next</option><option value="alert">Request alerts</option></select></div>
+<div class="monitor"><div id="previewBox" class="overlayCard"></div></div><small id="previewNote"></small></div>
+<div class="item"><strong>Private OBS dock</strong><p>In OBS, choose Docks → Custom Browser Docks. Paste this URL as a dock. Keep it off the broadcast.</p><button data-source="?dock">Copy dock URL</button></div>
+<div id="sources"></div><p>The visual overlays are silent. The two song panels hide when empty. Use a local recording to check placement and sound.</p></section>
 <section><span class="kicker">Optional audio</span><h2>Music folder</h2><p>Put cleared MP3, WAV, OGG or FLAC files in the music folder under Accounts → Music folder. Name them Artist - Title. Exact matches can be approved automatically by role.</p>
 <div class="row"><button id="scan">Rescan</button><button id="forget">Forget link matches</button></div><p id="library"></p>
 <label>Local player volume<input type="range" id="volume" min="0" max="100"></label><p id="player"></p>
@@ -113,4 +116,4 @@
 <div class="page" id="log" hidden><section><div class="spread"><h2>Session history</h2><div class="row"><button id="export">Export picks (.txt)</button><button class="danger" id="reset">New session</button></div></div><p id="summary"></p><div id="history"></div></section></div>
 </main>
 <dialog id="review"><form id="edit"><span class="kicker">Review request</span><h2 id="by"></h2><p id="raw" style="overflow-wrap:anywhere"></p><label>Title shown in OBS and chat<input id="title" maxlength="140"></label><label>Stream audio<select id="file"></select></label><label id="rem"><input id="remember" type="checkbox">Remember this match for future requests</label><p>With no file, this is a text-only chat pick. Approving makes the title public in the queue.</p><div class="row"><button class="primary">Approve</button><button type="button" id="cancel">Cancel</button></div><p id="editerr" role="alert"></p></form></dialog>
-<div id="toast" role="status"></div><script type="module" src="/desk.mjs"></script><script type="module" src="/settings.mjs"></script></body></html>
+<div id="toast" role="status"></div><script type="module" src="/desk.mjs"></script><script type="module" src="/settings.mjs"></script><link rel="stylesheet" href="/overlay.css"><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.mjs"></script></body></html>

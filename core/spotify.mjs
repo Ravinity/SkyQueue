@@ -105,7 +105,8 @@ export class AutoQueue {
    }
   }
   a.note='';
-  a.now={...details(t),track:t.id,progress:Math.max(0,Number(status.progress_ms)||0),paused:status.is_playing===false,at:Date.now()};
+  const cover=t.album?.images?.find(x=>/^https:\/\/i\.scdn\.co\/image\/[a-zA-Z0-9]+$/.test(x?.url)&&x.width>=200&&x.width<=500);
+  a.now={...details(t),...(cover&&/^[a-zA-Z0-9]{22}$/.test(t.id)?{cover:cover.url,link:'https://open.spotify.com/track/'+t.id}:{}),track:t.id,progress:Math.max(0,Number(status.progress_ms)||0),paused:status.is_playing===false,at:Date.now()};
  }
  snapshot(){
   const a=this.session, x=a?.now;

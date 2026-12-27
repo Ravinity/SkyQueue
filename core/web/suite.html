@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SkySuite • SkyraStyles</title><link rel="icon" href="/skyqueue.ico"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/suite.css"></head>
 <body><div class="mast"><header><div class="brand"><img alt="" class="sky" src="/skyqueue.ico"><div>SkySuite<small>SKYRASTYLES &nbsp; / &nbsp; 2.0</small></div></div>
-<div class="row"><a class="btn" href="/welcome.html">Accounts</a><a class="btn primary" href="/">Request desk →</a></div></header></div>
+<div class="row"><button id="themeButton" disabled>Theme editor</button><button id="guideButton" disabled>Help guide</button><a class="btn" href="/welcome.html">Accounts</a><a class="btn primary" href="/">Request desk →</a></div></header></div>
 <main><div class="spread lead"><div><span class="kicker">Stream controls</span><h1>Modules</h1></div><div class="row"><span id="account" class="pill">Connecting…</span><a class="btn" href="#changes">What’s new</a></div></div>
 <div role="status" id="notice">Loading settings…</div>
 <form id="options"><fieldset id="boards" disabled>
@@ -58,11 +58,11 @@
 <p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, then tries to reconnect Twitch and the active Spotify device. Requester tracking resets. Use <code>!skyupdate</code> to check the running version. With chat replies on, forced updates announce both versions before download and confirm the installed version after Twitch reconnects. The broadcaster always has both commands.</p>
 <div class="row"><button id="delegate" disabled>Allow Ravinity_</button><a href="/welcome.html#updates">Check locally →</a></div></section>
 <section id="changes"><span class="kicker">Release history</span><h2>What’s new</h2>
-<dl><dt>2.3.0</dt><dd>Save your OBS password once to arm outgoing raids automatically on each stream. New song requests skip local review by default.</dd><dt>2.2.0</dt><dd>Search settings across the app, follow the TriggerFyre setup guide and optionally end OBS streaming after an outgoing raid.</dd><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
+<dl><dt>3.0.0</dt><dd>A new request desk, live theme editor, searchable help, compact OBS dock and overlay previews. Open Theme editor to rearrange the desk.</dd><dt>2.3.0</dt><dd>Save your OBS password once to arm outgoing raids automatically on each stream. New song requests skip local review by default.</dd><dt>2.2.0</dt><dd>Search settings across the app, follow the TriggerFyre setup guide and optionally end OBS streaming after an outgoing raid.</dd><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
 <dt>1.10</dt><dd>Shared builds for two channels with separate identities, themes and updates.</dd>
 <dt>1&#46;9</dt><dd>Personalized !songcommands, command timers, artist cooldowns and alternate version checks.</dd>
 <dt>1.8</dt><dd>Individual moderator permissions and Simulator tests.</dd>
 <dt>1.7</dt><dd>Restricted commands to open and close requests.</dd>
 <dt>1.6</dt><dd>In-app updates and improved Spotify search and link checks.</dd>
 <dt>1.5</dt><dd>Request desk with playback, chat activity and queue controls.</dd></dl></section>
-</main><script type="module" src="/suite.mjs"></script><script type="module" src="/settings.mjs"></script></body></html>
+</main><script type="module" src="/suite.mjs"></script><script type="module" src="/settings.mjs"></script><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.mjs"></script></body></html>
