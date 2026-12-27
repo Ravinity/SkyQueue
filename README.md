@@ -13,6 +13,31 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## Settings search and outgoing raids in 2.2.0
+
+Search from Accounts, Modules or the request desk. Try `triggerfire`, `raid timer`
+or `cooldowns`. Results on other pages open in a new tab to preserve edits.
+
+To stop OBS streaming automatically when a raid sends viewers, sign in to
+Twitch, open Modules and search for **raid**. Enable **End stream after outgoing
+raid**. Save the OBS WebSocket port, enter the password and choose **Test OBS
+and arm**. Confirm the local OBS instance is for this channel. Wait for **Armed**.
+This works without enabling TriggerFyre. Use **Disarm** to cancel the automation.
+
+Twitch reports both countdown completion and Raid Now through the same
+[outgoing raid event](https://dev.twitch.tv/docs/eventsub/reference/channel/#channel-raid).
+Incoming or canceled raids do nothing. A missed or suppressed event leaves OBS
+running. Check the OBS status and stop manually if needed. The suite sends only
+the stream stop command. Check OBS settings for linked recording behavior.
+Arm again after a raid, restart, Twitch sign-in change or port change.
+
+## TriggerFyre setup
+
+[Connect TriggerFyre to OBS and test Pause and Restore](docs/TriggerFyre.md).
+In either edition, open **Accounts → Modules → TriggerFyre** for the steps.
+Pausing the overlay leaves Twitch channel point redemptions active.
+The same guide is included as `TriggerFyre.txt` in both ZIPs and in Extras.
+
 ## Update messages in 2.1.1
 
 | Channel | Check running version | Install and restart |

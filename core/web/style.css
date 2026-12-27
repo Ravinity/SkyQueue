@@ -115,3 +115,15 @@ button.primary,.btn.primary{background:linear-gradient(102deg,#ffb7dc,#ffbcaa)}
 #permTable input[type=number]{width:94px;cursor:text;font:inherit;font-size:14px;text-align:center;margin:0;height:36px;padding:6px}
 #permTable input[type=number]:invalid{border-color:#ff7b9f}
 #permTable td.defaultTime{color:var(--lilac);font-size:13px}
+
+.findSettings{position:relative;z-index:8;margin:0 0 18px;width:100%}
+.findSettings input{padding:11px 16px 11px 43px;border-radius:13px;background:var(--card);border-color:var(--line);font-size:16px}
+.findSettings input::placeholder{color:var(--dim)}
+.findSettings:before,.findSettings:after{content:"";position:absolute;pointer-events:none;color:var(--mint)}
+.findSettings:before{left:16px;top:14px;width:11px;height:11px;border:2px solid;border-radius:100%}
+.findSettings:after{left:28px;top:28px;width:7px;height:2px;background:currentColor;transform:rotate(45deg)}
+#settingMatches{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:45vh;overflow:auto;padding:9px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px #0007;border-radius:13px}
+#settingMatches a{display:flex;gap:12px;align-items:center;justify-content:space-between;color:var(--text);border-radius:8px;text-decoration:none;font-weight:600;padding:10px 12px}
+#settingMatches a:hover,#settingMatches a:focus{background:var(--ink);color:var(--mint)}
+#settingMatches small{margin:0;font-size:13px;text-align:right;font-weight:400;flex-shrink:0}
+.foundSetting{outline:2px solid var(--mint)!important;outline-offset:5px;border-radius:6px;scroll-margin:90px}

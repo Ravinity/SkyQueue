@@ -4,6 +4,20 @@ UPDATE FROM 1.6 THROUGH 1.10
 After your stream, choose Accounts > Check for updates > Update and restart.
 Confirm and sign back in. Use the ZIP instructions below for a manual update.
 
+SETTINGS SEARCH
+Use Search settings on Accounts, Modules or the request desk. Try TriggerFire,
+raid timer, or command cooldowns. Other pages open in a new tab.
+
+END STREAM AFTER OUTGOING RAID
+Sign into Twitch. In Modules search for raid and enable the switch.
+Use the OBS WebSocket settings in TriggerFyre.txt. The overlay is optional.
+Save your port, enter the OBS password and choose Test OBS and arm.
+Confirm the OBS instance belongs to this channel and wait for Armed.
+When Twitch sends viewers at zero or via Raid Now, the suite requests that
+OBS stop streaming. Incoming and canceled raids do nothing. If no outgoing
+event arrives, stop manually. Check OBS after every raid. Arm again after
+a raid, restart, port change or new Twitch login. Disarm cancels the automation.
+
 SKYSUITE MODULES
 Open Accounts > SkySuite modules to enable each tool. Music and SkyClips start on.
 Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over.
@@ -16,7 +30,8 @@ Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over
   Enable past broadcast storage. Publish the marked segment in Twitch Highlighter.
 • Voice uses !tts followed by text. Mods and the broadcaster by default. Test
   Windows audio before streaming. Check OBS audio routing and avoid double capture.
-• TriggerFyre pauses a dedicated OBS browser source only. It does not prevent
+• See TriggerFyre.txt for setup, a pre-stream test and troubleshooting.
+  TriggerFyre pauses a dedicated OBS browser source only. It does not prevent
   point spending or turn off external actions. In OBS enable WebSocket Server 5.4 or newer
   with authentication and Shutdown source when not visible on the browser source.
   Save the exact source name and port. Enter the OBS password and click Test.

@@ -36,10 +36,13 @@ def validate(dist):
             require(0<len(raw)<=24*1024*1024,'Invalid asset size')
             with ZipFile(io.BytesIO(raw)) as outer:
                 require(outer.testzip() is None,'Broken outer archive')
+                guide=outer.read('TriggerFyre.txt')
+                require(b'Shutdown source when not visible' in guide and b'Pause effects' in guide,'Incomplete TriggerFyre guide')
                 app=outer.read('Support/SkyQueue.zip')
                 require(digest(app)[7:] in outer.read(cmd).decode(),'Launcher checksum mismatch')
             with ZipFile(io.BytesIO(app)) as inner:
                 require(inner.testzip() is None,'Broken inner archive')
+                require(guide==inner.read('Extras/TriggerFyre.txt') and b'id="triggerfyre"' in inner.read('web/suite.html'),'Missing installed TriggerFyre guide')
                 require(not any(Path(n).name in ('session.json','installed.json','SkyQueue-IDs.json','.env') for n in inner.namelist()),'Private data found in archive')
                 require("bot.owner='"+login+"'" in inner.read('start.mjs').decode(),'Wrong broadcaster binding')
                 require("alias:'"+prefix+"'" in inner.read('engine.mjs').decode(),'Wrong command prefix')
@@ -76,6 +79,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkySuite and xAnomaSuite {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='2.2.0':
+        notes+='\n\n[TriggerFyre setup and troubleshooting](https://github.com/Ravinity/SkyQueue/blob/v2.2.0/docs/TriggerFyre.md) is also in Accounts → Modules → TriggerFyre and TriggerFyre.txt. Pause effects hides the OBS source. Twitch rewards remain active. Search settings from Accounts, Modules or the desk. Optional auto end stops the local OBS stream after Twitch confirms an outgoing raid. Arm before each stream.'
     if VERSION=='2.1.1':
         notes+='\n\nWith chat replies enabled, forced updates announce the running and target versions and confirm the installed version after Twitch reconnects. Use !skyupdate on SkySuite and !xanoupdate on xAnomaSuite. Append force to install. Older versions still use !skyupdate force for this upgrade.'
     if VERSION=='2.1.0':

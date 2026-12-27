@@ -4,14 +4,14 @@ import {Highlights} from './highlights.mjs';
 import {clean} from './engine.mjs';
 
 export function suiteDefaults(){
- return {revision:0,music:true,clips:true,voice:false,fx:false,
+ return {revision:0,music:true,clips:true,voice:false,fx:false,raidEnd:false,
   clipAudience:'all',clipDelay:30,voiceAudience:'mods',voiceDelay:15,volume:70,rate:0,
   source:'TriggerFyre',obsPort:4455,playlist:'',gap:0,blocked:''};
 }
 export function settings(old,input){
  const next={...old};
  if(!input||old.revision!==input.revision)throw Error('Settings changed. Reload this tab.');
- for(const key of ['music','clips','voice','fx']){
+ for(const key of ['music','clips','voice','fx','raidEnd']){
   if(typeof input[key]!=='boolean')throw Error('Invalid switch.');
   next[key]=input[key];
  }

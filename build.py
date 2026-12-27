@@ -134,6 +134,12 @@ def package(display,p):
     write(app/'Extras'/'SETUP.txt',setup_guide)
     ref=app/'Extras'/'Controls and reference.txt'
     write(ref,ref.read_text().replace('See page 2 of the setup guide.','See SETUP.txt.'))
+    # Ship a readable offline copy of the same guide as the repository.
+    guide_text=(ROOT/'docs'/'TriggerFyre.md').read_text(encoding='utf-8')
+    guide_text=re.sub(r'^#+ ', '',guide_text,flags=re.M).replace('**','')
+    guide_text=re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)',r'\1 (\2)',guide_text)
+    for folder in (bundle,app/'Extras'):
+        write(folder/'TriggerFyre.txt',guide_text)
     archive(app,support/'SkyQueue.zip')
     newhash=hashlib.sha256((support/'SkyQueue.zip').read_bytes()).hexdigest()
     ps=brand((ROOT/'updater.ps1').read_text(), 'updater.ps1',display,p).replace(BASEHASH,newhash).replace(BASEHASH[:10],newhash[:10])

@@ -1,5 +1,6 @@
 import {remoteHandler,resolveDelegate,isUpdate,completionNotice} from './remote.mjs';
 import {Modules,suiteDefaults,settings} from './modules.mjs';
+import {RaidWatcher} from './raid.mjs';
 import {control,connect} from './effects.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -89,6 +90,7 @@ const bot=new Twitch((w,msg,respond)=>{
 });
 bot.owner='skyrastyles';
 const modules=new Modules(s,bot,{save:dirty});
+const raids=new RaidWatcher(bot);
 let obsPassword='',fxBusy=false;
 async function effects(a){
  const m=s.cfg.suite;
@@ -157,6 +159,7 @@ function handle(a){
    if(fxBusy||s.fxRestore&&(!next.fx||next.source!==m.source||next.obsPort!==m.obsPort))throw Error('Restore TriggerFyre in the original OBS scene collection first.');
    s.cfg.suite=next;save();
    if(warning){s.cfg.suite=m;throw Error('Could not save settings.')}
+   if(!next.raidEnd||next.obsPort!==m.obsPort)raids.disarm();
    if(!next.fx||next.obsPort!==m.obsPort)obsPassword='';
    if(!next.music){auto.stop();welcome.clear();if(s.current?.file)s.paused=true}
    if(next.gap!==m.gap){s.observed=[];if(auto.session)auto.scheduleCheck(100)}
@@ -165,6 +168,12 @@ function handle(a){
    if(m.music&&!next.music||m.clips&&!next.clips||m.voice&&!next.voice)bot.clearReplies();
    save();return {ok:true,values:next};
   }
+  if(a.type==='armRaid'){
+   if(!m.raidEnd||a.confirm!==true)throw Error('Enable and confirm auto end stream first.');
+   const password=typeof a.password==='string'&&a.password?a.password:obsPassword;
+   return raids.arm(m.obsPort,password).then(()=>({message:'OBS checked. Wait for Armed before relying on auto end.'}));
+  }
+  if(a.type==='disarmRaid'){raids.disarm();return {ok:true}}
   if(a.type==='effects')return effects(a);
   if(a.type==='voiceStop'){modules.stopVoice();return {ok:true}}
   if(a.type==='voiceTest'){
@@ -172,7 +181,7 @@ function handle(a){
    if(modules.speech)throw Error('Voice is busy.');void modules.say('SkySuite voice check. You are ready.');return {ok:true};
   }
   if(!m.music&&['spotifyStart','retryDevice','inspectTrack','songControl','next','pause','approve','open'].includes(a.type))throw Error('Turn on Music in SkySuite.');
-  if(['quit','connect','disconnect'].includes(a.type)){modules.cancel();obsPassword=''}
+  if(['quit','connect','disconnect'].includes(a.type)){modules.cancel();raids.disarm();obsPassword=''}
 
   if(a.type==='permissions'){
     const prev=s.cfg.permissions;
@@ -214,7 +223,7 @@ function handle(a){
     return {track:s.current?.file?s.current:null,paused:s.paused,volume:s.cfg.volume};
   }
   if(a.type==='state'&&a.deskVisible)auto.observeDesk();
-  if(a.type==='state')return {...s,delegateId:undefined,delegated:!!s.delegateId,observed:undefined,fxRestore:!!s.fxRestore,modules:{...modules.status,clipReady:bot.scopes.includes('clips:edit')&&bot.view.status==='Connected'},updates:updateView(),auto:auto.view(),usage:undefined,recent:undefined,history:s.history.slice(0,60),historyCount:s.history.length,files,warning,events,twitch:bot.view,player:Date.now()-player.time<4500?player:null};
+  if(a.type==='state')return {...s,delegateId:undefined,delegated:!!s.delegateId,observed:undefined,fxRestore:!!s.fxRestore,modules:{...modules.status,raidStatus:raids.status,raidArmed:!!raids.session,clipReady:bot.scopes.includes('clips:edit')&&bot.view.status==='Connected'},updates:updateView(),auto:auto.view(),usage:undefined,recent:undefined,history:s.history.slice(0,60),historyCount:s.history.length,files,warning,events,twitch:bot.view,player:Date.now()-player.time<4500?player:null};
   if(a.type==='export')return [...s.history].reverse().concat(s.current||[],s.ready).map(x=>x.raw);
   if(a.type==='clearPractice'){practice=null;return {ok:true}}
   if(a.type==='inspectTrack'){

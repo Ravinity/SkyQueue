@@ -21,11 +21,28 @@
 <div class="sample"><code>!highlight start Perfect landing</code><span>Optional title</span><code>!highlight stop</code><span>End marker</span></div>
 <small id="markerState"></small><details><summary>Marked segments</summary><div id="markerLog"></div></details><details><summary>Recent clips</summary><div id="clipLog"></div></details></section>
 <section><label class="setting"><span><b>TriggerFyre</b><small>OBS &nbsp; · &nbsp; Effects control</small></span><input type="checkbox" role="switch" id="fx"></label>
-<p>Pause one dedicated browser source across OBS scenes. Restore only placements that were on. Twitch redemptions stay active.</p>
-<details><summary>Connect OBS once per session</summary><p>Use OBS WebSocket 5.4 or newer. In OBS, open Tools → WebSocket Server Settings. Enable the server and keep authentication on. In your TriggerFyre browser source properties check <b>Shutdown source when not visible</b>. Enter the exact name and port below, save, then test. Use the same PC.</p></details>
+<p>Pause one Browser source across OBS scenes. <strong>Viewers can still spend channel points.</strong> Pause the rewards in Twitch separately if needed.</p>
+<details id="triggerfyre"><summary>TriggerFyre setup and pre-stream test</summary>
+<ol>
+<li>On the OBS PC, open the <a href="https://overlays.thefyrewire.com/widgets/triggerfyre/" target="_blank" rel="noopener noreferrer">TriggerFyre dashboard</a> and copy your private overlay URL. Skip this step if the overlay already works.</li>
+<li>In OBS, go to <b>Sources → + → Browser</b>. Name it TriggerFyre and paste the URL in its properties. Enable <b>Shutdown source when not visible</b>. Use Add Existing to reuse it in other scenes.</li>
+<li>Open <b>Tools → WebSocket Server Settings</b> in OBS. Enable the server and keep authentication on. Use WebSocket 5.4 or newer. Find the password under Show Connect Info.</li>
+<li>Turn on this module. Enter the source name and port below (usually 4455), then select <b>Save settings</b>. Enter the OBS password and click <b>Test</b>. Check the placement count.</li>
+<li>With the source visible, click <b>Pause effects</b> and check that its eye icon turns off. Click <b>Restore</b> to bring back only previously enabled placements. Restore before editing scenes or switching collections.</li>
+</ol></details>
+<details><summary>Troubleshoot the connection or restore</summary>
+<p><b>Connection failed?</b> Run OBS on this PC and check the port. Re-enter the password after a restart or Twitch sign-in change.</p>
+<p><b>Missing source?</b> Enter the exact Browser source name, including spaces. Keep the overlay URL and password private.</p>
+<p><b>Still playing?</b> Look for separately named overlay copies. Test verifies the connection and source settings without playing an effect.</p>
+<p><b>Restore pending?</b> Return to the original scene collection and source, re-enter the password and click Restore. See TriggerFyre.txt in Extras for more help.</p></details>
 <div class="pair"><label>OBS source<input id="source" required maxlength="120"></label><label>WebSocket port<input id="obsPort" type="number" min="1024" max="65535" required></label></div>
 <label>OBS password<input id="secret" type="password" autocomplete="off" placeholder="Held in memory only"></label>
-<div class="row foot"><button type="button" id="test">Test</button><button type="button" class="purple" id="pause">Pause effects</button><button type="button" class="primary" id="restore">Restore effects</button></div><small id="fxState"></small></section>
+<div class="row foot"><button type="button" id="test">Test</button><button type="button" class="purple" id="pause">Pause effects</button><button type="button" class="primary" id="restore">Restore effects</button></div><small id="fxState"></small>
+<label class="setting"><span><b>End stream after outgoing raid</b><small>OBS &nbsp; · &nbsp; Independent of TriggerFyre</small></span><input type="checkbox" role="switch" id="raidEnd"></label>
+<p>When Twitch sends viewers at zero or you select <b>Raid Now</b>, stop the active stream in this OBS instance. Incoming and canceled raids do nothing.</p>
+<small>Sign in to Twitch. Save the OBS port above, enter the password and arm once per stream. If Twitch sends no raid event, stop OBS manually.</small>
+<div class="row foot"><button type="button" class="primary" id="armRaid">Test OBS and arm</button><button type="button" id="disarmRaid">Disarm</button></div>
+<small id="raidStatus" role="status"></small></section>
 <section><label class="setting"><span><b>Text to speech</b><small>Windows voice &nbsp; · &nbsp; !tts</small></span><input type="checkbox" role="switch" id="voice"></label>
 <p>Read chat aloud on the default Windows audio device. Test before going live and check the OBS mixer. Messages are limited to 180 characters.</p>
 <div class="pair"><label>Who can speak<select id="voiceAudience"></select></label><label>Channel delay (s)<input id="voiceDelay" type="number" min="0" max="3600" required></label>
@@ -39,11 +56,11 @@
 <p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, then tries to reconnect Twitch and the active Spotify device. Requester tracking resets. Use <code>!skyupdate</code> to check the running version. With chat replies on, forced updates announce both versions before download and confirm the installed version after Twitch reconnects. The broadcaster always has both commands.</p>
 <div class="row"><button id="delegate" disabled>Allow Ravinity_</button><a href="/welcome.html#updates">Check locally →</a></div></section>
 <section id="changes"><span class="kicker">Release history</span><h2>What’s new</h2>
-<dl><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
+<dl><dt>2.2.0</dt><dd>Search settings across the app, follow the TriggerFyre setup guide and optionally end OBS streaming after an outgoing raid.</dd><dt>2.1.1</dt><dd>Use !skyupdate for version checks. Forced updates announce start and completion in chat.</dd><dt>2.1.0</dt><dd>Clips start enabled. Chat confirms clip requests and links. Moderators can mark highlights. Future forced updates can reconnect active accounts.</dd><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
 <dt>1.10</dt><dd>Shared builds for two channels with separate identities, themes and updates.</dd>
 <dt>1&#46;9</dt><dd>Personalized !songcommands, command timers, artist cooldowns and alternate version checks.</dd>
 <dt>1.8</dt><dd>Individual moderator permissions and Simulator tests.</dd>
 <dt>1.7</dt><dd>Restricted commands to open and close requests.</dd>
 <dt>1.6</dt><dd>In-app updates and improved Spotify search and link checks.</dd>
 <dt>1.5</dt><dd>Request desk with playback, chat activity and queue controls.</dd></dl></section>
-</main><script type="module" src="/suite.mjs"></script></body></html>
+</main><script type="module" src="/suite.mjs"></script><script type="module" src="/settings.mjs"></script></body></html>
