@@ -15,7 +15,7 @@ const write=(file,o)=>fs.writeFileSync(file,JSON.stringify(o,null,2)+'\n',{flag:
 const digest=o=>createHash('sha256').update(JSON.stringify(o)).digest('hex').slice(0,24);
 const sourceTypes=/\.(mp4|mov|mkv|webm|m4v)$/i;
 const fingerprint=f=>{const z=fs.statSync(f);check(z.isFile(),'Regular file required.');return [fs.realpathSync(f),z.size,z.mtimeMs]};
-const version='3.3.0';
+const version='3.4.0';
 export function importPlan(plan,p,info){
  check(plan.creator===p.creator&&Array.isArray(plan.scenes)&&plan.scenes.length<=1000,'Invalid imported plan or creator.');
  const scenes=plan.scenes.map(a=>validScene(a,0,info.duration));
@@ -31,6 +31,7 @@ export async function produce(creator,source,root,opts={}){
   check(['vod','clip'].includes(kind)&&['off','series','ranking','discovery'].includes(story)&&
    Number.isInteger(shortLimit)&&shortLimit>=0&&shortLimit<=15&&Number.isInteger(minScore)&&minScore>=1&&minScore<=10&&['premise','dialogue','none'].includes(textMode),'Invalid editor settings.');
   if(opts.twitch.quick)p.quick=true;
+  if(shortLimit&&opts.twitch.references?.length&&!opts.plan)p.references=opts.twitch.references;
   p.shortLimit=kind==='clip'?Math.min(1,shortLimit):shortLimit;
   p.story=kind==='clip'?'off':story;p.minScore=minScore;p.textMode=textMode;
   if(info.height>info.width)p.cameraMode='full';
@@ -82,6 +83,7 @@ export async function produce(creator,source,root,opts={}){
   const items=render(file,work,p,plan,kept,info,opts.preview);
   check(digest(stamp)===digest(fingerprint(file)),'Recording changed during processing. Retry when it is closed.');
   const notes=[given?'Imported edit decisions.':'Local AI draft. Verify cuts and conclusions.',
+    p.references?'Top Shorts priority was on. Matched examples appear below.':'',
     p.quick&&plan.windows<plan.totalWindows?'Quick scan sampled '+plan.windows+' of '+plan.totalWindows+' windows. Use Find VODs & clips for a full pass.':'',
     opts.twitch?'Twitch '+(opts.twitch.kind==='clip'?'clip':'broadcast')+' · '+marks.length+' focus areas.':'',
     selection?'Local highlights · '+(selection.scope==='only'?'selected ranges only':'full recording')+' · '+marks.length+' focus · '+selection.skipped+' skip.':'',

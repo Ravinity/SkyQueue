@@ -5,10 +5,11 @@ import {execFile,fork} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {promisify} from 'node:util';
 import {catalogue,connected,canDownload,scope,owner,downloadClip,downloadVod,focusRanges,day,sourceLinks,resolveLinks} from './twitch-source.mjs';
+import {fit,snapshot,importAnalytics} from './learning.mjs';
 import {check,tidy} from './director.mjs';
 const run=promisify(execFile),base=path.dirname(fileURLToPath(import.meta.url));
 const regular=f=>fs.existsSync(f)&&fs.lstatSync(f).isFile();
-const defaults={access:false,watchClips:false,watchVods:false,shortLimit:4,minScore:7,story:'series',textMode:'premise',speech:false};
+const defaults={prioritize:true,access:false,watchClips:false,watchVods:false,shortLimit:4,minScore:7,story:'series',textMode:'premise',speech:false};
 const episodeID=k=>createHash('sha256').update(k).digest('hex').slice(0,14);
 const gig=1024**3;
 const jobKey=(row,quick=false)=>(quick?'shorts:':'')+row.kind+':'+row.id;
@@ -19,7 +20,8 @@ function sameMoment(a,b){
 }
 const usable=dir=>{const s=fs.statfsSync(dir);return s.bavail*s.bsize};
 function checked(p){
- check(p&&['access','watchClips','watchVods','speech'].every(k=>typeof p[k]==='boolean')&&
+ if(p&&p.prioritize===undefined)p={...p,prioritize:true};
+ check(p&&['prioritize','access','watchClips','watchVods','speech'].every(k=>typeof p[k]==='boolean')&&
  Number.isInteger(p.shortLimit)&&p.shortLimit>=0&&p.shortLimit<=15&&Number.isInteger(p.minScore)&&p.minScore>=1&&p.minScore<=10&&
  ['series','ranking','discovery','off'].includes(p.story)&&['premise','dialogue','none'].includes(p.textMode),'Check the editor settings.');
  check(p.shortLimit>0||p.story!=='off','Select at least one draft format.');
@@ -88,7 +90,8 @@ export class Editor{
  file(row){return path.join(this.sources,row.kind+'-'+(row.kind==='vod'?row.id:episodeID(jobKey(row)))+'.mp4')}
  view(){
   const {bot,db}=this;
-  return {connected:connected(bot),authorized:canDownload(bot),prefs:db.prefs,paused:db.paused,checking:!!this.scanning,
+  const learning={...snapshot,imported:Object.keys(db.analytics?.metrics||{}).length,source:db.analytics?.source};
+  return {learning,connected:connected(bot),authorized:canDownload(bot),prefs:db.prefs,paused:db.paused,checking:!!this.scanning,
    status:this.status,progress:this.progress,tools:this.health||null,items:this.rows.slice(0,3000),
    jobs:db.jobs.map(j=>({key:j.key,title:j.title,kind:j.kind,quick:!!j.quick,hintWarning:!!j.hintWarning,state:j.state,error:j.error,count:j.result?.count,review:!!j.result,source:path.basename(this.file(j))})).reverse()};
  }
@@ -197,7 +200,7 @@ export class Editor{
    check(this.free(this.home)>5*gig,'Leave at least 5 GB free for editing.');
    this.progress='Preparing local edit';
    const focus=job.focus.map(m=>({...m,end:Math.min(duration,m.end)})).filter(m=>m.end-m.start>=3);
-   const result=await this.render({home:this.home,file,focus,options:{kind:job.kind,quick:!!job.quick,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
+   const result=await this.render({home:this.home,file,focus,options:{references:prefs.prioritize&&prefs.shortLimit?fit(this.db.analytics):null,kind:job.kind,quick:!!job.quick,shortLimit:prefs.shortLimit,story:prefs.story,minScore:prefs.minScore,textMode:prefs.textMode,speech}},signal,s=>this.progress=tidy(s,120));
    check(/^[a-f0-9]{24}$/.test(result.id)&&Number.isInteger(result.count),'Invalid draft result.');
    job.result=result;job.state='done';job.error='';
   }catch(e){
@@ -215,6 +218,15 @@ export class Editor{
    const receipt=await this.fromLinks(a.links);
    if(this.background&&receipt.added)void this.process().catch(()=>{this.status='Check editor storage.'});
    return {...this.view(),receipt};
+  }
+  if(a.op==='analytics'||a.op==='forgetAnalytics'){
+   const previous=this.db;
+   const next={...db};
+   if(a.op==='analytics')next.analytics=importAnalytics(a.csv);
+   else delete next.analytics;
+   this.db=next;
+   try{this.save()}catch(error){this.db=previous;throw error}
+   return this.view();
   }
   if(a.op==='settings'){
    const p=checked(a.prefs);

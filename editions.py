@@ -66,7 +66,7 @@ const twitchScopes=()=> 'chat:read chat:edit'+editor.permission+''')
 
 def include_editor(app):
     folder=ROOT/'skyra'
-    for name in ['director.mjs','tracking.mjs','media.mjs','review.mjs','studio.mjs','speech.py','profiles/skyrastyles.json',
+    for name in ['director.mjs','learning.mjs','profiles/shorts.json','tracking.mjs','media.mjs','review.mjs','studio.mjs','speech.py','profiles/skyrastyles.json',
                  'council.mjs','COUNCIL.md','Shorts.html','Studio.html','highlights.mjs','editor.mjs','twitch-source.mjs','worker.mjs',
                  'web/editor.html','web/editor.mjs','web/editor.css']:
         target=(app if name.startswith('web/') else app/'skyra')/name

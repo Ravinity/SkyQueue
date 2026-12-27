@@ -61,6 +61,8 @@ def validate(dist):
                     require(title in inner.read('web/studio.mjs').decode(),'Wrong studio branding')
                     require((b'/editor.html' in inner.read('web/studio.mjs'))==sky,'Wrong navigation')
                     require(('web/editor.html' in inner.namelist())==sky,'Wrong editor access')
+                    for file in ('skyra/learning.mjs','skyra/profiles/shorts.json'):
+                        require((file in inner.namelist())==sky,'Wrong edition for Shorts references')
                     require(('skyra/worker.mjs' in inner.namelist())==sky,'Wrong editor worker')
                     require((b'editor.permission' in inner.read('start.mjs'))==sky,'Wrong Twitch scopes')
                     if not sky:
@@ -100,6 +102,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkyraStudio and XAnomaLee Studio {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='3.4.0':
+        notes+='\n\nSkyraStudio now gives matching Twitch moments priority using past Shorts. In Twitch edits, review each match or switch off Prioritize my top Shorts. Optional channel metrics stay on your PC. XAnomaLee Studio keeps its existing streaming tools. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.4.0/docs/Twitch-Edits.md)'
     if VERSION=='3.3.0':
         notes+='\n\nIn SkyraStudio, open Twitch edits, paste a public VOD or up to ten clip links and choose Make Shorts. Review the private drafts on your PC. XAnomaLee Studio keeps the shared streaming tools without AI editing. [Quick start](https://github.com/Ravinity/SkyQueue/blob/v3.3.0/docs/Twitch-Edits.md)'
     if VERSION=='3.2.0':

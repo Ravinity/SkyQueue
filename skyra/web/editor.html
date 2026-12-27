@@ -11,6 +11,7 @@
 <label for="links">SkyraStyles Twitch links</label>
 <textarea id="links" rows="2" maxlength="21000" placeholder="https://www.twitch.tv/videos/…" autocorrect="off" autocomplete="off" autocapitalize="none" spellcheck="false" required></textarea>
 <div class="spread"><small id="linkHint">Only strong moments make the cut.</small><button type="submit" id="make" class="primary" disabled>Make Shorts</button></div>
+<small id="priorityState"></small>
 <div id="receipt" role="status"></div>
 <small>Quick scan samples long VODs and prioritizes timestamps and viewer clips. The full VOD still downloads. Nothing posts to chat or social media.</small>
 </form>
@@ -37,6 +38,7 @@
 <section>
 <div class="spread"><h2>Automatic editing</h2><span class="pill" id="mode">Manual</span></div>
 <form id="preferences">
+<label class="setting"><span><b>Prioritize my top Shorts</b><small>Give strong Twitch moments a boost when they match a past hit. Your minimum score still applies.</small></span><input type="checkbox" id="prioritize"></label>
 <label class="setting"><span><b>Allow clip downloads</b><small>Save, then sign in again in Accounts. Twitch calls this permission “Manage clips”. The editor only reads clips.</small></span><input type="checkbox" id="access"></label>
 <label class="setting"><span>New clips → Shorts</span><input type="checkbox" id="watchClips"></label>
 <label class="setting"><span>Finished public VODs → drafts</span><input type="checkbox" id="watchVods"></label>
@@ -48,7 +50,19 @@
 <label>On-screen text<select id="textMode"><option value="premise">Opening premise</option><option value="dialogue">Timed speech</option><option value="none">No added text</option></select></label></div>
 <label class="setting"><span>Local speech recognition<small>Requires the optional Whisper setup below. A matching SRT file takes priority.</small></span><input type="checkbox" id="speech"></label>
 <div class="spread"><span id="saved" role="status"></span><button type="submit" class="primary">Save settings</button></div>
-</form></section>
+</form>
+<details id="metrics">
+<summary>Shorts performance · optional</summary>
+<p id="snapshot"></p>
+<p>For a closer match, export a Shorts table from YouTube Studio. Pick one date range for all rows. Include Content and Engaged views or Views.</p>
+<small>Optional columns include Stayed to watch (%), Average percentage viewed (%) and Shares. Use an English CSV with at least five eligible Shorts, including a reference hit. The app saves only matching IDs and numbers on this PC.</small>
+<label for="tableFile">Shorts table (.csv)</label>
+<input id="tableFile" type="file" accept=".csv,text/csv">
+<div class="row"><button id="loadMetrics" type="button" disabled>Use this CSV</button><button id="clearMetrics" type="button" hidden>Remove imported data</button></div>
+<p id="metricStatus" role="status"></p>
+<small>Import replaces the previous numbers. Remove imported data to return to public views. Choose Edit again to update an existing draft.</small>
+</details>
+</section>
 <section><div class="spread"><h2>Editing tools</h2><button data-op="tools">Check tools</button></div>
 <p id="tools">Run this check before your first edit.</p>
 <details><summary>First-time setup</summary><ol>

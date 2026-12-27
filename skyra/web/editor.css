@@ -37,3 +37,8 @@
 #editor #linkHint{flex:1 1 160px}
 #editor #message:empty{display:none}
 @media(max-width:500px){#editor #make{width:100%}#editor #links{font-size:16px}}
+#editor #priorityState,#editor #metricStatus{color:var(--mint)}
+#editor #metrics{border-top:1px solid var(--line);padding-top:18px;margin-bottom:0}
+#editor #metrics .row{display:flex;flex-wrap:wrap;gap:12px}
+#editor #tableFile{font-size:14px;margin:8px 0 10px}
+#editor #metrics label{display:block;margin-top:16px}

@@ -13,6 +13,10 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## What changed in 3.4
+
+**SkyraStudio on Windows** gives extra weight to strong Twitch moments that resemble Skyra’s high-performing Shorts. Open **Twitch edits** and choose **Make Shorts** as usual. Look for **Why this Short** in Review. [How to change priority or add a private analytics export](docs/Twitch-Edits.md#prioritize-my-top-shorts).
+
 ## What changed in 3.3
 
 **SkyraStudio on Windows** now accepts Twitch share links in **Twitch edits**. Paste one finished public VOD or up to ten clip links and choose **Make Shorts**. Check the queue and open **Review** for the private MP4s. [First-time setup and the full scan option](docs/Twitch-Edits.md).

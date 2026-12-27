@@ -70,6 +70,13 @@ function draw(){
   for(const [k,v] of Object.entries(s.prefs))if(typeof v==='boolean')el(k).checked=v;else el(k).value=v;
   initialized=true;
  }
+ if(s.learning){
+  const {total,asOf,eligible,references,imported,source}=s.learning;
+  txt('priorityState',s.prefs.prioritize?'Top Shorts priority on · '+references+' reference hits'+(imported?' · local metrics applied':''):'Top Shorts priority off');
+  txt('snapshot',total+' public Shorts as of '+asOf+' · '+eligible+' compared · '+references+' reviewed hits. '+(imported?imported+' local rows using '+source+'.':'Using public views.'));
+  el('clearMetrics').hidden=!imported;
+  el('loadMetrics').disabled=busy||!el('tableFile').files.length;
+ }
  if(s.prefs.access&&!s.authorized&&!el('saved').textContent)txt('saved','Connect in Accounts to approve downloads.');
  txt('connection',s.connected?'SkyraStyles · Accounts':'Sign in with Twitch →');
  txt('syncState',s.checking?'Looking on Twitch…':s.status);
@@ -107,9 +114,13 @@ async function send(op,values={}){
    parts.push(state.paused?'Select Resume queue to start.':'Check Draft queue below. Choose Review when ready.');
    txt('receipt',parts.join(' '));el('links').value='';
   }
+  if(op==='analytics'||op==='forgetAnalytics'){
+   txt('metricStatus',op==='analytics'?state.learning.imported+' matching Shorts saved on this PC.':'Imported numbers removed.');
+   el('tableFile').value='';
+  }
   if(op==='queue'||op==='sync'){chosen.clear();limit=30;lastList=''}
   if(op==='settings')txt('saved',state.prefs.access&&!state.authorized?'Saved. Sign in again in Accounts to allow downloads.':'Saved');
- }catch(e){if(id===order){if(op==='links')txt('receipt','');txt('message',e.message)}}
+ }catch(e){if(id===order){if(op==='links')txt('receipt','');txt(['analytics','forgetAnalytics'].includes(op)?'metricStatus':'message',e.message)}}
  finally{if(id===order){busy=false;if(op==='links'){el('links').readOnly=false;txt('make','Make Shorts')}if(state)draw()}}
 }
 el('links').oninput=()=>{txt('receipt','');txt('message','');updateLinks()};
@@ -120,6 +131,18 @@ el('preferences').onsubmit=e=>{
  send('settings',{prefs});
 };
 el('preferences').oninput=()=>txt('saved','Unsaved changes');
+el('tableFile').onchange=()=>{txt('metricStatus','');el('loadMetrics').disabled=!el('tableFile').files.length};
+el('loadMetrics').onclick=async()=>{
+ const file=el('tableFile').files[0];
+ if(!file||busy)return;
+ try{
+  if(file.size>200000)throw Error();
+  const csv=await file.text();
+  if(JSON.stringify(csv).length>98000)throw Error();
+  await send('analytics',{csv});
+ }catch{txt('metricStatus','Choose a smaller CSV. Keep only the Shorts rows and the columns listed above.')}
+};
+el('clearMetrics').onclick=()=>send('forgetAnalytics');
 el('until').max=new Date().toISOString().slice(0,10);
 el('sync').onclick=()=>send('sync',{days:Number(el('days').value),end:el('until').value});
 for(const k of ['kind','query'])el(k).oninput=()=>{limit=30;if(state)drawList()};

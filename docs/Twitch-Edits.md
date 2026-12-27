@@ -13,6 +13,27 @@
 4. Restart Windows, open Ollama and SkyraStudio, then open Twitch edits. Choose Check tools. Only public VOD imports need yt-dlp.
 5. For clips, check Allow clip downloads and Save settings before signing in. In Accounts sign in with Twitch as SkyraStyles. If you were already connected, disconnect accounts outside a stream and sign in again. Reconnect Spotify if needed. Your Twitch public Client ID stays in the app. Never enter a secret. Review the permissions on Twitch.
 
+## Prioritize my top Shorts
+
+1. Open **Twitch edits**. Priority starts on. Paste a Twitch link and choose **Make Shorts**.
+2. In **Draft queue**, open **Review**. **Why this Short** links a matched moment to one of Skyra’s public hits. Watch the setup and payoff together. Unmatched moments can still qualify.
+3. To compare the original ranking, clear **Prioritize my top Shorts** under **Automatic editing**, choose **Save settings**, then **Edit again**. Existing files stay on the PC.
+
+**Optional private analytics**
+
+1. In YouTube Studio, open Analytics and Advanced mode. Filter for Shorts and use the Content breakdown. Pick a date range covering the reference videos. Export the table as a CSV and unzip it first.
+2. Keep **Content** (video ID) and **Engaged views** or **Views**. For a better comparison, include **Average percentage viewed (%)**, **Stayed to watch (%)** and **Shares** if available. Use English column names and one row per video.
+3. Open **Twitch edits → Automatic editing → Shorts performance**. Choose the table CSV, then **Use this CSV**. Check the matched count. An import replaces the previous numbers. Use **Remove imported data** to restore the public comparison.
+4. Choose **Edit again** to apply changes to an old job. You can delete the original CSV separately. Studio keeps matching IDs and numbers in its local editor settings. Imports never go into the prompt, the Council, chat or an overlay.
+
+**How priority works**
+
+The December 27, 2026 snapshot contains public YouTube views, upload dates and durations from SkyraStyles. The editor skips posts under seven days old at capture and a likely duplicate. It compares each reviewed example with the median of 20 nearby uploads. A reference needs at least three times that median. This comparison cannot separate editing from topic, exposure time or changes in view counting.
+
+The scan and the closer review must agree on an observable pattern such as a false victory, a reveal or a comparison. The closest example gets more influence for stronger relative performance and similar timing. The bonus is capped at 1.2 points after the minimum score check. It never forces a duration. A closer review may check up to two more candidates. The longer story uses the original scores.
+
+A private export needs five eligible matches with positive counts including a reference hit. Engaged views take precedence where supplied. For matched examples the editor blends in the relative ranks of views, available watch percentages and shares per view within that table. Sparse reports count less. The blend is capped at half the example weight calculation. This is local example-based ranking. The underlying video model stays unchanged. No result guarantees future reach.
+
 ## Make Shorts from a Twitch link
 
 1. Copy a Twitch link to a finished, public SkyraStyles broadcast. Or copy one to ten of her clip links.

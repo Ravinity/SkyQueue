@@ -1,0 +1,170 @@
+// Skyra's public Shorts snapshot. Only reviewed examples describe an edit.
+// Unlabelled uploads are still important as comparisons for the view counts.
+import {readFileSync} from 'node:fs';
+const data=JSON.parse(readFileSync(new URL('./profiles/shorts.json',import.meta.url)));
+if(data.creator!=='skyrastyles')throw Error('Wrong Shorts profile.');
+const cutoff=Date.parse(data.asOf)-7*86400000;
+const entries=data.rows.map(([id,video,date,seconds,views])=>({id,video,time:Date.parse(date),seconds,views}));
+// S92 appears to repeat S134. Keep one example of the same moment.
+const mature=entries.filter(x=>x.id!=='S92'&&x.time<=cutoff&&Number.isSafeInteger(x.views)&&x.views>=0);
+const byVideo=new Map(mature.map(x=>[x.video,x]));
+const examples={
+ S134:['reversal','Apparent victory gives way to a second threat'],
+ S131:['reversal','An easy route turns dangerous'],
+ S130:['reversal','Confidence disappears during the boss fight'],
+ S52:['reveal','A sudden game screen change lands before the facecam reaction'],
+ S51:['reveal','An unexpected visual detail becomes the joke'],
+ S04:['reveal','A small customization detail gets a big response'],
+ S80:['reveal','First diamonds appear before the celebration'],
+ S49:['contrast','A map gives a sense of scale'],
+ S101:['contrast','Two game maps show the difference'],
+ S187:['question','A hypothetical matchup leads into footage for the audience to judge'],
+ S249:['defeat','The fight ends on the squad elimination screen'],
+ S246:['defeat','The escape attempt ends in a knockout and a reaction'],
+ S252:['defeat','A firefight leads to a team wipe and laughter'],
+ S226:['mishap','A platform glitch interrupts the climb and the attempt ends'],
+ S225:['mishap','An encounter with a dragon leads to a long fall'],
+ S19:['mishap','An NPC collision sets off a sequence of crashes'],
+ S158:['finish','The puzzle intensifies just before the final outcome'],
+ S211:['finish','The fight stays on screen through the boss defeat'],
+ S213:['finish','The parachute approach leads to the landing and result screen'],
+ S100:['question','A console question plays over relevant footage'],
+ S25:['anticipation','A countdown reaches the first playable moment'],
+ S82:['anticipation','Waiting out the first night'],
+ S79:['mishap','A first death interrupts the action'],
+ S135:['mishap','A boss ends the attempt in seconds'],
+ S20:['mishap','A driving incident escalates'],
+ S11:['mishap','An attempted rescue backfires twice'],
+ S21:['demonstration','A location tip leads from map to rare car']
+};
+const guidance={
+ reversal:'Show why she thinks it is over, then the reversal and her response.',
+ reveal:'Show the discovery or unexpected screen change before the reaction.',
+ contrast:'Keep both sides of a comparison readable. Show the difference.',
+ question:'Keep the actual question with visual evidence. Never invent an answer.',
+ anticipation:'Show a specific countdown or wait, then what actually arrives.',
+ defeat:'Keep the decisive move, visible loss and response. A near miss alone is insufficient.',
+ finish:'Show the last obstacle, how it was overcome and clear evidence of success.',
+ mishap:'Keep the triggering action and the last consequence before cutting away.',
+ demonstration:'Connect the tip or location to a visible result.'
+};
+export const patterns=[...Object.keys(guidance),'other'];
+function median(values){
+ const a=values.sort((x,y)=>x-y),mid=Math.floor(a.length/2);
+ return a.length%2?a[mid]:(a[mid-1]+a[mid])/2;
+}
+const clamp=x=>Math.max(0,Math.min(1,x));
+// Compare against other uploads near the publication date. Avoid comparing raw totals
+// across years. A logarithmic cap limits the influence of a single blockbuster.
+function publicExamples(){
+ const refs=[];
+ for(const r of mature){
+  if(!examples[r.id])continue;
+  const peers=mature.filter(x=>x!==r).sort((a,b)=>Math.abs(a.time-r.time)-Math.abs(b.time-r.time)).slice(0,20);
+  if(peers.length<10)continue;
+  const lift=r.views/Math.max(1,median(peers.map(x=>x.views)));
+  if(lift<3)continue;
+  const [pattern,reason]=examples[r.id];
+  refs.push({id:r.id,video:r.video,seconds:r.seconds,pattern,reason,weight:clamp(Math.log2(lift)/8)});
+ }
+ return refs;
+}
+const anchors=publicExamples();
+export const snapshot={asOf:data.asOf,total:entries.length,eligible:mature.length,references:anchors.length};
+
+// Parse comma-separated YouTube Studio table data. Discard titles, totals, arbitrary
+// text and unknown IDs before persisting anything. Do not evaluate spreadsheet cells.
+function table(csv){
+ if(typeof csv!=='string'||!csv.length||JSON.stringify(csv).length>98000)throw Error('Choose a smaller Shorts table CSV.');
+ const rows=[];let row=[],cell='',quoted=false,closed=false;
+ csv=csv.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n')+'\n';
+ for(let i=0;i<csv.length;i++){
+  const c=csv[i];
+  if(quoted){
+   if(c!=='"')cell+=c;
+   else if(csv[i+1]==='"'){cell+='"';i++}
+   else {quoted=false;closed=true}
+  }else if(c===','||c==='\n'){
+   row.push(cell.trim());cell='';closed=false;
+   if(c==='\n'){if(row.some(Boolean))rows.push(row);row=[]}
+  }else if(closed||c==='"'&&cell)throw Error('Invalid quoted CSV field.');
+  else if(c==='"')quoted=true;
+  else cell+=c;
+ }
+ if(quoted||rows.length<2)throw Error('Choose the unzipped table CSV.');
+ return rows;
+}
+function value(text,limit,integer=false){
+ if(!text||text==='-'||text==='—')return null;
+ const raw=integer?text:text.replace(/%$/,'');
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw))throw Error('Use English numbers in the Shorts CSV.');
+ const n=Number(raw.replaceAll(',',''));
+ if(n>limit||integer&&!Number.isSafeInteger(n))throw Error('Check the numbers in the Shorts CSV.');
+ return n;
+}
+export function importAnalytics(csv){
+ const [header,...rows]=table(csv),keys=header.map(s=>s.toLowerCase());
+ const col=(...names)=>{
+  const found=keys.flatMap((k,i)=>names.includes(k)?[i]:[]);
+  if(found.length>1)throw Error('Use one column for each metric.');
+  return found[0]??-1;
+ };
+ const id=col('content','video id'),engaged=col('engaged views'),views=engaged>=0?engaged:col('views');
+ if(id<0||views<0)throw Error('Include Content or Video ID and Engaged views or Views.');
+ const av=col('average percentage viewed (%)','average percentage viewed'),stay=col('stayed to watch (%)','stayed to watch'),shares=col('shares');
+ const metrics={},seen=new Set();
+ for(const row of rows){
+  const r=byVideo.get(row[id]);if(!r)continue;
+  if(seen.has(r.id)||row.length!==keys.length)throw Error('Use one complete row per Short.');
+  seen.add(r.id);
+  const n=value(row[views],1e12,true);
+  if(!n)continue;
+  metrics[r.id]={views:n,watch:value(row[av],10000),stay:value(row[stay],100),shares:value(row[shares],1e12,true)};
+ }
+ if(Object.keys(metrics).length<5||!anchors.some(r=>metrics[r.id]))throw Error('Include at least five eligible Skyra Shorts with views, including a reference hit. Try a longer date range.');
+ return {source:engaged>=0?'engaged views':'views',metrics};
+}
+
+// Keep unlike metrics separate. Compare each signal only within the same export.
+// Ranks use midpoints for ties. Missing values add no evidence.
+export function fit(analytics){
+ const rows=Object.values(analytics?.metrics||{});
+ const measures=[x=>x.views,x=>x.watch,x=>x.stay,x=>x.shares==null?null:x.shares/x.views];
+ const weighted=anchors.map(a=>{
+  const m=analytics?.metrics?.[a.id];
+  if(!m||rows.length<5)return {...a};
+  const ranks=[];
+  for(const get of measures){
+   const v=get(m),pool=rows.map(get).filter(Number.isFinite);
+   if(!Number.isFinite(v)||pool.length<5)continue;
+   const less=pool.filter(x=>x<v).length,greater=pool.filter(x=>x>v).length;
+   if(less+greater)ranks.push(.5+.5*(less-greater)/(pool.length-1));
+  }
+  if(!ranks.length)return {...a};
+  const strength=.5*Math.min(1,rows.length/20)*Math.min(1,m.views/100);
+  const observation=ranks.reduce((sum,x)=>sum+x,0)/ranks.length;
+  return {...a,weight:(1-strength)*a.weight+strength*observation};
+ });
+ return weighted.sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id));
+}
+export function instructions(refs){
+ if(!refs?.length)return '';
+ const active=[...new Set(refs.map(r=>r.pattern))];
+ return 'For Shorts only, label the visible structure using these examples in priority order. Use other if unclear or unrelated. Never invent a match, insert or duration. Score the event on its own merits.\n'+
+  active.map(k=>k+' — '+guidance[k]).join('\n')+'\n';
+}
+// Weighted nearest example. Duration gently favors similar pacing within the same
+// structure. A match never changes the original threshold, cut times or long edit.
+export function match(v,refs){
+ if(!v.short||!v.pattern||!refs?.length||v.pattern==='other')return null;
+ let best=null;
+ for(const r of refs){
+  if(r.pattern!==v.pattern)continue;
+  const ratio=Math.min(v.end-v.start,r.seconds)/Math.max(v.end-v.start,r.seconds);
+  // Relative lengths keep a two-second difference more meaningful for a short gag.
+  const timing=Math.exp(-.5*(Math.log(ratio)/.17)**2);
+  const bonus=1.2*(.3+.7*r.weight)*(.4+.6*timing);
+  if(!best||bonus>best.bonus)best={id:r.id,video:r.video,reason:r.reason,bonus};
+ }
+ return best;
+}

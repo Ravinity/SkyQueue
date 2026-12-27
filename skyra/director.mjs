@@ -1,5 +1,6 @@
 // Creator-specific planning. Provider output is data only and is verified again before rendering.
 import path from 'node:path';
+import {match,patterns,instructions} from './learning.mjs';
 import {readFileSync} from 'node:fs';
 export function check(ok,message){if(!ok)throw Error(message)}
 export const channels=Object.freeze(['skyrastyles']);
@@ -26,6 +27,11 @@ const scene=obj({start:num,payoff:num,end:num,score:{type:'integer',minimum:1,ma
 const scanSchema=obj({scenes:list(scene,4)});
 const roles=['intro','complete','reason','choice','recap','outro','other'];
 const rankingSchema=obj({scenes:list(obj({...scene.properties,role:{type:'string',enum:roles},subject:string}),4)});
+function withPattern(schema,enabled){
+ if(!enabled)return schema;
+ const items=schema.properties.scenes.items;
+ return obj({scenes:list(obj({...items.properties,pattern:{type:'string',enum:patterns}}),4)});
+}
 const rankInstructions='For ranking footage only, label an introduction or tier criteria intro, a reason with confirmed choice complete, an unfinished explanation reason, its following confirmed final placement choice, a final board discussion recap, a recorded end card outro. Mark everything else other. Use the same short subject name throughout an explanation and its placement. A cursor hover or initial drag is not a confirmed choice. A spoken final choice counts even without a visible drag. Preserve corrections. Never infer the rank from pointer movement.';
 const storySchema=obj({title:string,goal:string,result:string,ids:list({type:'integer'},80)});
 export async function askLocal(p,instructions,schema,jpeg,transport=fetch){
@@ -47,6 +53,7 @@ export function validScene(v,lo,hi){
  if(!v||![v.start,v.payoff,v.end].every(Number.isFinite)||v.start<lo||v.end>hi||v.start>=v.payoff||v.payoff>=v.end||v.end-v.start<3||!Number.isInteger(v.score)||v.score<1||v.score>10)return null;
  const o={start:v.start,end:v.end,payoff:v.payoff,score:v.score,short:v.short===true,story:v.story===true,focus:['context','camera','game'].includes(v.focus)?v.focus:'context'};
  for(const key of ['premise','change','reaction','hook','event'])o[key]=tidy(v[key],key==='hook'?58:100);
+ if(patterns.includes(v.pattern))o.pattern=v.pattern;
  if(roles.includes(v.role)){o.role=v.role;o.subject=tidy(v.subject,60)}
  if(!o.change||!o.premise||!o.event||(!o.short&&!o.story))return null;
  if(o.short&&(!o.reaction||!normal(o.hook)||weakHook(o.hook)||weakChange(o.change)))o.short=false;
@@ -56,7 +63,10 @@ const overlap=(a,b)=>Math.max(0,Math.min(a.end,b.end)-Math.max(a.start,b.start))
 const key=s=>s.toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
 export function selectShorts(scenes,p){
  const out=[];
- for(const v of scenes.filter(a=>a.short&&a.score>=p.minScore&&a.end-a.start<=60).sort((a,b)=>b.score-a.score||a.start-b.start)){
+ const candidates=scenes.filter(a=>a.short&&a.score>=p.minScore&&a.end-a.start<=60)
+  .map(v=>({v,priority:v.score+(match(v,p.references)?.bonus??0)}));
+ candidates.sort((a,b)=>b.priority-a.priority||a.v.start-b.v.start);
+ for(const {v} of candidates){
   if(out.length>=p.shortLimit)break;
   if(out.some(x=>overlap(x,v)>0||key(x.event)===key(v.event)||key(x.hook)===key(v.hook)||Math.abs(x.payoff-v.payoff)<8))continue;
   out.push(v);
@@ -129,15 +139,18 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
  const briefs=p.briefs.filter(b=>b.aspect==='9:16'||(p.story!=='off'&&b.format===({series:'Series episode',discovery:'Full reaction',ranking:'Ranking commentary'})[p.story])).map(b=>b.format+' • '+b.proposed_length+' • '+b.brief).join('\n');
  const goals='Creator '+p.creator+'. '+briefs+'\nOperator notes: '+p.notes.map(a=>tidy(a,280)).join(' ')+'\n';
  const ranking=p.story==='ranking';
+ const guide=p.shortLimit?instructions(p.references):'';
+ const scan=withPattern(ranking?rankingSchema:scanSchema,guide);
+ const recheck=withPattern(scanSchema,guide);
  const windows=scanWindows(p,spans,marks);
  const all=p.quick?batchWindows(windows,marks,changes):windows;
  const usable=cues.filter(x=>spans.some(([a,b])=>x.start>=a&&x.end<=b));
  for(const [i,{lo,hi,step,a,b}] of all.entries()){
   progress((p.quick?'Checking sample ':'Window ')+(i+1)+' of '+all.length);
   const context={marks:marks.filter(x=>x.end>lo&&x.start<hi).slice(0,10),dialogue:usable.filter(x=>x.start>=a&&x.end<=b&&x.end>lo-20&&x.start<hi+10).slice(0,60)};
-  const instruction=goals+(ranking?rankInstructions+' ':'')+'Study this 6-column contact sheet in reading order. First image is at '+lo+' seconds. One frame every '+step.toFixed(5)+' seconds. Ignore blank padding. All timestamps MUST be absolute seconds from '+lo+' to '+hi+'. '+
+  const instruction=goals+guide+(ranking?rankInstructions+' ':'')+'Study this 6-column contact sheet in reading order. First image is at '+lo+' seconds. One frame every '+step.toFixed(5)+' seconds. Ignore blank padding. All timestamps MUST be absolute seconds from '+lo+' to '+hi+'. '+
    'Give marked moments extra attention, but never assume the title proves what happened. Find up to 4 events. A short needs an observable setup, change and payoff with reaction. Do not rank by shouting, OMG, chat commands or hype alone. Include visual comedy without speech. Name the event consistently across windows. Use a short concrete premise with light punctuation, no generic exclamation. Name the action, discovery or question. Use first person only when natural. For a question clip, keep the actual question and relevant demonstration, never invent an answer. Name what changed in the world separately from Skyra’s reaction. For story, also preserve quieter goal, decision, progress and outcome clips. Decline weak leads with an empty scenes array. Score 1 to 10. Choose camera for a meaningful facial reaction after the reveal, game for an action with a small facecam, or context to keep the original composition. '+JSON.stringify(context);
-  const answer=await ask(p,instruction,ranking?rankingSchema:scanSchema,await sheet(lo,hi,step));
+  const answer=await ask(p,instruction,scan,await sheet(lo,hi,step));
   check(Array.isArray(answer?.scenes)&&answer.scenes.length<=4,'Malformed scan.');
   for(const raw of answer.scenes){const s=validScene(raw,lo,hi);if(s)candidates.push(s)}
  }
@@ -148,15 +161,22 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
   unique.push(c);
  }
  const shorts=[];
+ let remaining=guide?2:0;
  for(const lead of selectShorts(unique,{...p,shortLimit:p.shortLimit*3})){
-  if(shorts.length>=p.shortLimit)break;
+  // Check two more contenders when reranking in case the first match falls apart.
+  if(shorts.length>=p.shortLimit&&remaining--<=0)break;
   const [a,b]=spans.find(([a,b])=>a<=lead.start&&b>=lead.end);
   const lo=Math.max(a,Math.min(lead.start-10,lead.payoff-18)),hi=Math.min(b,Math.max(lead.end+4,lead.payoff+18)),step=Math.max(.25,(hi-lo)/30);
-  const req=goals+'Recheck this single candidate '+JSON.stringify(lead)+'. 6 columns, read left to right. First frame at '+lo+' seconds, spacing '+step.toFixed(4)+' seconds. Ignore padding. Return one complete short with absolute start, payoff and end inside '+lo+'–'+hi+' or no scenes. Look on both sides of the first turn. Look for a setup, decision, reversal, second visible consequence and brief aftermath. A transcript gap can contain the actual ending. Stop once the consequence lands. Do not lengthen a quick joke merely to fill the window. Check the preceding dialogue for an intention or warning. Start before that line if it explains the reversal. Reject the clip if the cause is missing. Confirm visible change, final reaction and a distinct hook. Keep the same central event. Dialogue '+JSON.stringify(usable.filter(x=>x.end>lo&&x.start<hi).slice(0,55));
+  // Hide the initial classification so that a closer look can overturn it.
+  const {pattern,...candidate}=lead;
+  const req=goals+guide+'Recheck this single candidate '+JSON.stringify(candidate)+'. 6 columns, read left to right. First frame at '+lo+' seconds, spacing '+step.toFixed(4)+' seconds. Ignore padding. Return one complete short with absolute start, payoff and end inside '+lo+'–'+hi+' or no scenes. Look on both sides of the first turn. Look for a setup, decision, reversal, second visible consequence and brief aftermath. A transcript gap can contain the actual ending. Stop once the consequence lands. Do not lengthen a quick joke merely to fill the window. Check the preceding dialogue for an intention or warning. Start before that line if it explains the reversal. Reject the clip if the cause is missing. Confirm visible change, final reaction and a distinct hook. Keep the same central event. Dialogue '+JSON.stringify(usable.filter(x=>x.end>lo&&x.start<hi).slice(0,55));
   progress('Rechecking candidates · '+shorts.length+' Shorts selected');
-  const result=await ask(p,req,scanSchema,await sheet(lo,hi,step));
+  const result=await ask(p,req,recheck,await sheet(lo,hi,step));
   const v=validScene(result?.scenes?.[0],lo,hi);
-  if(v?.short&&Math.abs(v.payoff-lead.payoff)<=5)shorts.splice(0,shorts.length,...selectShorts([...shorts,v],p));
+  if(v?.short&&Math.abs(v.payoff-lead.payoff)<=5){
+   if(!guide||v.pattern!==pattern)delete v.pattern;
+   shorts.splice(0,shorts.length,...selectShorts([...shorts,v],p));
+  }
  }
  // Bound global planning without losing late-stream events. Spread a first pass over the whole recording.
  let eligible=unique.filter(x=>x.story&&(!ranking||x.role&&x.role!=='other')).sort((a,b)=>a.start-b.start);
@@ -173,6 +193,10 @@ export async function direct({p,duration,cues,marks=[],spans=[[0,duration]],chan
    if(!error.message.startsWith('Story referenced invalid'))throw error;
    progress('Withheld an invalid story sequence. Short selections are unchanged.');
   }
+ }
+ for(const v of shorts){
+  const ref=match(v,p.references);
+  if(ref)v.reference={id:ref.id,video:ref.video,reason:ref.reason};
  }
  return {shorts,story,windows:all.length,totalWindows:windows.length,candidates:unique.length};
 }
