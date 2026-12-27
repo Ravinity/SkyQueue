@@ -76,6 +76,8 @@ def publish(assets):
     require(len(matches)<=1,'Duplicate release tags')
     title=f'SkySuite and xAnomaSuite {VERSION}'
     notes=f'One shared {VERSION} release. SkyraStyles uses !ssr; xAnomaLee uses !sr. Use Setup for first installation and Update for an existing installation.'
+    if VERSION=='2.1.1':
+        notes+='\n\nWith chat replies enabled, forced updates announce the running and target versions and confirm the installed version after Twitch reconnects. Use !skyupdate on SkySuite and !xanoupdate on xAnomaSuite. Append force to install. Older versions still use !skyupdate force for this upgrade.'
     if VERSION=='2.1.0':
         notes+='\n\nClips are enabled on upgrade. Reconnect Twitch once for clips and broadcast permissions. Turn on clip creation and past broadcast storage on Twitch. !clip 45s Perfect landing now acknowledges the request and replies with a confirmed link. Moderators can use !highlight start [title] and !highlight stop to mark segments for Twitch Highlighter. Future forced updates from 2.1.0 try to reconnect active Twitch and Spotify sessions.'
     if matches:

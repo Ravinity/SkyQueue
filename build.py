@@ -69,6 +69,7 @@ def brand(s,rel,display,p):
     if rel=='web/suite.html':s=s.replace(' / &nbsp; 2.0</small>',' / &nbsp; '+VERSION+'</small>')
     if rel=='web/welcome.html':s=s.replace('What’s new in 2.0','What’s new in '+VERSION)
     if display=='SkyraStyles':return s
+    s=s.replace('!skyupdate','!xanoupdate')
     s=s.replace('SkyraStyles',display).replace('SKYRASTYLES',display.upper()).replace('skyrastyles',p['login']).replace('SkyQueueStyles','SkyQueueAnoma')
     if rel.endswith('core.test.mjs'):s=s.replace('!sr Not a command','!OTHER Not a command').replace("'!sr off','!ssr off'","'!OTHER off','!ssr off'")
     if rel.endswith('auto.test.mjs'):s=s.replace('!sr test','!OTHER test')

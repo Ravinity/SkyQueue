@@ -1,4 +1,4 @@
-import {remoteHandler,resolveDelegate} from './remote.mjs';
+import {remoteHandler,resolveDelegate,isUpdate,completionNotice} from './remote.mjs';
 import {Modules,suiteDefaults,settings} from './modules.mjs';
 import {control,connect} from './effects.mjs';
 import fs from 'node:fs';
@@ -70,7 +70,7 @@ const auto=new AutoQueue(s,{save:dirty,channel:()=>bot.view.status==='Connected'
  announce:(message,kind)=>{record({user:'skyrastyles',role:'host'},message);announce(message,kind)}});
 const bot=new Twitch((w,msg,respond)=>{
  const run=bot.run;
- if(/^!skyupdate(?:\s|$)/i.test(msg))return remote(w,msg).then(x=>s.cfg.replies?x:'');
+ if(isUpdate(msg))return remote(w,msg).then(x=>{if(x&&s.cfg.replies)respond(x,true);return ''});
  const extra=modules.route(w,msg,false,text=>{if(s.cfg.replies&&run===bot.run)respond(text,true)});
  if(extra!==null)return Promise.resolve(extra).then(text=>{
   if(!text||run!==bot.run)return '';
@@ -126,12 +126,14 @@ const updates=new Updates();
 const installedWindows=!!(installed&&process.platform==='win32'&&!process.env.SKY_TEST_DIR);
 const twitchScopes=()=> 'chat:read chat:edit'+(s.cfg.suite.clips?' clips:edit channel:manage:broadcast':'');
 const resume=consume(process.env,bot.owner,s.cfg.client,version);
-function installUpdate(next,allowed){
+const finished=completionNotice(process.env,bot,resume);
+if(installedWindows)bot.onConnected=finished;
+function installUpdate(next,allowed,onStart){
  return updates.apply(next,()=>{
   if(allowed&&!allowed()||fxBusy)throw Error('Authorization changed or OBS is busy.');
   save();if(warning)throw Error('Settings could not be backed up. Check free space.');
   return allowed?handoff(bot,auto,next):'';
- }).then(()=>handle({type:'quit'}));
+ },onStart,allowed?next+':'+bot.owner+':'+bot.uid:'').then(()=>handle({type:'quit'}));
 }
 const remote=remoteHandler({bot,state:s,updates,installed:installedWindows,apply:installUpdate});
 const updateView=()=>updates.view(s.cfg.updateChecks!==false);

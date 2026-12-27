@@ -71,7 +71,24 @@ export class Twitch{
     }
     return true;
   }
+  async updateNotice(text){
+    // A rate-limited message must leave the outbox before restart clears it.
+    const ws=this.ws;
+    if(!text||this.muted?.()||this.view.status!=='Connected'||this.view.login!==this.owner||ws?.readyState!==1)return;
+    const sent=await new Promise(resolve=>{
+      const item={body:text,priority:true,expires:Date.now()+4500,done:resolve};
+      this.outbox.unshift(item);
+      const timer=setTimeout(()=>{
+        this.outbox=this.outbox.filter(x=>x!==item);
+        resolve(false);
+      },4500);
+      item.done=ok=>{clearTimeout(timer);resolve(ok)};
+      this.flush();
+    });
+    for(let i=0;sent&&ws.bufferedAmount&&ws.readyState===1&&i<20;i++)await wait(50);
+  }
   clearReplies(){
+    for(const msg of this.outbox||[])msg.done?.(false);
     clearTimeout(this.postTimer);this.postTimer=null;this.outbox=[];this.lastPost=0;
   }
   say(text,priority=false){
@@ -84,7 +101,7 @@ export class Twitch{
     if(!priority&&this.outbox.length>=6)return;
     if(this.outbox.length>=36){
       const i=this.outbox.findIndex(p=>!p.priority);
-      this.outbox.splice(i<0?0:i,1);
+      this.outbox.splice(i<0?this.outbox.length-1:i,1)[0]?.done?.(false);
     }
     this.outbox.push({body:clipped,priority,expires:Date.now()+(priority?60000:12000)});
     this.flush();
@@ -97,12 +114,12 @@ export class Twitch{
       this.postTimer=setTimeout(()=>{this.postTimer=null;this.flush()},wait);
       this.postTimer.unref?.();return;
     }
-    this.outbox=this.outbox.filter(p=>p.expires>Date.now());
+    this.outbox=this.outbox.filter(p=>{if(p.expires>Date.now())return true;p.done?.(false);return false});
     if(!this.outbox.length)return;
     const i=this.outbox.findIndex(p=>p.priority);
     const [next]=this.outbox.splice(i<0?0:i,1);
-    try{this.ws.send('PRIVMSG #'+this.view.login+' :'+next.body+'\r\n');this.lastPost=Date.now()}
-    catch{this.clearReplies();return}
+    try{this.ws.send('PRIVMSG #'+this.view.login+' :'+next.body+'\r\n');this.lastPost=Date.now();next.done?.(true)}
+    catch{next.done?.(false);this.clearReplies();return}
     this.flush();
   }
   join(run){
@@ -117,11 +134,14 @@ export class Twitch{
       for(const x of ['CAP REQ :twitch.tv/tags twitch.tv/commands twitch.tv/membership','PASS oauth:'+this.auth.access_token,'NICK '+nick])ws.send(x+'\r\n');
     };
     ws.onmessage=event=>{
-      if(run!==this.run)return;last=Date.now();
+      if(run!==this.run||ws!==this.ws)return;last=Date.now();
       for(const line of event.data.split(/\r?\n/)){
         if(line.startsWith('PING ')){ws.send('PONG '+line.slice(5)+'\r\n');continue}
         if(/^:tmi\.twitch\.tv 001 /.test(line))ws.send('JOIN #'+nick+'\r\n');
-        if(/^(?:@[^ ]+ )?:tmi\.twitch\.tv (?:366 |ROOMSTATE )/.test(line))this.view.status='Connected',this.backoff=2;
+        const room=line.match(/^(?:@[^ ]+ )?:tmi\.twitch\.tv (?:366 \w+ |ROOMSTATE )#(\w+)(?: |$)/i);
+        if(room?.[1].toLowerCase()===nick&&this.view.status!=='Connected'){
+          this.view.status='Connected';this.backoff=2;this.onConnected?.();
+        }
         if(/^:tmi\.twitch\.tv RECONNECT/.test(line))return ws.close();
         if(/^:tmi\.twitch\.tv NOTICE \* :.*(authentication failed|improperly formatted auth)/i.test(line))return this.fail(run,'Sign in again.');
         const msg=parseIRC(line,nick);

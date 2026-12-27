@@ -26,8 +26,9 @@ Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over
   changes. To save to a playlist, paste a Spotify playlist link you can edit,
   save and reconnect Spotify. Leave blank for Liked Songs.
 • In Remote updates the channel owner can grant or revoke Ravinity_ access.
-  Sign in first. !skyupdate checks. !skyupdate force installs the latest
+  Sign in first. !skyupdate reports the current version and checks for updates. !skyupdate force installs the latest
   verified newer edition and restarts the app. Wait until the stream ends.
+  With chat replies on, forced updates announce the old and new versions, then confirm the running version once Twitch reconnects.
   Forced updates from 2.1.0 try to reconnect Twitch and the same active Spotify device. Tracking resets. Remote access starts off.
 • Version history is under What's new. Both editions share the same release.
 

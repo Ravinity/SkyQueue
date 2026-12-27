@@ -13,6 +13,21 @@ configured channel settings, permissions and account sign-in. No music,
 credentials, or private data is included. The Windows install folders are
 separate; do not run both on the same machine at the same time (shared ports).
 
+## Update messages in 2.1.1
+
+| Channel | Check running version | Install and restart |
+|---|---|---|
+| SkyraStyles | `!skyupdate` | `!skyupdate force` |
+| xAnomaLee | `!xanoupdate` | `!xanoupdate force` |
+
+The owner or the authorized Ravinity_ account can check the current version and
+available release. With chat replies enabled, a forced update announces the
+running and target versions before download. The new process confirms its own
+version once it joins the same channel. This confirms Twitch connectivity only.
+If sign-in is required, reconnect in Accounts. Check the version again if you
+miss a message. Older releases still need `!skyupdate force` for the upgrade
+to 2.1.1, and cannot announce the start of this first upgrade.
+
 ## Clips and highlights in 2.1.0
 
 Music and Clips start enabled. The first upgrade to this version turns Clips on
@@ -29,7 +44,7 @@ to see confirmations. Disable conflicting clip bots.
   panel also includes both buttons. Use the updated moderator ZIP from Extras.
   With Clips enabled, these commands put two markers on the same live broadcast.
   Review the times under Modules and publish the segment in Twitch Highlighter.
-- Starting with an installed 2.1.0, `!skyupdate force` tries to reconnect Twitch
+- Starting with an installed 2.1.0, a forced update tries to reconnect Twitch
   and the previously active Spotify device. The updater carries a Windows
   user-encrypted session in memory for up to two minutes. It verifies the
   broadcaster, permissions and device before resuming. The first upgrade from

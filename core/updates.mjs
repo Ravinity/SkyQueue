@@ -93,11 +93,11 @@ export async function prepare(bytes){
   return dir;
  }catch{await rm(dir,{recursive:true,force:true});throw Error('Could not unpack the update. SkyQueue is still running.')}
 }
-export function launch(dir,resume=''){
+export function launch(dir,resume='',notice=''){
  // The fixed launcher runs only after confirmation and waits for the desk to release its ports.
  const shell=join(process.env.SystemRoot,'System32','cmd.exe');
  return new Promise((resolve,reject)=>{
-  const cp=spawn(shell,['/d','/c','call "Update SkyQueue.cmd"'],{cwd:dir,windowsVerbatimArguments:true,detached:true,stdio:'ignore',env:{...process.env,SKY_WAIT:'1',SKY_RESUME:resume||''}});
+  const cp=spawn(shell,['/d','/c','call "Update SkyQueue.cmd"'],{cwd:dir,windowsVerbatimArguments:true,detached:true,stdio:'ignore',env:{...process.env,SKY_WAIT:'1',SKY_RESUME:resume||'',SKY_UPDATE_NOTICE:notice}});
   cp.once('error',reject);cp.once('spawn',()=>{cp.unref();resolve()});
  });
 }
@@ -114,16 +114,17 @@ export class Updates{
   })();
   try{await this.checking}finally{this.checking=null}
  }
- async apply(next,canQuit){
+ async apply(next,canQuit,onStart,notice=''){
   const v=this.available;
   requireThat(v&&v.version===next&&!this.checking&&!this.applying,'Check for updates again first.');
   this.applying=true;
   try{
    const current=await this.query();
    requireThat(current&&current.version===next&&current.digest===v.digest,'The release changed. Check for updates again.');
+   if(onStart)await onStart();
    const bytes=await this.get(current);
    const dir=await this.stage(bytes);
-   const resume=canQuit();await this.start(dir,resume);
+   const resume=canQuit();await this.start(dir,resume,notice);
   }catch(e){this.applying=false;throw e}
  }
 }
