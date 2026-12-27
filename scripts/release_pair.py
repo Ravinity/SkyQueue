@@ -8,8 +8,6 @@ import re
 import subprocess
 import sys
 import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -61,18 +59,6 @@ def releases():
     return [r for page in pages for r in page]
 def release_assets(r):
     return json.loads(gh('api',f"repos/{REPO}/releases/{r['id']}/assets?per_page=100"))
-def upload_asset(release_id,name,asset):
-    # Use the release ID returned by REST, not a tag lookup that may lag draft creation.
-    require(isinstance(release_id,int) and release_id>0,'Invalid release ID')
-    url=f'https://uploads.github.com/repos/{REPO}/releases/{release_id}/assets?'+urllib.parse.urlencode({'name':name})
-    req=urllib.request.Request(url,data=asset['path'].read_bytes(),method='POST',
-        headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/octet-stream','Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'SkyQueue-release-ci'})
-    # Never forward an authorization token to a redirect destination.
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self,*args,**kwargs):raise RuntimeError('Unexpected release-upload redirect')
-    with urllib.request.build_opener(NoRedirect()).open(req,timeout=90) as response:
-        uploaded=json.load(response)
-    require(uploaded.get('name')==name and uploaded.get('state')=='uploaded' and uploaded.get('size')==asset['size'],'Asset upload response mismatch')
 def valid_assets(remote,assets,exact=True):
     if len(remote)!=len(assets) or set(a['name'] for a in remote)!=set(assets):return False
     return all(a.get('state')=='uploaded' and bool(re.fullmatch(r'sha256:[a-f0-9]{64}',a.get('digest') or '')) and
@@ -97,31 +83,27 @@ def publish(assets):
             require(valid_assets(release_assets(r),assets,exact=False),'Existing stable release is incomplete; bump the version to repair safely')
             print(f'{tag} already published with both editions; no assets replaced')
             return
-        if r['target_commitish']!=commit:
-            # Resume only our own empty, unpublished draft after a release-pipeline fix.
-            require(r.get('name')==title and r.get('body')==notes and not release_assets(r),
-                    'Existing draft belongs to a different commit; inspect it before publishing')
-            r=json.loads(gh('api','--method','PATCH',f"repos/{REPO}/releases/{r['id']}",'-f','target_commitish='+commit))
+        # A prior interrupted attempt can resume only if it is ours, has the
+        # exact build target, and every existing asset matches the validated bytes.
+        require(r.get('name')==title and r.get('body')==notes and r.get('target_commitish')==commit,
+                'An existing draft needs review; refusing to replace or retarget it')
+        existing=release_assets(r)
+        require(len(existing)==len(set(a['name'] for a in existing)),'Duplicate draft asset names')
+        for a in existing:
+            require(a['name'] in assets and a.get('state')=='uploaded' and
+                a.get('digest')==assets[a['name']]['digest'] and a.get('size')==assets[a['name']]['size'],
+                'Existing draft asset differs; inspect before rerun')
+        missing=[str(asset['path']) for name,asset in assets.items() if name not in {a['name'] for a in existing}]
+        if missing:
+            gh('release','upload',tag,*missing,'--repo',REPO)
+        require(valid_assets(release_assets(r),assets),'Draft is incomplete; not published')
+        gh('release','edit',tag,'--draft=false','--latest','--repo',REPO)
     else:
-        r=json.loads(gh('api','--method','POST',f'repos/{REPO}/releases',
-           '-f','tag_name='+tag,'-f','target_commitish='+commit,'-f','name='+title,'-f','body='+notes,
-           '-F','draft=true','-F','prerelease=false'))
-    require(r.get('tag_name')==tag and r.get('draft') is True and r.get('target_commitish')==commit,'Draft release creation or retarget failed')
-    existing=release_assets(r)
-    require(len(existing)==len(set(a['name'] for a in existing)),'Duplicate draft asset names')
-    for a in existing:
-        require(a['name'] in assets and a.get('state')=='uploaded' and
-            a.get('digest')==assets[a['name']]['digest'] and a.get('size')==assets[a['name']]['size'],
-            'Existing draft asset differs; inspect the draft before rerun')
-    for name,asset in assets.items():
-        if name not in {a['name'] for a in existing}:
-            upload_asset(r['id'],name,asset)
-    for i in range(12):
-        if valid_assets(release_assets(r),assets):break
-        time.sleep(5)
-    else:raise RuntimeError('Draft did not contain both verified edition pairs; not published')
-    published=json.loads(gh('api','--method','PATCH',f"repos/{REPO}/releases/{r['id']}",'-F','draft=false','-f','make_latest=true'))
-    require(published.get('tag_name')==tag and published.get('draft') is False,'Release publication response mismatch')
+        # The official CLI creates a draft, uploads the complete asset list,
+        # then publishes it only after the asset uploads succeed.
+        # Avoid separately looking up an untagged draft after creating it.
+        print(gh('release','create',tag,*(str(a['path']) for a in assets.values()),
+                 '--target',commit,'--title',title,'--notes',notes,'--latest','--repo',REPO))
     for i in range(12):
         latest=json.loads(gh('api',f'repos/{REPO}/releases/latest'))
         if latest.get('tag_name')==tag:break

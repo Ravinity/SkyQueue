@@ -18,9 +18,9 @@ separate; do not run both on the same machine at the same time (shared ports).
 - Edit common source in `core/` and the moderator panel template in `mod/template/`.
 - Set the next version once in `brands.json` when ready to release.
 - Push to main. GitHub Actions builds, tests, and validates both editions.
-- The publishing job creates a draft release, uploads all four packages with
-  a checksum manifest, verifies GitHub's asset checksums, and then marks the
-  draft as the latest stable release. It never publishes an incomplete pair.
+- The publishing job validates all four packages and a checksum manifest, then
+  uses the GitHub CLI to create a draft, upload the entire asset set and publish
+  as latest after uploads succeed. It verifies the live asset checksums afterward.
 - Commits without a version bump are tested but do not replace existing releases.
   A failed build or missing asset prevents publishing both editions.
 - Each client checks this same release repository and validates the matching
