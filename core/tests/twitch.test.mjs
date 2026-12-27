@@ -1,0 +1,22 @@
+import {Twitch} from '../twitch.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+test('simulated Twitch device sign-in, login, heartbeat, duplicate and command processing',async t=>{
+ const client='a'.repeat(30),responses=[{device_code:'test',expires_in:180,interval:5,user_code:'AAAA'}, {access_token:'fake'}, {client_id:client,login:'owner',scopes:['chat:read','chat:edit'],expires_in:14000}];
+ const calls=[],sent=[],messages=[];
+ t.mock.method(globalThis,'fetch',async(url,options)=>{calls.push([url,options]);return {ok:true,json:async()=>responses.shift()}});
+ t.mock.method(globalThis,'setTimeout',fn=>{queueMicrotask(fn);return 1});
+ const Old=globalThis.WebSocket;
+ globalThis.WebSocket=class {readyState=1;send(x){sent.push(x)}close(){this.onclose?.()}};
+ const bot=new Twitch((who,text)=>{messages.push([who.role,text]);return 'Success'});
+ t.after(()=>{bot.stop();globalThis.WebSocket=Old});
+ bot.client=client;await bot.authorize(bot.run);
+ assert.equal(calls[0][1].body.get('scopes'),'chat:read chat:edit');
+ const ws=bot.ws;ws.onopen();
+ assert.ok(sent.includes('PASS oauth:fake\r\n'));
+ ws.onmessage({data:':tmi.twitch.tv 001 owner :Welcome\r\n@room-id=9 :tmi.twitch.tv ROOMSTATE #owner\r\nPING :tmi.twitch.tv\r\n'});
+ assert.equal(bot.view.status,'Connected');assert.ok(sent.includes('JOIN #owner\r\n'));assert.ok(sent.includes('PONG :tmi.twitch.tv\r\n'));
+ const line='@badges=moderator/1;id=123;user-id=7 :modname!modname@server PRIVMSG #owner :!ssr off\r\n';
+ ws.onmessage({data:line+line});
+ assert.deepEqual(messages,[['mod','!ssr off']]);assert.ok(sent.includes('PRIVMSG #owner :@modname Success\r\n'));
+});

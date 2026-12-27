@@ -1,0 +1,7 @@
+{
+  "version": "2.0",
+  "editions": {
+    "SkyraStyles": {"login":"skyrastyles","prefix":"!ssr","accent":"#ffb5d6","delegateEnabled":true},
+    "xAnomaLee": {"login":"xanomalee","prefix":"!sr","accent":"#ffdb93","delegateEnabled":true}
+  }
+}

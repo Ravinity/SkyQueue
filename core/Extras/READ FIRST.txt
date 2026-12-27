@@ -1,0 +1,148 @@
+SKYRASTYLES    /    SKYQUEUE 1.9    /    WINDOWS UPDATE
+
+UPDATE FROM 1.6 THROUGH 1.10
+After your stream, choose Accounts > Check for updates > Update and restart.
+Confirm and sign back in. Use the ZIP instructions below for a manual update.
+
+SKYSUITE MODULES
+Open Accounts > SkySuite modules to enable each tool. Only Music starts on.
+Use the old SkyQueue shortcut. Your channel, rules and saved settings carry over.
+• SkyClips creates public Twitch clips. Disable any other !clip bot first. Enable, reconnect Twitch and grant clip
+  access. !clip Perfect landing uses 30 seconds. !clip 45s Perfect landing
+  requests 45 seconds. A title is required. Use 5s to 60s. Choose who can clip
+  and a channel-wide delay. Use Simulator to check without posting.
+• Voice uses !tts followed by text. Mods and the broadcaster by default. Test
+  Windows audio before streaming. Check OBS audio routing and avoid double capture.
+• TriggerFyre pauses a dedicated OBS browser source only. It does not prevent
+  point spending or turn off external actions. In OBS enable WebSocket Server 5.4 or newer
+  with authentication and Shutdown source when not visible on the browser source.
+  Save the exact source name and port. Enter the OBS password and click Test.
+  Restore before changing scene collection. The password stays in memory only.
+• Music can measure repeats by other songs that start playing. 0 uses minutes.
+  Spotify tracking observes changes on the connected device. It can miss rapid
+  changes. To save to a playlist, paste a Spotify playlist link you can edit,
+  save and reconnect Spotify. Leave blank for Liked Songs.
+• In Remote updates the channel owner can grant or revoke Ravinity_ access.
+  Sign in first. !skyupdate checks. !skyupdate force installs the latest
+  verified newer edition and restarts the app. Wait until the stream ends.
+  This ends sign-ins and tracking. Remote access starts off.
+• Version history is under What's new. Both editions share the same release.
+
+SONG COMMANDS
+Type !songcommands in chat to see your available commands. !srhelp works
+too. Both follow the same switch in Chat features. !commands stays free.
+Test as a viewer, as a mod and as SkyraStyles in Simulator.
+
+Optional controls start off. Existing permissions and limits carry over.
+- Mod permissions > Cooldowns sets seconds per person for each command.
+  Use Channel for everyone, Other mods for unlisted mods or a named column.
+  Blank uses Channel or the role request delay. Zero turns off the timer.
+  Click Save permissions. Only successful requests use the request delay.
+  Other timers start on use, including unsuccessful attempts. Aliases share
+  one timer. These command timers reset on restart. SkyraStyles is exempt.
+- Limits & filters > Artist cooldown sets minutes between successful Spotify
+  requests for the same lead artist. This applies across users.
+- In the same section, Block alternate versions checks recording codes and
+  common title variations by the same lead artist against playing, queued
+  and recently requested tracks. The repeat lock sets the recent window.
+  Matches can miss alternate names or block songs with similar titles.
+  Click Save limits & moderation. Regular duplicate checks still apply.
+
+MOD PERMISSIONS
+On the streaming PC, open Mod permissions. SkyraStyles always has access.
+1. Enter a Twitch username with or without @ and click Add mod.
+2. Check the commands they can use. For example, enable !ssr off and leave
+   !ssr on unchecked to let a mod close requests without reopening them.
+3. Click Save permissions. Test in Simulator using Mod and the same login.
+   No restart, sign-in or update is needed for later edits.
+
+Other mods sets the defaults for moderators without a named column.
+New columns copy those defaults and keep their own settings. Use defaults
+removes an individual column. To allow only one mod to save songs, turn
+off !save for Other mods and all named columns except the one you want.
+The save permission covers !save, !like and !addtolibrary together.
+The skip and remove switches apply to other people's songs. Requesters
+keep their own controls. Turning off !ssr requests does not turn off status
+or the ability to open and close requests. Existing channel rules still apply.
+
+SkyraStyles and Ravinity_ retain the two switches from 1.7 by default.
+Uncheck open or close for Ravinity_ to revoke that command. These two
+switches alone work for Ravinity_ even without moderator status. For other
+logins Twitch must identify the sender as a moderator. Use exact Twitch
+logins, update them after a rename and keep the local desk private.
+Moderators cannot change permissions through chat or their remote panel.
+
+MANUAL UPDATE FROM 1.3 THROUGH 1.10
+1. On the streaming PC, finish active requests. In the old app, choose
+   Accounts > Quit SkyQueue. Closing the browser alone leaves the bot on.
+2. Right-click this ZIP and choose Extract All. Open the extracted folder.
+3. Double-click Update SkyQueue.cmd. Leave Support beside it.
+4. Look for 1.9 on Accounts. Sign back in to Twitch, play a song on the
+   private listening device and connect Spotify. Use your normal shortcut
+   next time. No need to register apps again or change OBS.
+
+This update uses the existing Windows account, verified Node runtime,
+Data folder, public IDs, music and shortcuts. It keeps the previous app.
+Quitting ends guided sign-ins, pending undo timers and Spotify requester
+tracking. Songs already sent to Spotify may still play. Local saved queues
+and history remain. Update between sessions when possible.
+
+FUTURE UPDATES
+SkyQueue checks https://github.com/Ravinity/SkyQueue/releases on startup
+and every six hours while running. To opt out, open Accounts and uncheck
+automatic checks. Check for updates works on demand. GitHub sees ordinary
+network information including your IP. Checks send no chat or login data.
+When a new stable update is available, use Accounts > Release notes.
+Choose Update and restart after your stream and confirm. The app verifies
+the publisher account, release link and GitHub SHA-256 before launching
+the update. This trusts the publisher's GitHub account. It is not a Windows
+publisher signature. If checks fail, keep the current version and retry.
+You can still use the manual ZIP steps above with future releases.
+
+CHECK A REQUEST
+Open Limits & filters with auto-queue on. Paste the exact !ssr command in
+Check a Spotify request, choose a role and click Check match. This looks up
+the match on Spotify without posting in Twitch or adding a song. It checks
+saved track filters only. Other queue limits still apply in chat.
+
+Explicit tracks and Unrated tracks start blocked for everyone, including
+SkyraStyles. Unrated means the rating flag is missing. A false flag does
+not guarantee clean lyrics. To allow just the host to test, set the relevant
+filter to SkyraStyles only. For the whole channel choose Everyone.
+Click Save track filters, then retry !ssr. No need to reconnect. Other role
+limits and blocked terms are saved separately with Save limits & moderation.
+
+Use one track link by itself after !ssr. A full open.spotify.com/track link
+works best. Some short links need a phone app and cannot be expanded.
+Use the full link or type the artist and title. A search can match another
+version. Albums, playlists, podcasts and artist links are unsupported.
+
+YOUR DESK
+The request desk shows the playing song and confirmed requester. Local
+queue holds manual picks and cleared music. Simulator uses practice data.
+Open Support/SkyraStyles-Preview.html for a demo with no live accounts.
+Chat features controls what the signed-in SkyraStyles account posts.
+With replies on, !song can name personal tracks. Enable Hide unrequested
+tracks for more privacy. The optional mod panel is in Guides & mod tools.
+Keep Spotify private. Separate VOD audio does not grant broadcast rights.
+Only use cleared music for OBS. No audio is supplied in this update.
+
+IF SOMETHING GOES WRONG
+If either port (17841 or 17842) is busy, quit SkyQueue, wait and retry.
+If the page did not open, try http://127.0.0.1:17841/welcome.html on this PC.
+The unsigned updater uses Windows PowerShell. Leave Windows protections on.
+If blocked, have a trusted person review the warning and Updater source.txt.
+The updater needs the standard Windows version and at least one normal
+SkyQueue desktop or Start menu shortcut. It cannot update a portable copy.
+No separate runtime download or administrator account is needed.
+
+BACKUPS AND RETURNING TO THE PREVIOUS VERSION
+Paste this path into File Explorer on the streaming PC
+%LOCALAPPDATA%\SkyraStyles\SkyQueue\Backups
+Open the latest Before-1.9 folder. After quitting 1.9, use either Previous
+SkyQueue shortcut to run the prior version. The usual shortcuts open 1.9.
+Both versions use the same Data folder. The backup session.json, when
+present, is the pre-update copy. Keep it private. Restoring that snapshot
+discards newer settings and history, so keep a copy of current Data first.
+Never run two versions together. Never share your Data folder, Backups,
+passwords, authorization codes or tokens. Only forward the original ZIP.

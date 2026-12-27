@@ -1,0 +1,116 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/skyqueue.ico"><title>SkyraStyles • SkySuite 1.9</title><link rel="stylesheet" href="/style.css">
+<body><div id="warning"></div><div class="mast"><header><div class="brand"><img class="sky" alt="" src="/skyqueue.ico"><div>SKYRASTYLES<small>SKYSUITE &nbsp; / &nbsp; SONG REQUESTS</small></div></div><div class="row"><a href="/suite.html" class="btn">Modules</a><a id="newVersion" class="btn primary" href="/welcome.html#updates" hidden></a><a class="btn acct" href="/welcome.html">Accounts</a><span id="badge" class="pill off">Offline</span><button id="toggle" class="primary">Requests</button></div></header></div>
+<nav id="tabs"><button class="selected" data-tab="desk">Request desk</button><button data-tab="local">Local queue</button><button data-tab="rules">Limits &amp; filters</button><button data-tab="permissions">Mod permissions</button><button data-tab="extrasForm">Chat features</button><button data-tab="practice">Simulator</button><button data-tab="connect">Twitch</button><button data-tab="obs">OBS &amp; music</button><button data-tab="log">History</button></nav>
+<main>
+<div id="desk" class="page">
+<section id="spotHero">
+<div class="vinyl" aria-hidden="true"><div><img src="/skyqueue.ico" alt=""></div></div>
+<div class="trackInfo">
+<div class="kicker" id="nowLabel"></div>
+<h1 id="songName"></h1><div id="artistName"></div><div id="requestedBy"></div>
+<div id="playTime" hidden><span id="elapsed"></span><div class="progressLine"><div id="elapsedFill"></div></div><span id="duration"></span></div>
+</div>
+<div class="trackBtns">
+<div id="songActions">
+<button id="saveSong" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.4 12C-2 5 7 0 12 6c5-6 14-1 8.6 6Z" stroke="currentColor" stroke-width="2" fill="none"/></svg><span id="destination">Add to Library</span></button>
+<button id="skipSong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16l12-8zm14 0h2.5v16H18z" fill="currentColor"/></svg>Skip current</button>
+</div>
+<a class="btn primary" id="spotifyLink" href="/welcome.html">Connect accounts →</a>
+<small id="deviceName"></small>
+</div>
+</section>
+<div id="controlStatus" role="status"></div>
+<div class="grid showGrid">
+<section class="requestList"><div class="spread"><div class="bar"><h2>Spotify requests</h2><span class="pill" id="waitingCount">0</span></div>
+<button id="removeSong" class="danger" title="Remove the latest request by submission time">Remove latest</button></div>
+<div id="liveRequests"></div>
+<div class="qfoot"><span id="queueNote"></span><span id="openState"></span></div>
+</section>
+<section class="requestFeed"><div class="spread"><h2>Chat activity</h2><code id="commandLabel"></code></div><div id="events"></div></section>
+</div>
+<section class="deviceBar spread"><div><strong id="queueTitle">Spotify auto-queue</strong><small id="autostatus"></small></div><div class="row"><button type="button" data-tab="rules">Track filters</button><a class="btn" href="http://127.0.0.1:17842/" target="_blank" rel="noreferrer">Private player</a><button id="disarm" class="danger">Stop auto-queue</button></div></section>
+</div>
+<div id="local" class="page" hidden>
+<section class="hero"><div class="disc"><svg class="sky" viewBox="0 0 94 62" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M91 5H34C9 5 7 34 28 34H64C76 34 75 48 62 48H9 M84 14H34C21 14 20 25 31 25H66C88 25 86 57 61 57H2" /></svg></div><div class="grow"><div id="current"></div><div class="row"><button class="primary" id="next">Start queue</button><button id="pause" hidden>Pause</button><button id="stop" hidden>Stop</button></div></div></section>
+<section><div class="bar"><h2>Needs review</h2><span class="pill off" id="pc">0</span></div><div id="pending"></div></section>
+<section><div class="bar"><h2>Up next</h2><span class="pill" id="rc">0</span><span class="grow"></span><button id="copyReady">Copy list</button></div><div id="ready"></div></section>
+
+<p>Use this queue for local music and picks that need review. While Spotify auto-queue is on, new eligible requests go to the Request desk.</p></div>
+<div class="page grid half" id="practice" hidden><section><span class="kicker">Simulator &nbsp; / &nbsp; Practice only</span>
+<h1>Test a chat command</h1>
+<p>Choose Mod and enter the exact Twitch login to test moderator permissions. The simulator uses a separate local queue and never contacts Twitch or Spotify.</p>
+<form id="sim" class="stack"><div class="row"><input class="grow" id="name" required value="Ravinity_" aria-label="Test username" pattern="[A-Za-z0-9_]{1,25}"><select class="grow" id="role" aria-label="Test role"><option value="viewer">Viewer</option><option value="sub">Subscriber</option><option value="vip">VIP</option><option value="mod">Mod</option><option value="host">Broadcaster</option></select></div><input id="msg" aria-label="Command" value="!ssr Midnight Drive" required maxlength="400"><button>Run locally</button><span class="accent" id="result" aria-live="polite"></span></form>
+</section><section><div class="spread"><h2>Test replies</h2><button id="clearPractice">Clear tests</button></div><p style="margin:14px 0">Use the same username to test cooldowns. Clear tests to start again with the current request settings.</p><div id="practiceLog"></div></section></div>
+<div id="permissions" class="page" hidden>
+ <section>
+  <div class="spread"><div><span class="kicker">SkyraStyles &nbsp; / &nbsp; Chat access</span><h1>Mod permissions</h1></div>
+   <form id="addMod" class="row"><input id="modLogin" aria-label="Moderator Twitch login" list="knownMods" autocomplete="off" spellcheck="false" placeholder="@Twitch username" maxlength="26" required><datalist id="knownMods"></datalist><button>+ Add mod</button></form>
+  </div>
+  <p>Set a default for unlisted mods, then add a column for each person who needs different permissions. Named columns keep their own settings. SkyraStyles always has access.</p>
+  <div class="row tabModes"><button id="accessMode" aria-pressed="true">Access</button><button id="timeMode" aria-pressed="false">Cooldowns</button></div>
+  <p id="timerInfo" hidden>Set seconds per person. Channel sets the default for each command. A blank moderator box inherits that default. For requests, blank uses the role delay in Limits &amp; filters. Enter 0 for no delay. Aliases share a timer. SkyraStyles is exempt.</p>
+  <div class="permissionsBox" id="permissionsBox" tabindex="0" aria-label="Moderator permissions by command"><table id="permTable"></table></div>
+  <div class="permFoot spread">
+   <span id="permStatus" role="status" aria-live="polite"></span>
+   <div class="row"><button id="discardMods">Discard edits</button><button class="primary" id="saveMods">Save permissions</button></div>
+  </div>
+  <p class="modFine">Twitch must identify the sender as a moderator. Ravinity_ can also use the two request switches without a mod badge when enabled here. Clear those boxes to revoke access. Requesters keep control of their own songs. Channel filters and chat settings still apply.</p>
+ </section>
+</div>
+<div id="rules" class="page" hidden>
+<section><form id="ratingForm"><span class="kicker">Spotify &nbsp; / &nbsp; Auto-queue</span><h1>Spotify track filters</h1>
+<p>Choose who can request each type of track by name or link. Unrated means Spotify returned no rating.</p>
+<div class="grid half"><label>Explicit tracks<select id="explicitAccess"><option value="none">Block for everyone</option><option value="host">SkyraStyles only</option><option value="mods">SkyraStyles and mods</option><option value="all">Everyone</option></select></label>
+<label>Unrated tracks<select id="unratedAccess"><option value="none">Block for everyone</option><option value="host">SkyraStyles only</option><option value="mods">SkyraStyles and mods</option><option value="all">Everyone</option></select></label></div>
+<div class="row"><button class="primary" id="saveRatings">Save track filters</button><small role="status" id="ratingSaved">Changes apply without reconnecting. Retry any blocked requests.</small></div>
+</form></section>
+<section><form id="inspectForm"><h2>Check a Spotify request</h2><small>With auto-queue on, check the match and saved track filters without sending a chat reply or queuing a song. This skips cooldowns, queue limits and duplicate checks.</small>
+<div class="grid half"><label>Song or track link<input id="inspectText" placeholder="!ssr artist – title or Spotify song link" required maxlength="500"></label>
+<label>Check as<select id="inspectRole"><option value="host">SkyraStyles</option><option value="mod">Moderator</option><option value="vip">VIP</option><option value="sub">Subscriber</option><option value="viewer">Viewer</option></select></label></div>
+<div class="row"><button id="inspectBtn">Check match</button><span class="accent" id="inspectResult" role="status"></span></div></form></section>
+<form id="roleRules">
+<section><span class="kicker">Request policy</span><h1>Give each role its own limits</h1>
+<p>0 means unlimited for caps, and no delay for cooldowns. Waiting includes review and ready picks. Session counts accepted requests even if removed. Higher priority goes first among ready picks. Ties keep approval order.</p>
+<div class="wrap"><table><thead><tr><th>Role</th><th>Enabled</th><th>Waiting</th><th>Per session</th><th>Delay (s)</th><th>Priority 0–9</th><th>Auto local</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p style="margin-top:14px">Role order is broadcaster, mod, VIP, subscriber, viewer. Broadcasters bypass numeric caps and cooldowns. Auto local approves exact music folder matches only. Enable Spotify auto-queue under Accounts.</p></section>
+<div class="grid half"><section><h2>Queue controls</h2>
+<label>Chat command<input id="alias" required maxlength="19"></label><p><b>Open and close requests in chat</b><br>Use Mod permissions to choose who can open and close requests.</p>
+<label>Total waiting limit<input type="number" id="max" min="0" required></label><label>Repeat lock in minutes · overridden by song count in Modules<input id="repeat" type="number" min="0" required></label><label>Artist cooldown in minutes · Spotify<input id="artistMinutes" type="number" min="0" max="1440" required></label>
+<small>0 turns this off. Starts when Spotify accepts a request by that lead artist.</small>
+<label><input id="matchVersions" type="checkbox">Block alternate versions on Spotify</label>
+<small>Compare recording IDs and titles by the same lead artist, including common remix and remaster labels. Uses the repeat lock above for recent picks. Similar titles can match.</small>
+<input type="hidden" id="votes" value="0"><p>Only the requester, SkyraStyles or an authorized moderator can skip. Public voting is disabled.</p>
+<label><input type="checkbox" id="replies">Send chat replies as SkyraStyles (master switch)</label></section>
+<section><h2>Moderation</h2><label><input type="checkbox" id="onlyLocal">Only accept matched local files from viewers and mods</label>
+<label>Blocked words, artist names or track IDs<textarea id="block" rows="4"></textarea></label><label>Blocked Twitch usernames<textarea id="users" rows="4"></textarea></label><p>Separate entries with commas or line breaks. Spotify auto-queue checks the typed request, matched title, artists and track ID. Review local queue links manually. Changes apply to new submissions.</p>
+<label>OBS accent<input type="color" id="accent"></label><label><input type="checkbox" id="showUser">Show requester in OBS</label></section></div><div class="save"><button class="primary">Save limits &amp; moderation</button></div></form></div>
+<form class="page" id="extrasForm" hidden><section class="spread"><div><span class="kicker">SkyraStyles &nbsp; / &nbsp; Chat features</span><h1>What should chat see?</h1>
+<p id="chatMode"></p><small>The master reply switch is under Limits &amp; filters. Changes here save on this PC.</small></div><button class="primary">Save chat features</button></section><div class="grid half"><section><h2>Chat confirmations</h2><label class="setting"><span><b>Confirm queue additions</b><small>Post the matched artist, title and requester after Spotify accepts a song.</small></span><input type="checkbox" role="switch" id="optadded"></label>
+<label class="setting"><span><b>Confirm removals</b><small>Tell chat whether a request was cancelled or marked for a skip.</small></span><input type="checkbox" role="switch" id="optremoved"></label>
+<label class="setting"><span><b>Confirm skips</b><small>Include automatic skips for requests marked for removal.</small></span><input type="checkbox" role="switch" id="optskipped"></label>
+<label class="setting"><span><b>Confirm library saves</b><small>Let chat know when a mod or SkyraStyles saves a track.</small></span><input type="checkbox" role="switch" id="optsaveNotice"></label>
+</section><section><h2>Viewer commands & privacy</h2>
+<label class="setting"><span><b>Enable !songcommands</b><small>Show the sender’s available commands. Also controls !srhelp.</small></span><input type="checkbox" role="switch" id="optcommands"></label><label class="setting"><span><b>Enable !song</b><small>Show the current track or paused song and its requester.</small></span><input type="checkbox" role="switch" id="optsong"></label>
+<label class="setting"><span><b>Enable !queue, !next and !position</b><small>Show up to three upcoming chat picks, the next request or a viewer’s place.</small></span><input type="checkbox" role="switch" id="optqueue"></label>
+<label class="setting"><span><b>Credit requesters in chat</b><small>Include @names in song announcements. Direct replies still address the sender.</small></span><input type="checkbox" role="switch" id="optnames"></label>
+<label class="setting"><span><b>Hide unrequested tracks</b><small>Keep personal picks out of Spotify !song replies.</small></span><input type="checkbox" role="switch" id="opthideOther"></label>
+</section><section><h2>Optional announcements</h2><label class="setting"><span><b>Announce requested tracks automatically</b><small>Post once when SkyQueue detects the start of a requested Spotify track. Uses extra playback checks.</small></span><input type="checkbox" role="switch" id="optnow"></label>
+<label class="setting"><span><b>Send an undo reminder</b><small>Tell viewers how long they have to use !remove before Spotify receives a request.</small></span><input type="checkbox" role="switch" id="optundoTip"></label>
+<label class="setting"><span><b>Announce dashboard changes</b><small>Post when SkyraStyles opens or closes requests from the desk.</small></span><input type="checkbox" role="switch" id="optdeskStatus"></label>
+</section><section><h2>Request filters</h2><label class="setting"><span><b>Require Spotify track links</b><small>In Spotify mode, viewers and mods must use a track link or URI. SkyraStyles can still search by title.</small></span><input type="checkbox" role="switch" id="optlinksOnly"></label>
+<div class="example"><span class="kicker">Example chat message</span><b>SkyraStyles</b> <span id="exampleReply"></span></div><p>Spotify positions count visible chat requests only. Tracks in the undo window or still processing are excluded.</p></section></div><div class="save"><button class="primary">Save chat features</button></div></form>
+<div class="page grid" id="connect" hidden><section><span class="kicker">Channel setup</span><h1>Connect Twitch chat</h1>
+<ol><li>Sign in as <b>SkyraStyles</b> at the <a target="_blank" rel="noreferrer" href="https://dev.twitch.tv/console/apps">Twitch developer console ↗</a>. Enable two-factor authentication if prompted.</li><li>Choose <b>Register Your Application</b>. Enter a unique name, add <code>http://localhost:3000</code> as the redirect URL, choose Chat Bot or the closest category and select <b>Public</b>.</li><li>Create the app, click <b>Manage</b> and copy the Client ID here. Never paste a secret or password.</li></ol>
+<form id="login"><label>Public Client ID<input id="client" required autocomplete="off"></label><div class="row"><button class="purple">Get Twitch code</button><button type="button" id="logout">Disconnect</button></div></form><div class="item" id="auth"></div>
+<p>Authorize chat read and send access on Twitch. Keep this screen private. Only the public ID is saved. Reconnect after restarting. Turn off duplicate bots that listen to the same command.</p></section>
+<section><h2>Chat commands</h2><div id="commands"></div><p>Replies are spaced out to reduce spam. Use Chat features to choose confirmations and commands. Skip and remove target Spotify when auto-queue is active. Save requires Spotify library permission.</p></section></div>
+<div class="page grid half" id="obs" hidden>
+<section><span class="kicker">Streaming PC only</span><h1>OBS sources</h1><p>In OBS choose Sources → + → Browser, leave Local file off and paste the desired URL. Add each source once. Reuse it across scenes.</p><div id="sources"></div><p>The visual overlays are silent. The two song panels hide when empty. Use a local recording to check placement and sound.</p></section>
+<section><span class="kicker">Optional audio</span><h2>Music folder</h2><p>Put cleared MP3, WAV, OGG or FLAC files in the music folder under Accounts → Music folder. Name them Artist - Title. Exact matches can be approved automatically by role.</p>
+<div class="row"><button id="scan">Rescan</button><button id="forget">Forget link matches</button></div><p id="library"></p>
+<label>Local player volume<input type="range" id="volume" min="0" max="100"></label><p id="player"></p>
+<p>For the audio source, enable <b>Control audio via OBS</b> and keep “Shutdown source when not visible” off. Use one instance. The player advances at end of file. Chat picks without a file stay until Next or Skip.</p><p>Spotify is for private listening. Keep it outside captured desktop and capture-card audio. The VOD track only changes replay audio.</p></section></div>
+<div class="page" id="log" hidden><section><div class="spread"><h2>Session history</h2><div class="row"><button id="export">Export picks (.txt)</button><button class="danger" id="reset">New session</button></div></div><p id="summary"></p><div id="history"></div></section></div>
+</main>
+<dialog id="review"><form id="edit"><span class="kicker">Review request</span><h2 id="by"></h2><p id="raw" style="overflow-wrap:anywhere"></p><label>Title shown in OBS and chat<input id="title" maxlength="140"></label><label>Stream audio<select id="file"></select></label><label id="rem"><input id="remember" type="checkbox">Remember this match for future requests</label><p>With no file, this is a text-only chat pick. Approving makes the title public in the queue.</p><div class="row"><button class="primary">Approve</button><button type="button" id="cancel">Cancel</button></div><p id="editerr" role="alert"></p></form></dialog>
+<div id="toast" role="status"></div><script type="module" src="/desk.mjs"></script></body></html>

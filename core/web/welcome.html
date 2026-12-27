@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/skyqueue.ico"><title>Connect • SkySuite</title><link rel="stylesheet" href="/style.css">
+<body><div id="warning"></div><div class="mast"><header><div class="brand"><img class="sky" alt="" src="/skyqueue.ico"><div>SKYRASTYLES<small>SKYSUITE 1.9 &nbsp; / &nbsp; ACCOUNT SETUP</small></div></div><div class="row"><a class="btn" href="/">Request desk</a><a class="btn primary" href="/suite.html">SkySuite modules →</a></div></header></div>
+<style>
+main{max-width:790px;margin-top:34px}section{padding:clamp(18px,4vw,32px)}.steps{display:flex;gap:16px;margin-bottom:19px}.steps span{flex:1;color:var(--dim);font-weight:600;padding:0 0 10px;border-bottom:3px solid var(--line)}.steps .here{border-color:var(--mint);color:var(--mint)}.steps .done{border-color:#95eace;color:#95eace}
+summary{color:var(--mint);cursor:pointer;font-weight:600}details{margin:16px 0}ol{padding-left:1.4em;margin-bottom:0}li{padding:3px 0 6px}code{overflow-wrap:anywhere}.value{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#161026;border-radius:9px;margin:6px 0;padding:6px 10px}.value button{padding:5px 10px}input{width:100%}.status{color:#ffbfbb;margin:0 0 14px}.row{gap:8px}.big{font-size:1.05rem;padding:12px 20px}small{display:block;margin-top:12px}.foot{padding:2px 0 24px}#code{font:700 27px monospace;letter-spacing:.16em}#twstatus{margin:10px 0}.cta{margin-top:16px}@media(max-width:520px){.steps span{font-size:13px}.steps{gap:9px}.value{flex-wrap:wrap}}
+</style>
+<main><section class="spread"><div><b>SkySuite</b><small id="moduleNote">Configure modules before signing in.</small></div><a href="/suite.html#changes" class="btn">What’s new in 2.0</a></section><div class="steps"><span id="st1">01 &nbsp; Twitch</span><span id="st2">02 &nbsp; Spotify</span><span id="st3">03 &nbsp; Ready</span></div>
+<div role="alert" class="status" id="error"></div>
+<p id="loading">Checking connections…</p>
+<section id="twitch" hidden><span class="kicker">Channel owner</span><h1>Welcome, SkyraStyles</h1>
+<p>Connect chat to read requests and reply as SkyraStyles. Turn off the old bot’s <b>!ssr</b> command first.</p>
+<form id="tf">
+<details id="tinfo"><summary>First time? Register SkyQueue with Twitch</summary>
+<ol><li>Open the <a href="https://dev.twitch.tv/console/apps" target="_blank" rel="noreferrer">Twitch developer console ↗</a>. Sign in as SkyraStyles, enable two-factor authentication if asked and choose <b>Register Your Application</b>.</li>
+<li>Give it a unique name. Use this suggestion or your own.
+<div class="value"><code id="suggest"></code><button type="button" data-copy="suggest">Copy</button></div>
+For OAuth Redirect URLs, paste this address and press <b>Add</b>.
+<div class="value"><code id="turi">http://localhost:3000</code><button type="button" data-copy="turi">Copy</button></div></li>
+<li>Choose <b>Chat Bot</b> and client type <b>Public</b>. Complete the verification, press <b>Create</b>, then <b>Manage</b>. Copy only the <b>Client ID</b>.</li></ol>
+<label>Twitch Client ID<input id="tid" autocomplete="off" spellcheck="false" placeholder="Paste the public Client ID here"></label>
+<small>SkyQueue remembers this app identifier. Never paste a secret, password or login token.</small></details>
+<button class="purple big" id="tgo">Sign in with Twitch ↗</button></form>
+<p id="twstatus" role="status"></p>
+<div id="verify" hidden><p>Approve access on Twitch and return here. Enter this code if asked. Keep it private.</p>
+<div class="value"><code id="code"></code><button data-copy="code">Copy</button></div><a id="activate" target="_blank" rel="noreferrer">Open Twitch activation ↗</a></div></section>
+<section id="spotify" hidden><span class="kicker">Twitch connected &nbsp; / &nbsp; SkyraStyles</span><h1>Connect your Spotify Premium account</h1>
+<p>Start playing on your preferred private listening device. With chat replies on, !song can show the current song in chat, including personal picks. Change this under Chat features. Signing in will send new eligible requests to that device after a 15-second undo window. Choose who can request explicit and unrated tracks under Limits &amp; filters. Authorized mods and SkyraStyles can save songs to your library.</p>
+<p>Keep Spotify out of OBS. A separate VOD track only affects replays.</p>
+<p id="local" hidden>Turn off local-only mode in <a href="/">Limits &amp; filters</a> before connecting Spotify.</p>
+<form id="sf">
+<details id="sinfo"><summary>First time? Register SkyQueue with Spotify</summary>
+<ol><li>Visit the <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">Spotify developer dashboard ↗</a> with your Premium account. Choose <b>Create app</b>. Use <b>SkyQueue</b> for the name. An example description follows.
+<div class="value"><code id="desc">Personal listening queue controlled by my Twitch chat requests.</code><button type="button" data-copy="desc">Copy</button></div></li>
+<li>Paste this exact Redirect URI and click <b>Add</b>. Select <b>Web API</b> if asked.
+<div class="value"><code id="suri">http://127.0.0.1:17842/callback</code><button type="button" data-copy="suri">Copy</button></div></li>
+<li>Review the terms and save. Open the app overview or Settings and copy the <b>Client ID</b>.</li></ol>
+<label>Spotify Client ID<input id="sid" spellcheck="false" autocomplete="off" placeholder="Paste the 32-character public ID here"></label>
+<small>Leave the client secret hidden. SkyQueue only needs the public ID.</small></details>
+<button class="primary big" id="sgo">Sign in with Spotify &amp; enable auto-queue →</button></form>
+<div id="again" hidden><p>Spotify is connected. Start a song on your private device and try again.</p>
+<button id="retry" class="primary big">Detect active device &amp; enable auto-queue</button></div>
+</section>
+<section id="ready" hidden><span class="kicker" id="readyLabel">Spotify auto-queue connected</span><h1 id="title"></h1><p id="device"></p><p id="hint"></p><div class="row"><a href="/" class="btn primary">Open request desk →</a><button id="stop">Stop auto-queue</button></div></section>
+<section id="updates"><div class="spread"><h2>SkySuite updates</h2><span class="pill">v1.9</span></div>
+<label><input type="checkbox" id="autoChecks">Check GitHub on startup and every six hours</label>
+<small>Only public release information is requested from Ravinity/SkyQueue. No Twitch or Spotify credentials are sent. Remote installation requires your permission in Modules.</small>
+<p id="releaseStatus" role="status"></p><div class="row"><button id="checkNow">Check for updates</button>
+<a id="notes" class="btn" target="_blank" rel="noreferrer" hidden>Release notes ↗</a>
+<button class="primary" id="applyUpdate" hidden>Update and restart</button></div></section>
+<div class="foot"><div class="row"><button id="disconnect" hidden>Disconnect accounts</button><button id="extras">Guides &amp; mod tools</button><button id="music">Music folder</button><button id="quit">Quit SkyQueue</button></div>
+<small>Keep this window private. Closing the browser leaves SkyQueue running. Quit ends the guided sign-ins. You can reconnect using the desktop shortcut.</small></div>
+</main><script type="module" src="/welcome.mjs"></script></body></html>

@@ -1,0 +1,110 @@
+REQUEST CONTROLS
+- Sign into Spotify again after upgrading, grant library access and enable
+  auto-queue. New requests wait 15 seconds by default. Choose 0 to 120 seconds.
+- !remove cancels your own latest waiting request. For authorized mods and SkyraStyles
+  it cancels the newest overall. !remove @name targets a viewer (authorized mods/host).
+- Once sent, Spotify does not offer a queue-entry deletion API. SkyQueue marks
+  the request to skip when it starts. You may hear the start. Keep the app
+  connected to the same device. Stopping auto-queue clears tracking and marks.
+  External queue edits, long queues, rate limits, duplicate tracks, disconnects
+  or a device change can prevent a skip. Use Spotify for manual removal.
+- !skip advances the current song for its requester or an authorized mod or SkyraStyles.
+  Unknown ownership requires SkyraStyles or an authorized mod. Public vote skip is disabled.
+- !save, !like or !addtolibrary saves the current Spotify track to the connected account's
+  Liked Songs. Only SkyraStyles and authorized mods can do this. The streaming PC's
+  Add to Library button uses the connected SkyraStyles login. Anyone who can
+  operate the signed-in PC can act as its owner. Keep it private.
+- Mods can type commands without installing anything. For remote buttons share
+  the separate SkyraStyles-Mod.zip and only the public Twitch Client ID.
+  Moderators sign into their own Twitch accounts. Buttons post in chat.
+- With auto-queue off, !skip and !remove apply to the local queue only.
+  The simulator never changes Spotify. See page 2 of the setup guide.
+
+ADVANCED PRIVATE PLAYER   /   OPTIONAL ALTERNATIVE TO GUIDED SETUP
+- Connect Twitch as SkyraStyles. Disable the old bot's !ssr command. Turn off
+  the local-files-only setting. Stop auto-queue, then use the private player button on the desk.
+- Sign into Spotify Premium and play a song on the private listening device.
+  Click Check device, set the length and undo limits, then Enable auto-queue.
+  The tab may close after you confirm the desk shows Spotify auto-queue.
+- Have a viewer send !ssr plus a full track link or Artist - Title in Twitch.
+  Check Chat activity and the queue on that same Spotify device. The simulator
+  is deliberately local. It cannot add real songs to Spotify.
+- Only new eligible requests are sent. No per-track approval. A full track
+  link is the most precise choice. Text prefers exact title/artist matches,
+  then all search terms, then the first playable result. An unwanted version can still match.
+- Explicit or unrated tracks are blocked by default. Choose access under
+  Limits & filters and click Save track filters. Set 0 minutes for no
+  time limit. A blocked match is rejected rather than silently substituted.
+  Role limits, blocked users and terms still apply. Only successful additions
+  count toward the cooldown and per-session totals. The waiting cap includes
+  local pending/ready picks and tracked Spotify additions. It is reconciled
+  with the Spotify queue and can lag on long queues or after manual edits.
+  Priority can change the order of requests awaiting lookup, not songs sent.
+- !ssr off closes intake and cancels unsent lookups. !ssr on opens intake.
+  Neither command switches a device or signs you in. A write already sent
+  can finish. With auto-queue enabled, !song, !queue, !next and !position
+  use Spotify. The OBS overlays remain local. See Chat features on page 4.
+- Stop auto-queue returns new requests to the desk. Disconnecting Twitch,
+  New session or quitting the console also stops automatic sends. Reconnect
+  and enable once per session or after changing devices. Transient Twitch
+  reconnects can resume. Existing tracks in Spotify stay there.
+- If the device changes, Spotify limits requests, or a write times out,
+  check Chat activity and the actual Spotify queue before submitting again.
+  Uncertain writes are never automatically retried. Processing can time out
+  after two minutes in a burst. Use the console's Ctrl+C to stop SkyQueue.
+- Keep Spotify playback private. Spotify restricts integration with streams,
+  synchronization and broadcasting. Check the current developer policy before
+  use. Do not route Spotify audio to Twitch. No audio is fetched by this tool.
+
+SkyraStyles-Preview.html in the app folder is a sample desk. It uses fictional data,
+does not connect to any account and resets on reload. Open it in Edge or Chrome.
+
+WHO CAN DO WHAT
+!ssr Artist - Title or !ssr followed by a full Spotify track URL or track URI.
+By default !ssr on and off are for SkyraStyles and Ravinity_ only.
+Use Mod permissions to change access by command. See READ FIRST.txt.
+!ssr status is public by default. There is no !sr alias by default.
+!queue, !song, !position, !next, !songs and !songcommands are public by default.
+!songcommands lists commands for your role and settings. !srhelp is an alias.
+Turn both off in Chat features. Set their shared timer or other timers in
+Mod permissions > Cooldowns. The Channel delay applies per user, per command.
+A blank mod box inherits Channel or the role request delay. Enter 0 for none.
+Other than requests, timers start on use and reset on restart.
+Spotify artist cooldown and alternate version checks are in Limits & filters.
+Artist cooldown starts on acceptance. Version checks use recording IDs and
+common title variations by the same lead artist. Results can be imperfect.
+See READ FIRST.txt for setup details.
+Use !songs plus a word to find matching local titles. It lists up to four.
+Use Limits & filters to change the prefix, roles, priority, timing and blocks.
+On/off/status follow the changed prefix. The separate ! commands stay fixed.
+The whole waiting list has no app-imposed cap by default. Hardware, Twitch
+and Spotify can still have practical and service-specific limits.
+0 = unlimited counts, no cooldown, or no repeat lock.
+The following applies to the local desk when auto-queue is off. A matching
+file requested by the broadcaster goes straight to Up next. Review other picks,
+then click Start queue. To move an approved request up, choose To top.
+Text picks stay featured until Next, Stop, or a successful skip.
+A bare Spotify track ID cannot be checked against an artist name by the desk.
+Review local titles and links. Auto-queue checks artist, title, rating
+and duration. Music content labels are imperfect. No channel point or Bits processing.
+
+DUAL PC AND SPOTIFY
+Keep the gaming PC and capture card as they are. SkyQueue does not modify OBS.
+Use the copy buttons under OBS & music on the streaming PC. The audio source
+is optional. Add it once and use Add Existing in other scenes. Watch for double
+audio from desktop capture or monitoring. Leave the app running. Refresh OBS
+sources after startup if they were added while the server was offline.
+An approved text pick is a request, not Spotify playback telemetry.
+For personal listening only, the second local page at http://127.0.0.1:17842/
+lets you paste a title, link or list, check the active device and send individual
+selected tracks to your Spotify Premium queue. It needs its own public Client ID.
+Enable auto-queue above for hands-free additions. No Spotify-to-OBS feed.
+Check the device again if you switch players or after five minutes.
+Keep Spotify out of the live audio mix. VOD separation only changes replays.
+Only use local music you have permission to broadcast. No music is bundled.
+
+ 
+TESTS
+Close the app before testing. In the app folder, run node --test with
+Node.js 24.24.0 (or use the full path to the installed Node executable).
+The offline tests mock service calls and use temporary local data.

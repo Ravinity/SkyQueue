@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Optional • Preset app IDs</title>
+<style>body{font:17px/1.5 system-ui;background:#17112c;color:white;max-width:620px;margin:9vh auto;padding:2em}input,button{font:inherit;box-sizing:border-box;display:block;width:100%;border:none;border-radius:12px;padding:.7em;margin:8px 0 1em}button{background:#ffb9cd;cursor:pointer}a{color:#ffc3dd}</style>
+<h1>Optional setup for the sender</h1>
+<p>Skip this if SkyraStyles is registering her own apps. The regular installer will guide her.</p>
+<p>Already registered both apps? Enter public Client IDs only. Keep secrets, tokens and passwords out of this file. This tool runs offline.</p>
+<p>Use a Public Twitch app, and register <code>http://127.0.0.1:17842/callback</code> with Spotify. If the Spotify app is yours, add her account under User Management first.</p>
+<form><label>Twitch Client ID<input id="tw" pattern="[a-zA-Z0-9]{12,64}" autocomplete="off" required></label>
+<label>Spotify Client ID<input id="sp" pattern="[a-fA-F0-9]{32}" autocomplete="off" required></label>
+<button>Save SkyQueue-IDs.json</button></form>
+<p>Place the downloaded file beside Install SkyQueue.cmd. Zip that folder including Support and send the new ZIP. The first launch on a fresh install will skip registration and show the two sign-ins.</p>
+<script>
+document.querySelector("form").onsubmit=e=>{
+ e.preventDefault();
+ const ids={twitch:document.getElementById("tw").value,spotify:document.getElementById("sp").value};
+ const a=document.createElement("a");a.download="SkyQueue-IDs.json";
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(ids)],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+</script></html>

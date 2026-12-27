@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkySuite • SkyraStyles</title><link rel="icon" href="/skyqueue.ico"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/suite.css"></head>
+<body><div class="mast"><header><div class="brand"><img alt="" class="sky" src="/skyqueue.ico"><div>SkySuite<small>SKYRASTYLES &nbsp; / &nbsp; 2.0</small></div></div>
+<div class="row"><a class="btn" href="/welcome.html">Accounts</a><a class="btn primary" href="/">Request desk →</a></div></header></div>
+<main><div class="spread lead"><div><span class="kicker">Stream controls</span><h1>Modules</h1></div><div class="row"><span id="account" class="pill">Connecting…</span><a class="btn" href="#changes">What’s new</a></div></div>
+<div role="status" id="notice">Loading settings…</div>
+<form id="options"><fieldset id="boards" disabled>
+<section><label class="setting"><span><b>Music</b><small>SkyQueue &nbsp; · &nbsp; !ssr</small></span><input type="checkbox" role="switch" id="music"></label>
+<p>Turning this off stops new music commands and disconnects auto-queue. Spotify keeps playing. Reconnect in Accounts to resume.</p>
+<label>Other songs before a repeat<input type="number" id="gap" min="0" max="100" required></label>
+<small>0 uses the repeat timer in Limits &amp; filters. A positive value replaces that timer with a count of observed songs. Skipped songs count.</small>
+<label>Spotify save destination<input id="playlist" placeholder="Liked Songs • paste a playlist link to change" autocomplete="off"></label>
+<small>Use a playlist you can edit. Save and reconnect Spotify to approve access. Clear to use Liked Songs.</small>
+<div class="row foot"><a href="/#rules">Limits &amp; filters →</a><a href="/#permissions">Mod permissions →</a></div></section>
+<section><label class="setting"><span><b>SkyClips</b><small>Twitch &nbsp; · &nbsp; !clip</small></span><input type="checkbox" role="switch" id="clips"></label>
+<p>Publish a clip with a required title while live. Reconnect Twitch after first enabling to grant clip access.</p>
+<div class="sample"><code>!clip Perfect landing</code><span>30s</span><code>!clip 45s Perfect landing</code><span>5–60s</span></div>
+<div class="pair"><label>Who can clip<select id="clipAudience"></select></label><label>Channel delay (s)<input id="clipDelay" type="number" min="0" max="3600" required></label></div>
+<small id="clipState"></small><details><summary>Recent clips</summary><div id="clipLog"></div></details></section>
+<section><label class="setting"><span><b>TriggerFyre</b><small>OBS &nbsp; · &nbsp; Effects control</small></span><input type="checkbox" role="switch" id="fx"></label>
+<p>Pause one dedicated browser source across OBS scenes. Restore only placements that were on. Twitch redemptions stay active.</p>
+<details><summary>Connect OBS once per session</summary><p>Use OBS WebSocket 5.4 or newer. In OBS, open Tools → WebSocket Server Settings. Enable the server and keep authentication on. In your TriggerFyre browser source properties check <b>Shutdown source when not visible</b>. Enter the exact name and port below, save, then test. Use the same PC.</p></details>
+<div class="pair"><label>OBS source<input id="source" required maxlength="120"></label><label>WebSocket port<input id="obsPort" type="number" min="1024" max="65535" required></label></div>
+<label>OBS password<input id="secret" type="password" autocomplete="off" placeholder="Held in memory only"></label>
+<div class="row foot"><button type="button" id="test">Test</button><button type="button" class="purple" id="pause">Pause effects</button><button type="button" class="primary" id="restore">Restore effects</button></div><small id="fxState"></small></section>
+<section><label class="setting"><span><b>Text to speech</b><small>Windows voice &nbsp; · &nbsp; !tts</small></span><input type="checkbox" role="switch" id="voice"></label>
+<p>Read chat aloud on the default Windows audio device. Test before going live and check the OBS mixer. Messages are limited to 180 characters.</p>
+<div class="pair"><label>Who can speak<select id="voiceAudience"></select></label><label>Channel delay (s)<input id="voiceDelay" type="number" min="0" max="3600" required></label>
+<label>Volume (%)<input id="volume" type="number" min="0" max="100" required></label><label>Speed (−5 to 5)<input id="rate" type="number" min="-5" max="5" required></label></div>
+<div class="row foot"><button type="button" id="voiceTest">Test voice</button><button type="button" id="voiceStop" class="danger">Stop speaking</button></div><small id="voiceState"></small></section>
+</fieldset>
+<section><div class="spread"><h2>Chat filters</h2><a href="/#practice">Try in Simulator →</a></div><label>Blocked words for clips and voice<textarea id="blocked" rows="2" placeholder="Separate with commas or new lines"></textarea></label>
+<small>Both use the blocked Twitch usernames from Limits &amp; filters. Public titles appear under your account. Choose a trusted audience.</small></section>
+<div class="actions spread"><span id="saved">Switches save immediately. Save field edits below.</span><button class="primary" id="save" disabled>Save settings</button></div></form>
+<section><div class="spread"><h2>Remote updates</h2><span class="pill" id="grant">Off</span></div>
+<p>Allow @Ravinity_ to run <code>!skyupdate force</code> in this channel. This installs the latest verified update and restarts the app, ending sign-ins and requester tracking. Use <code>!skyupdate</code> to check only. The broadcaster always has both commands.</p>
+<div class="row"><button id="delegate" disabled>Allow Ravinity_</button><a href="/welcome.html#updates">Check locally →</a></div></section>
+<section id="changes"><span class="kicker">Release history</span><h2>What’s new</h2>
+<dl><dt>2.0</dt><dd>Four module switches, titled clips with custom lengths, OBS effects control, Windows voice, song-count repeat protection, playlist saves and trusted updates.</dd>
+<dt>1.10</dt><dd>Shared builds for two channels with separate identities, themes and updates.</dd>
+<dt>1&#46;9</dt><dd>Personalized !songcommands, command timers, artist cooldowns and alternate version checks.</dd>
+<dt>1.8</dt><dd>Individual moderator permissions and Simulator tests.</dd>
+<dt>1.7</dt><dd>Restricted commands to open and close requests.</dd>
+<dt>1.6</dt><dd>In-app updates and improved Spotify search and link checks.</dd>
+<dt>1.5</dt><dd>Request desk with playback, chat activity and queue controls.</dd></dl></section>
+</main><script type="module" src="/suite.mjs"></script></body></html>

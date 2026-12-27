@@ -1,0 +1,21 @@
+SKYRASTYLES   /   OPTIONAL MODERATOR BUTTONS
+The channel desk applies the saved command permissions to each button.
+No download is needed to type !save, !remove or !skip directly in Twitch chat.
+
+To use the buttons instead, extract this ZIP on your Windows PC. Double-click
+Start Moderator.cmd and keep the console open. The panel runs only on your PC
+at http://127.0.0.1:17843/. It needs Node.js LTS, just like SkyQueue.
+
+Enter the public Twitch Client ID from SkyraStyles' SkyQueue app and get a code.
+Sign in as yourself on Twitch. Grant permission to check the channels you
+moderate and send messages. Do not use anyone else's password or a client secret.
+Wait for Verified. Buttons post visible commands in SkyraStyles' chat as you.
+The bot on the streaming PC must be connected. Saving requires Spotify auto-queue.
+Add to Library saves the current track to SkyraStyles' Liked Songs, not yours.
+Skip advances the current song. Remove targets the latest waiting request.
+In chat, !remove @name targets that person's latest waiting request instead.
+Spotify cannot delete queued tracks via API. A sent request is marked for a
+best-effort skip when it starts. Keep SkyQueue running. Public vote skip is off.
+
+Disconnect and press Ctrl+C to quit. Only the public client ID is saved in
+the browser. No Spotify credentials or connection to the stream PC are needed.
